@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pokladna | Palazzo d'Este – vánoční vouchery</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#2c2521">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page-checkout">
+  <header class="header">
+    <div class="container header__inner">
+      <a href="index.html" class="logo" aria-label="Palazzo d'Este – zpět na nabídku voucherů">
+        <span class="logo__name">Palazzo d'Este</span>
+        <span class="logo__tag">Zámecký hotel &amp; Wellness</span>
+      </a>
+      <a href="index.html#vouchery" class="back-link">← Zpět na nabídku</a>
+    </div>
+  </header>
+
+  <main class="checkout section section--cream" id="obsah">
+    <div class="container">
+
+      <!-- Průběh nákupu -->
+      <ol class="progress" aria-label="Průběh objednávky" data-progress>
+        <li class="is-done"><span>1</span> Košík</li>
+        <li class="is-current"><span>2</span> Údaje a platba</li>
+        <li><span>3</span> Hotovo</li>
+      </ol>
+
+      <!-- Prázdný košík -->
+      <div class="checkout-empty" data-checkout-empty hidden>
+        <h1>Košík je prázdný</h1>
+        <p>Vyberte si některý z vánočních pobytových voucherů.</p>
+        <a href="index.html#vouchery" class="btn btn--gold">Vybrat voucher</a>
+      </div>
+
+      <!-- Objednávka -->
+      <div class="checkout-grid" data-checkout>
+        <form class="checkout-form" id="checkout-form" novalidate>
+          <h1 class="checkout-title">Dokončení objednávky</h1>
+
+          <fieldset class="panel">
+            <legend class="panel__title"><span class="panel__num">1</span> Kontaktní údaje</legend>
+            <div class="form__grid">
+              <div class="field field--full">
+                <label for="c-name">Jméno a příjmení</label>
+                <input id="c-name" name="name" type="text" autocomplete="name" required minlength="3" maxlength="120">
+              </div>
+              <div class="field">
+                <label for="c-email">E-mail</label>
+                <input id="c-email" name="email" type="email" autocomplete="email" required maxlength="200">
+                <small class="hint">Sem vám pošleme potvrzení a vouchery.</small>
+              </div>
+              <div class="field">
+                <label for="c-phone">Telefon <span class="optional">(nepovinné)</span></label>
+                <input id="c-phone" name="phone" type="tel" autocomplete="tel" maxlength="30" pattern="\+?[0-9\s\(\)\-]{9,20}">
+              </div>
+            </div>
+
+            <label class="check check--toggle">
+              <input type="checkbox" name="isCompany" data-company-toggle>
+              <span>Nakupuji na firmu (fakturační údaje)</span>
+            </label>
+            <div class="form__grid company-fields" data-company-fields hidden>
+              <div class="field field--full">
+                <label for="f-name">Název firmy</label>
+                <input id="f-name" name="companyName" type="text" autocomplete="organization" maxlength="150">
+              </div>
+              <div class="field">
+                <label for="f-ico">IČO</label>
+                <input id="f-ico" name="ico" type="text" inputmode="numeric" pattern="[0-9]{8}" maxlength="8">
+              </div>
+              <div class="field">
+                <label for="f-dic">DIČ <span class="optional">(nepovinné)</span></label>
+                <input id="f-dic" name="dic" type="text" maxlength="14" pattern="[A-Za-z]{2}[0-9]{8,10}" placeholder="CZ12345678">
+              </div>
+              <div class="field field--full">
+                <label for="f-street">Ulice a číslo</label>
+                <input id="f-street" name="street" type="text" autocomplete="street-address" maxlength="150">
+              </div>
+              <div class="field">
+                <label for="f-city">Město</label>
+                <input id="f-city" name="city" type="text" autocomplete="address-level2" maxlength="100">
+              </div>
+              <div class="field">
+                <label for="f-zip">PSČ</label>
+                <input id="f-zip" name="zip" type="text" autocomplete="postal-code" maxlength="10">
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="panel">
+            <legend class="panel__title"><span class="panel__num">2</span> Voucher jako dárek</legend>
+            <div class="field">
+              <label for="c-recipients">Jména obdarovaných a věnování <span class="optional">(nepovinné)</span></label>
+              <textarea id="c-recipients" name="recipients" rows="3" maxlength="1000" placeholder="Např. Pro Janu a Petra – krásné Vánoce!"></textarea>
+              <small class="hint">Uvedeme je na voucherech.</small>
+            </div>
+          </fieldset>
+
+          <fieldset class="panel">
+            <legend class="panel__title"><span class="panel__num">3</span> Doručení a platba</legend>
+            <div class="options">
+              <label class="option is-selected">
+                <input type="radio" name="delivery" value="email" checked>
+                <span class="option__body">
+                  <strong>Elektronicky e-mailem</strong>
+                  <span>Elektronický voucher s unikátním kódem, připravený k tisku nebo darování.</span>
+                </span>
+                <span class="option__price">Zdarma</span>
+              </label>
+            </div>
+            <div class="options">
+              <label class="option is-selected">
+                <input type="radio" name="payment" value="prevod" checked>
+                <span class="option__body">
+                  <strong>Bankovním převodem / QR platbou</strong>
+                  <span>Platební údaje a QR kód uvidíte hned po odeslání objednávky a pošleme je i e-mailem.</span>
+                </span>
+                <span class="option__price">Zdarma</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="panel">
+            <legend class="panel__title"><span class="panel__num">4</span> Poznámka a souhlas</legend>
+            <div class="field">
+              <label for="c-note">Poznámka k objednávce <span class="optional">(nepovinné)</span></label>
+              <textarea id="c-note" name="note" rows="2" maxlength="1000"></textarea>
+            </div>
+            <div class="hp" aria-hidden="true">
+              <label for="c-website">Nevyplňujte</label>
+              <input id="c-website" name="website" type="text" tabindex="-1" autocomplete="off">
+            </div>
+            <label class="check">
+              <input type="checkbox" name="consent" required>
+              <span>Souhlasím s&nbsp;<a href="obchodni-podminky.html" target="_blank">obchodními podmínkami</a> a&nbsp;beru na vědomí <a href="ochrana-osobnich-udaju.html" target="_blank">zásady ochrany osobních údajů</a>.</span>
+            </label>
+          </fieldset>
+
+          <div class="checkout-submit">
+            <div class="checkout-submit__total">
+              <span>Celkem k úhradě</span>
+              <strong data-checkout-total>0&nbsp;Kč</strong>
+            </div>
+            <button type="submit" class="btn btn--gold btn--block btn--lg" data-submit>Objednat a zaplatit</button>
+            <p class="form__status" data-checkout-status role="alert"></p>
+            <p class="secure-note">Objednávka je závazná a zavazuje k úhradě. Vouchery lze využít od 1.&nbsp;7.&nbsp;2027 do 31.&nbsp;12.&nbsp;2028.</p>
+          </div>
+        </form>
+
+        <aside class="summary" aria-labelledby="summary-title">
+          <div class="summary__card">
+            <h2 id="summary-title" class="summary__title">Shrnutí objednávky</h2>
+            <ul class="cart-lines cart-lines--summary" data-summary-lines></ul>
+            <dl class="summary__totals">
+              <div><dt>Mezisoučet</dt><dd data-summary-subtotal>0&nbsp;Kč</dd></div>
+              <div class="summary__saving" data-summary-saving-row><dt>Vánoční sleva</dt><dd data-summary-saving>0&nbsp;Kč</dd></div>
+              <div><dt>Doručení e-mailem</dt><dd>Zdarma</dd></div>
+              <div class="summary__total"><dt>Celkem</dt><dd data-summary-total>0&nbsp;Kč</dd></div>
+            </dl>
+            <a href="index.html#vouchery" class="btn-link">+ Přidat další voucher</a>
+          </div>
+          <div class="summary__help">
+            <p>Potřebujete poradit?</p>
+            <a href="tel:+420776177693">+420 776 177 693</a>
+            <a href="mailto:rezervace@palazzo-d-este.cz">rezervace@palazzo-d-este.cz</a>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Potvrzení objednávky -->
+      <div class="checkout-done" data-checkout-done hidden tabindex="-1">
+        <div class="done-card">
+          <div class="done-card__icon" aria-hidden="true">✓</div>
+          <p class="eyebrow">Objednávka přijata</p>
+          <h1>Děkujeme za objednávku!</h1>
+          <p class="done-card__lead">Číslo objednávky: <strong data-done-number></strong></p>
+          <p class="done-card__email" data-done-email></p>
+
+          <div class="pay-box">
+            <div class="pay-box__details">
+              <h2>Platební údaje</h2>
+              <div data-done-bank>
+                <dl class="pay-list">
+                  <div><dt>Číslo účtu</dt><dd data-done-account></dd></div>
+                  <div><dt>Variabilní symbol</dt><dd data-done-vs></dd></div>
+                  <div><dt>Částka</dt><dd data-done-amount></dd></div>
+                  <div data-done-iban-row><dt>IBAN</dt><dd data-done-iban></dd></div>
+                </dl>
+              </div>
+              <p data-done-nobank hidden>Platební údaje vám obratem zašleme e-mailem. Částka k úhradě: <strong data-done-amount2></strong>.</p>
+            </div>
+            <div class="pay-box__qr" data-done-qr-wrap hidden>
+              <div class="qr" data-done-qr></div>
+              <p>QR platba – naskenujte v bankovní aplikaci</p>
+            </div>
+          </div>
+
+          <ol class="done-steps">
+            <li>Uhraďte objednávku převodem nebo QR platbou.</li>
+            <li>Po připsání platby vám e-mailem pošleme elektronické vouchery s unikátním kódem.</li>
+            <li>Od 1.&nbsp;7.&nbsp;2027 si s kódem voucheru rezervujete termín pobytu.</li>
+          </ol>
+          <a href="index.html" class="btn btn--outline">Zpět na hlavní stránku</a>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__bottom">
+      <div class="container footer__bottom-inner">
+        <nav class="footer__legal" aria-label="Právní informace">
+          <a href="obchodni-podminky.html">Obchodní podmínky</a>
+          <a href="ochrana-osobnich-udaju.html">Ochrana osobních údajů</a>
+          <a href="reklamace.html">Reklamace</a>
+          <a href="index.html#kontakt">Kontakt</a>
+        </nav>
+        <p>© 2026 Palazzo d'Este</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous" defer></script>
+  <script src="js/catalog.js" defer></script>
+  <script src="js/cart.js" defer></script>
+  <script src="js/checkout.js" defer></script>
+</body>
+</html>

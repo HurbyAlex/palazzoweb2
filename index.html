@@ -40,12 +40,18 @@
         <a href="#jak-to-funguje">Jak to funguje</a>
         <a href="#dotazy">Časté dotazy</a>
         <a href="#kontakt">Kontakt</a>
-        <a href="#objednavka" class="btn btn--gold btn--sm nav__cta">Koupit voucher</a>
+        <a href="#vouchery" class="btn btn--gold btn--sm nav__cta">Koupit voucher</a>
       </nav>
 
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Otevřít menu">
-        <span></span><span></span><span></span>
-      </button>
+      <div class="header__actions">
+        <button type="button" class="cart-btn" data-cart-open aria-label="Otevřít košík">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12.2a1 1 0 0 1-1 .8H8a1 1 0 0 1-1-.8L6 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
+          <span class="cart-btn__count" data-cart-count hidden>0</span>
+        </button>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Otevřít menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -118,7 +124,7 @@
               <span class="price-new">1&nbsp;999&nbsp;Kč</span>
               <span class="price-save">Ušetříte 2&nbsp;000&nbsp;Kč</span>
             </div>
-            <a href="#objednavka" class="btn btn--dark btn--block" data-voucher="zamecky-pobyt">Koupit dárkový voucher</a>
+            <button type="button" class="btn btn--dark btn--block btn--add" data-add="zamecky-pobyt"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12.2a1 1 0 0 1-1 .8H8a1 1 0 0 1-1-.8L6 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="btn__label">Vložit do košíku</span><span class="btn__done">Přidáno ✓</span></button>
           </article>
 
           <article class="card">
@@ -137,7 +143,7 @@
               <span class="price-new">3&nbsp;499&nbsp;Kč</span>
               <span class="price-save">Ušetříte 3&nbsp;500&nbsp;Kč</span>
             </div>
-            <a href="#objednavka" class="btn btn--dark btn--block" data-voucher="wellness-pobyt">Koupit dárkový voucher</a>
+            <button type="button" class="btn btn--dark btn--block btn--add" data-add="wellness-pobyt"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12.2a1 1 0 0 1-1 .8H8a1 1 0 0 1-1-.8L6 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="btn__label">Vložit do košíku</span><span class="btn__done">Přidáno ✓</span></button>
           </article>
 
           <article class="card card--featured">
@@ -158,7 +164,7 @@
               <span class="price-new">4&nbsp;999&nbsp;Kč</span>
               <span class="price-save">Ušetříte 5&nbsp;000&nbsp;Kč</span>
             </div>
-            <a href="#objednavka" class="btn btn--gold btn--block" data-voucher="romantika">Koupit dárkový voucher</a>
+            <button type="button" class="btn btn--gold btn--block btn--add" data-add="romantika"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12.2a1 1 0 0 1-1 .8H8a1 1 0 0 1-1-.8L6 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="btn__label">Vložit do košíku</span><span class="btn__done">Přidáno ✓</span></button>
           </article>
         </div>
 
@@ -169,13 +175,19 @@
             <p>Nevíte, který pobyt vybrat? Darujte hodnotový voucher, který obdarovaný využije na služby zámeckého hotelu Palazzo d'Este podle svého přání.</p>
           </div>
           <div class="value-card__action">
-            <div class="chips" role="list">
-              <a href="#objednavka" class="chip" role="listitem" data-voucher="hodnotovy" data-amount="1000">1&nbsp;000&nbsp;Kč</a>
-              <a href="#objednavka" class="chip" role="listitem" data-voucher="hodnotovy" data-amount="2000">2&nbsp;000&nbsp;Kč</a>
-              <a href="#objednavka" class="chip" role="listitem" data-voucher="hodnotovy" data-amount="3000">3&nbsp;000&nbsp;Kč</a>
-              <a href="#objednavka" class="chip" role="listitem" data-voucher="hodnotovy" data-amount="5000">5&nbsp;000&nbsp;Kč</a>
+            <p class="value-card__label" id="value-label">Zvolte hodnotu voucheru</p>
+            <div class="chips" role="group" aria-labelledby="value-label">
+              <button type="button" class="chip" data-amount-chip="1000" aria-pressed="false">1&nbsp;000&nbsp;Kč</button>
+              <button type="button" class="chip is-active" data-amount-chip="2000" aria-pressed="true">2&nbsp;000&nbsp;Kč</button>
+              <button type="button" class="chip" data-amount-chip="3000" aria-pressed="false">3&nbsp;000&nbsp;Kč</button>
+              <button type="button" class="chip" data-amount-chip="5000" aria-pressed="false">5&nbsp;000&nbsp;Kč</button>
             </div>
-            <a href="#objednavka" class="btn btn--gold btn--block" data-voucher="hodnotovy">Koupit voucher na částku</a>
+            <label class="amount-field">
+              <span>nebo vlastní částka</span>
+              <span class="amount-field__input"><input id="value-amount" type="number" min="500" max="50000" step="100" value="2000" inputmode="numeric"><span aria-hidden="true">Kč</span></span>
+            </label>
+            <p class="amount-error" id="value-error" role="alert"></p>
+            <button type="button" class="btn btn--gold btn--block btn--add" data-add="hodnotovy"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12.2a1 1 0 0 1-1 .8H8a1 1 0 0 1-1-.8L6 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="btn__label">Vložit do košíku</span><span class="btn__done">Přidáno ✓</span></button>
           </div>
         </div>
       </div>
@@ -341,91 +353,6 @@
       </div>
     </section>
 
-    <!-- OBJEDNÁVKA -->
-    <section class="section section--cream" id="objednavka">
-      <div class="container order">
-        <div class="order__info">
-          <p class="eyebrow">Objednávka</p>
-          <h2>Objednat dárkový voucher</h2>
-          <p>Vyplňte krátký formulář. Obratem vám zašleme platební údaje a&nbsp;po připsání platby vám elektronický voucher doručíme e-mailem.</p>
-          <ul class="checklist">
-            <li>Platnost od 1.&nbsp;7.&nbsp;2027 do 31.&nbsp;12.&nbsp;2028.</li>
-            <li>Termín pobytu si vyberete později.</li>
-            <li>Nelze využít během státních svátků a&nbsp;Vánoc.</li>
-            <li>Možnost vrácení voucheru do 31.&nbsp;12.&nbsp;2027.</li>
-          </ul>
-          <p class="order__phone">Raději telefonicky?<br><a href="tel:+420776177693">+420 776 177 693</a></p>
-        </div>
-
-        <form class="form" id="order-form" novalidate>
-          <div class="form__grid">
-            <div class="field field--full">
-              <label for="f-voucher">Vyberte voucher</label>
-              <select id="f-voucher" name="voucher" required>
-                <option value="">— zvolte voucher —</option>
-                <option value="zamecky-pobyt">Zámecký pobyt pro dva – 1 999 Kč</option>
-                <option value="wellness-pobyt">Zámecký wellness pobyt – 3 499 Kč</option>
-                <option value="romantika">Romantika na zámku – 4 999 Kč</option>
-                <option value="hodnotovy">Hodnotový voucher na částku</option>
-              </select>
-            </div>
-
-            <div class="field" id="amount-field" hidden>
-              <label for="f-amount">Hodnota voucheru (Kč)</label>
-              <input id="f-amount" name="hodnota" type="number" min="500" step="100" inputmode="numeric" placeholder="např. 3000">
-            </div>
-
-            <div class="field">
-              <label for="f-qty">Počet voucherů</label>
-              <input id="f-qty" name="pocet" type="number" min="1" max="20" value="1" inputmode="numeric" required>
-            </div>
-
-            <div class="field field--full">
-              <label for="f-name">Jméno a příjmení</label>
-              <input id="f-name" name="jmeno" type="text" autocomplete="name" required>
-            </div>
-
-            <div class="field">
-              <label for="f-email">E-mail</label>
-              <input id="f-email" name="email" type="email" autocomplete="email" required>
-            </div>
-
-            <div class="field">
-              <label for="f-phone">Telefon</label>
-              <input id="f-phone" name="telefon" type="tel" autocomplete="tel">
-            </div>
-
-            <div class="field field--full">
-              <label for="f-recipient">Jméno obdarovaného <span class="optional">(nepovinné)</span></label>
-              <input id="f-recipient" name="obdarovany" type="text">
-            </div>
-
-            <div class="field field--full">
-              <label for="f-message">Věnování na voucher nebo poznámka <span class="optional">(nepovinné)</span></label>
-              <textarea id="f-message" name="poznamka" rows="3" maxlength="400"></textarea>
-            </div>
-
-            <div class="hp" aria-hidden="true">
-              <label for="f-website">Nevyplňujte</label>
-              <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off">
-            </div>
-
-            <label class="check field--full">
-              <input type="checkbox" name="souhlas" value="ano" required>
-              <span>Souhlasím s&nbsp;<a href="obchodni-podminky.html" target="_blank">obchodními podmínkami</a> a&nbsp;beru na vědomí <a href="ochrana-osobnich-udaju.html" target="_blank">zásady ochrany osobních údajů</a>.</span>
-            </label>
-          </div>
-
-          <div class="form__total">
-            <span>Celkem k úhradě</span>
-            <strong id="order-total">0&nbsp;Kč</strong>
-          </div>
-
-          <button type="submit" class="btn btn--gold btn--block">Odeslat objednávku</button>
-          <p class="form__status" id="order-status" role="status" aria-live="polite"></p>
-        </form>
-      </div>
-    </section>
   </main>
 
   <!-- KONTAKT -->
@@ -468,6 +395,41 @@
     </div>
   </footer>
 
+  <!-- KOŠÍK -->
+  <div class="cart-overlay" id="cart-overlay" hidden></div>
+  <aside class="cart-drawer" id="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title" hidden>
+    <div class="cart-drawer__head">
+      <h2 id="cart-title">Váš košík</h2>
+      <button type="button" class="icon-btn" data-cart-close aria-label="Zavřít košík">✕</button>
+    </div>
+    <div class="cart-drawer__body">
+      <div class="cart-empty" data-cart-empty>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12.2a1 1 0 0 1-1 .8H8a1 1 0 0 1-1-.8L6 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
+        <p>Košík je zatím prázdný.</p>
+        <a href="#vouchery" class="btn btn--outline btn--sm" data-cart-close>Vybrat voucher</a>
+      </div>
+      <ul class="cart-lines" data-cart-lines></ul>
+    </div>
+    <div class="cart-drawer__foot" data-cart-footer hidden>
+      <p class="cart-saving" data-cart-saving></p>
+      <div class="cart-subtotal">
+        <span>Celkem</span>
+        <strong data-cart-subtotal>0&nbsp;Kč</strong>
+      </div>
+      <p class="cart-note">Elektronické vouchery doručíme e-mailem. Platnost od 1.&nbsp;7.&nbsp;2027 do 31.&nbsp;12.&nbsp;2028.</p>
+      <a href="pokladna.html" class="btn btn--gold btn--block">Pokračovat k objednávce</a>
+      <button type="button" class="btn-link" data-cart-close>Pokračovat ve výběru</button>
+    </div>
+  </aside>
+
+  <button type="button" class="cart-fab" data-cart-open aria-label="Otevřít košík">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12.2a1 1 0 0 1-1 .8H8a1 1 0 0 1-1-.8L6 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
+    <span>Košík (<span data-cart-count>0</span>)</span>
+    <strong data-cart-total>0&nbsp;Kč</strong>
+  </button>
+
+  <script src="js/catalog.js" defer></script>
+  <script src="js/cart.js" defer></script>
   <script src="js/main.js" defer></script>
 </body>
 </html>

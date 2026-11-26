@@ -1,0 +1,193 @@
+/* ==========================================================================
+   Pokladna – shrnutí košíku, údaje zákazníka, odeslání objednávky
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var ORDER_API = '/api/order';
+  var ORDER_EMAIL = 'rezervace@palazzo-d-este.cz';
+  var ORDER_PHONE = '+420 776 177 693';
+
+  var Cart = window.PDE_CART;
+  var fmt = Cart.format;
+
+  var form = document.getElementById('checkout-form');
+  var grid = document.querySelector('[data-checkout]');
+  var empty = document.querySelector('[data-checkout-empty]');
+  var done = document.querySelector('[data-checkout-done]');
+  var progress = document.querySelector('[data-progress]');
+  var status = document.querySelector('[data-checkout-status]');
+  var submitBtn = form.querySelector('[data-submit]');
+  var linesEl = document.querySelector('[data-summary-lines]');
+  var companyToggle = form.querySelector('[data-company-toggle]');
+  var companyFields = form.querySelector('[data-company-fields]');
+  var finished = false;
+
+  /* ---------- Shrnutí ---------- */
+  function render() {
+    if (finished) return;
+    var items = Cart.items();
+    var t = Cart.totals();
+    var isEmpty = items.length === 0;
+    grid.hidden = isEmpty;
+    empty.hidden = !isEmpty;
+    progress.hidden = isEmpty;
+
+    linesEl.innerHTML = items.map(Cart.lineHTML).join('');
+    document.querySelector('[data-summary-subtotal]').textContent = fmt(t.regular);
+    document.querySelector('[data-summary-saving]').textContent = '−' + fmt(t.saving);
+    document.querySelector('[data-summary-saving-row]').hidden = t.saving <= 0;
+    document.querySelector('[data-summary-total]').textContent = fmt(t.total);
+    document.querySelector('[data-checkout-total]').textContent = fmt(t.total);
+  }
+  Cart.bindLineControls(linesEl);
+  Cart.subscribe(render);
+  render();
+
+  /* ---------- Firma ---------- */
+  var companyRequired = ['companyName', 'ico'];
+  function syncCompany() {
+    var on = companyToggle.checked;
+    companyFields.hidden = !on;
+    companyRequired.forEach(function (n) { form.elements[n].required = on; });
+  }
+  companyToggle.addEventListener('change', syncCompany);
+  syncCompany();
+
+  /* ---------- Odeslání ---------- */
+  function showStatus(type, html) {
+    status.className = 'form__status is-' + type;
+    status.innerHTML = html;
+  }
+
+  function payload() {
+    var f = form.elements;
+    var data = {
+      items: Cart.lines().map(function (l) { return { id: l.id, qty: l.qty, amount: l.amount }; }),
+      customer: { name: f.name.value.trim(), email: f.email.value.trim(), phone: f.phone.value.trim() },
+      company: null,
+      recipients: f.recipients.value.trim(),
+      note: f.note.value.trim(),
+      payment: 'prevod',
+      consent: f.consent.checked,
+      website: f.website.value
+    };
+    if (companyToggle.checked) {
+      data.company = {
+        name: f.companyName.value.trim(), ico: f.ico.value.trim(), dic: f.dic.value.trim(),
+        street: f.street.value.trim(), city: f.city.value.trim(), zip: f.zip.value.trim()
+      };
+    }
+    return data;
+  }
+
+  function mailtoFallback(data) {
+    var lines = ['Dobrý den,', '', 'objednávám vánoční vouchery:', ''];
+    Cart.items().forEach(function (i) { lines.push('- ' + i.name + ' – ' + i.qty + ' ks – ' + fmt(i.total)); });
+    lines.push('', 'Celkem: ' + fmt(Cart.totals().total), '',
+      'Jméno: ' + data.customer.name, 'E-mail: ' + data.customer.email, 'Telefon: ' + (data.customer.phone || '—'));
+    if (data.company) lines.push('Firma: ' + data.company.name + ', IČO ' + data.company.ico);
+    if (data.recipients) lines.push('Obdarovaní / věnování: ' + data.recipients);
+    if (data.note) lines.push('Poznámka: ' + data.note);
+    lines.push('', 'Prosím o zaslání platebních údajů. Děkuji.');
+    return 'mailto:' + ORDER_EMAIL + '?subject=' + encodeURIComponent('Objednávka vánočních voucherů') +
+      '&body=' + encodeURIComponent(lines.join('\n'));
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    form.classList.add('was-validated');
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      var firstInvalid = form.querySelector(':invalid');
+      if (firstInvalid) firstInvalid.focus();
+      return;
+    }
+    if (!Cart.count()) { render(); return; }
+
+    var data = payload();
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Odesílám objednávku…';
+    status.className = 'form__status';
+    status.textContent = '';
+
+    fetch(ORDER_API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(data)
+    })
+      .then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (json) {
+          if (!res.ok || !json.ok) {
+            var err = new Error(json.error || 'HTTP ' + res.status);
+            err.userMessage = json.error;
+            throw err;
+          }
+          return json;
+        });
+      })
+      .then(function (result) { showDone(result, data); })
+      .catch(function (err) {
+        var msg = err.userMessage
+          ? err.userMessage
+          : 'Objednávku se nepodařilo odeslat. Zkuste to prosím znovu za chvíli.';
+        showStatus('error', escapeHtml(msg) +
+          '<br>Případně nám objednávku <a href="' + mailtoFallback(data) + '">pošlete e-mailem</a> nebo zavolejte na ' + ORDER_PHONE + '.');
+      })
+      .finally(function () {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Objednat a zaplatit';
+      });
+  });
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* ---------- Potvrzení ---------- */
+  function showDone(result, data) {
+    finished = true;
+    var p = result.payment || {};
+    var q = function (sel) { return done.querySelector(sel); };
+
+    q('[data-done-number]').textContent = result.orderNumber;
+    q('[data-done-email]').textContent = result.customerEmailSent
+      ? 'Potvrzení s platebními údaji jsme poslali na ' + data.customer.email + '.'
+      : 'Potvrzení objednávky vám pošleme na ' + data.customer.email + '.';
+
+    if (p.account) {
+      q('[data-done-account]').textContent = p.account;
+      q('[data-done-vs]').textContent = p.vs;
+      q('[data-done-amount]').textContent = fmt(p.amount);
+      q('[data-done-iban]').textContent = p.iban || '';
+      q('[data-done-iban-row]').hidden = !p.iban;
+    } else {
+      q('[data-done-bank]').hidden = true;
+      q('[data-done-nobank]').hidden = false;
+      q('[data-done-amount2]').textContent = fmt(result.total);
+    }
+
+    if (p.spayd && window.qrcode) {
+      try {
+        var qr = window.qrcode(0, 'M');
+        qr.addData(p.spayd);
+        qr.make();
+        q('[data-done-qr]').innerHTML = qr.createSvgTag({ cellSize: 5, margin: 2, scalable: true, alt: 'QR platba' });
+        q('[data-done-qr-wrap]').hidden = false;
+      } catch (e) { /* QR se nezobrazí, údaje výše stačí */ }
+    }
+
+    Cart.clear();
+    grid.hidden = true;
+    empty.hidden = true;
+    progress.hidden = false;
+    progress.querySelectorAll('li').forEach(function (li, idx) {
+      li.className = idx < 2 ? 'is-done' : 'is-current';
+    });
+    done.hidden = false;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    done.focus({ preventScroll: true });
+  }
+})();
