@@ -8,44 +8,70 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="Vánoční nabídka 2026 – Palazzo d'Este">
   <meta property="og:description" content="Darujte chvíle, na které se nezapomíná. Zámecké pobytové vouchery se slevou 50 %.">
-  <meta property="og:image" content="img/hero.jpg">
-  <meta name="theme-color" content="#2c2521">
+  <meta property="og:image" content="img/zamek-fasada.jpg">
+  <meta name="theme-color" content="#0c2219">
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="img/zamek-fasada.jpg">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <a class="skip-link" href="#obsah">Přeskočit na obsah</a>
+  <!-- Ikony -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8.5" width="18" height="12.5" rx="1.5"/><path d="M3 12.5h18M12 8.5V21M12 8.5c-1.6-3.2-6-4.4-6.4-1.6C5.3 8.9 9 8.5 12 8.5Zm0 0c1.6-3.2 6-4.4 6.4-1.6.3 2-3.4 1.6-6.4 1.6Z"/></symbol>
+      <symbol id="i-lotus" viewBox="0 0 24 24"><path d="M12 19.5c-1.8-1.6-3-4.2-3-7 0-2.4 1.2-4.8 3-6.5 1.8 1.7 3 4.1 3 6.5 0 2.8-1.2 5.4-3 7Z"/><path d="M12 19.5c-3.6 0-7.4-1.9-9-6.4 2.6-.4 5 .1 6.6 1.6M12 19.5c3.6 0 7.4-1.9 9-6.4-2.6-.4-5 .1-6.6 1.6"/><path d="M8.4 10.2C6.6 9.4 5 9.3 4 9.6c.2 1.6.7 2.8 1.5 3.7M15.6 10.2c1.8-.8 3.4-.9 4.4-.6-.2 1.6-.7 2.8-1.5 3.7"/></symbol>
+      <symbol id="i-cloche" viewBox="0 0 24 24"><path d="M2.5 18.5h19M4.5 18.5a7.5 7.5 0 0 1 15 0M12 11V8.6M10.2 8.6h3.6M6 21h12"/></symbol>
+      <symbol id="i-castle" viewBox="0 0 24 24"><path d="M3 21V10.5h2.2V8.5h1.6v2h1.6V7.2L12 3.5l3.6 3.7v3.3h1.6v-2h1.6v2H21V21Z"/><path d="M10 21v-3.6a2 2 0 0 1 4 0V21M6.2 14v1.6M17.8 14v1.6M12 9.3v1.4"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20Z"/></symbol>
+      <symbol id="i-bed" viewBox="0 0 24 24"><path d="M3 18.5V6.5M3 13.5h18v5M21 18.5V16a3.5 3.5 0 0 0-3.5-3.5H11v1"/><circle cx="7" cy="10.5" r="2"/></symbol>
+      <symbol id="i-cup" viewBox="0 0 24 24"><path d="M4 9.5h12v4.5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5ZM16 10.5h1.6a2.4 2.4 0 0 1 0 4.8H16M8 3.5c-.8 1 .8 2 0 3M12 3.5c-.8 1 .8 2 0 3"/></symbol>
+      <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21.5V17M12 2.5l-5.5 7h3l-4.5 7.5h14l-4.5-7.5h3Z"/></symbol>
+      <symbol id="i-spa" viewBox="0 0 24 24"><path d="M3.5 20.5h17M5.5 20.5v-6h13v6M9 11c0-1.4 1.4-1.6 1.4-3S9 6.4 9 5M14.6 11c0-1.4 1.4-1.6 1.4-3s-1.4-1.6-1.4-3"/></symbol>
+      <symbol id="i-beer" viewBox="0 0 24 24"><path d="M5.5 8h10v11.5a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2ZM15.5 10.5h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2M5.5 8a2.8 2.8 0 0 1 4.6-2.2A2.8 2.8 0 0 1 15.5 8M9 12v6M12 12v6"/></symbol>
+      <symbol id="i-dinner" viewBox="0 0 24 24"><circle cx="12.5" cy="12.5" r="5.5"/><path d="M3 3.5v5.2A1.8 1.8 0 0 0 4.8 10.5V21M3 3.5v3.6M6.6 3.5v3.6M21 3.5c-2.2 1.2-2.4 5.6 0 7.5V21"/></symbol>
+      <symbol id="i-glass" viewBox="0 0 24 24"><path d="M8 2.5h8l-.9 7.4a3.1 3.1 0 0 1-6.2 0ZM12 13v7.5M8.5 21h7M8.6 6h6.8"/></symbol>
+      <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 21.5c3.6 0 6-2.5 6-5.8 0-4.6-4.4-6.6-5.2-11.2-2.5 1.8-3.8 4.3-3.8 6.6-1-.4-1.8-1.3-2.2-2.6C5.6 10.3 6 12.6 6 15.7c0 3.3 2.4 5.8 6 5.8Z"/></symbol>
+      <symbol id="i-percent" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.8 15.2l6.4-6.4"/><circle cx="9.2" cy="9.2" r="1"/><circle cx="14.8" cy="14.8" r="1"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17.5h2"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></symbol>
+      <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 8h12l-1 12.2a1 1 0 0 1-1 .8H8a1 1 0 0 1-1-.8L6 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21.5s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 3.5h3.4l1.6 4.3-2.2 1.4a11.5 11.5 0 0 0 7 7l1.4-2.2 4.3 1.6V19a1.5 1.5 0 0 1-1.6 1.5C10.6 20 4 13.4 3.5 5.1A1.5 1.5 0 0 1 5 3.5Z"/></symbol>
+      <symbol id="i-bow" viewBox="0 0 48 24"><path d="M24 12c-5-6.5-14-9-15.5-5S16 14 24 12Zm0 0c5-6.5 14-9 15.5-5S32 14 24 12Zm0 0-6 9.5m6-9.5 6 9.5"/><circle cx="24" cy="12" r="1.8"/></symbol>
+    </defs>
+  </svg>
 
-  <div class="topbar">
-    <span>Vánoční nabídka 2026</span>
-    <span class="topbar__dot" aria-hidden="true">✦</span>
-    <span>Pobytové vouchery se slevou 50&nbsp;%</span>
-    <span class="topbar__dot topbar__hide-sm" aria-hidden="true">✦</span>
-    <span class="topbar__hide-sm">Platnost od 1.&nbsp;7.&nbsp;2027</span>
-  </div>
+  <a class="skip-link" href="#obsah">Přeskočit na obsah</a>
 
   <header class="header" id="top">
     <div class="container header__inner">
       <a href="#top" class="logo" aria-label="Palazzo d'Este – na začátek stránky">
-        <span class="logo__name">Palazzo d'Este</span>
-        <span class="logo__tag">Zámecký hotel &amp; Wellness</span>
+        <img class="logo__erb" src="img/erb-svetly.png" alt="" width="34" height="40">
+        <span class="logo__text">
+          <span class="logo__name">Palazzo d'Este</span>
+          <span class="logo__tag">Zámecký hotel &amp; Wellness</span>
+        </span>
       </a>
 
       <nav class="nav" id="nav" aria-label="Hlavní navigace">
+        <a href="#zamek">O zámku</a>
         <a href="#vouchery">Vouchery</a>
         <a href="#wellness">Wellness</a>
         <a href="#jak-to-funguje">Jak to funguje</a>
-        <a href="#dotazy">Časté dotazy</a>
         <a href="#kontakt">Kontakt</a>
-        <a href="#vouchery" class="btn btn--gold btn--sm nav__cta">Koupit voucher</a>
       </nav>
 
       <div class="header__actions">
+        <a href="#vouchery" class="btn btn--ghost-gold btn--sm header__cta">
+          <svg class="icon"><use href="#i-gift"/></svg> Dárkové vouchery
+        </a>
         <button type="button" class="cart-btn" data-cart-open aria-label="Otevřít košík">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12.2a1 1 0 0 1-1 .8H8a1 1 0 0 1-1-.8L6 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
+          <svg class="icon"><use href="#i-bag"/></svg>
           <span class="cart-btn__count" data-cart-count hidden>0</span>
         </button>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Otevřít menu">
@@ -57,175 +83,271 @@
 
   <main id="obsah">
 
-    <!-- 01 – HLAVNÍ ÚVODNÍ OBRAZOVKA -->
+    <!-- 01 – ÚVODNÍ OBRAZOVKA -->
     <section class="hero">
       <div class="hero__bg" aria-hidden="true"></div>
+      <div class="snow" aria-hidden="true"></div>
+      <img class="deco deco--hero-tl" src="img/vetev.svg" alt="" aria-hidden="true">
+      <img class="deco deco--hero-bl" src="img/vetev.svg" alt="" aria-hidden="true">
+
       <div class="container hero__inner">
         <div class="hero__text">
-          <p class="eyebrow eyebrow--light">✦ Vánoční nabídka 2026 ✦</p>
-          <h1>Darujte chvíle, <span class="accent">na&nbsp;které se nezapomíná.</span></h1>
+          <p class="eyebrow eyebrow--lines">Vánoční nabídka 2026</p>
+          <h1>Darujte chvíle, <em>na které</em> se <em>nezapomíná</em></h1>
+          <div class="flourish flourish--left" aria-hidden="true"><span></span><svg><use href="#i-bow"/></svg><span></span></div>
           <p class="hero__lead">Dopřejte svým blízkým výjimečný zážitek v&nbsp;prostředí zámeckého hotelu Palazzo d'Este. Čeká je odpočinek, wellness, gastronomie a&nbsp;atmosféra historického zámeckého sídla.</p>
           <p class="hero__quote">Letos můžete darovat něco víc než věc. Darujte pobyt, na&nbsp;který se budou těšit.</p>
+          <div class="hero__actions">
+            <a href="#vouchery" class="btn btn--gold">Vybrat dárkový voucher <svg class="icon"><use href="#i-arrow"/></svg></a>
+            <a href="#jak-to-funguje" class="btn btn--ghost-light">Jak to funguje</a>
+          </div>
         </div>
 
-        <div class="offer">
-          <div class="offer__badge" aria-label="Sleva 50 procent"><span>−50&nbsp;%</span></div>
-          <h2 class="offer__title">Vánoční pobytové vouchery za zvýhodněné ceny</h2>
-          <ul class="checklist checklist--light">
-            <li>Nákup již nyní.</li>
-            <li>Platnost voucherů od 1.&nbsp;7.&nbsp;2027 do 31.&nbsp;12.&nbsp;2028.</li>
-            <li>Nelze využít během státních svátků a&nbsp;Vánoc.</li>
-            <li>Výběr konkrétního termínu později.</li>
-            <li>Elektronický dárkový voucher vhodný jako vánoční dárek.</li>
-          </ul>
-          <a href="#vouchery" class="btn btn--gold btn--block">Vybrat dárkový voucher</a>
+        <div class="hero__visual" aria-hidden="true">
+          <div class="voucher-art">
+            <div class="voucher-art__card">
+              <img class="voucher-art__erb" src="img/erb-zlaty.png" alt="" width="42" height="50">
+              <span class="voucher-art__brand">Palazzo d'Este</span>
+              <span class="voucher-art__sub">Zámecký hotel &amp; Wellness</span>
+              <span class="voucher-art__title">Dárkový voucher</span>
+              <span class="voucher-art__script">na pobyt</span>
+            </div>
+            <span class="voucher-art__ribbon"></span>
+            <img class="voucher-art__bow" src="img/masle.svg" alt="">
+          </div>
+          <div class="seal"><span class="seal__small">vánoční cena</span><span class="seal__big">−50&nbsp;%</span></div>
+          <img class="deco deco--ornament" src="img/ozdoba.svg" alt="">
+        </div>
+      </div>
+
+      <div class="container">
+        <p class="hero__pill"><svg class="icon"><use href="#i-calendar"/></svg> Platí pro pobyty od 1.&nbsp;7.&nbsp;2027 do 31.&nbsp;12.&nbsp;2028</p>
+      </div>
+    </section>
+
+    <!-- Přednosti -->
+    <section class="features" aria-label="Co vás čeká">
+      <div class="container features__inner">
+        <ul class="features__list">
+          <li><svg class="icon"><use href="#i-gift"/></svg><span>Dárkové vouchery<br>na pobyty</span></li>
+          <li><svg class="icon"><use href="#i-lotus"/></svg><span>Wellness<br>&amp; relaxace</span></li>
+          <li><svg class="icon"><use href="#i-cloche"/></svg><span>Zámecká<br>gastronomie</span></li>
+          <li><svg class="icon"><use href="#i-castle"/></svg><span>Romantická<br>atmosféra</span></li>
+        </ul>
+        <div class="hang-banner" aria-label="Pobyty od léta 2027">
+          <span class="hang-banner__small">Pobyty od</span>
+          <span class="hang-banner__big">léta 2027</span>
+          <svg class="hang-banner__bow" aria-hidden="true"><use href="#i-bow"/></svg>
         </div>
       </div>
     </section>
 
     <!-- 02 – MÍSTO, KDE ČAS ZPOMALÍ -->
-    <section class="section" id="zamek">
-      <div class="container split">
-        <div class="split__media">
-          <div class="photo photo--castle" role="img" aria-label="Zámecký hotel Palazzo d'Este"></div>
-        </div>
-        <div class="split__text">
+    <section class="section section--cream intro" id="zamek">
+      <img class="deco deco--intro-r" src="img/vetev.svg" alt="" aria-hidden="true">
+      <div class="container intro__grid">
+        <figure class="intro__photo intro__photo--left">
+          <img src="img/apartma.jpg" alt="Zámecké apartmá s výhledem do parku" loading="lazy" width="933" height="1400">
+        </figure>
+        <div class="intro__text">
           <p class="eyebrow">Místo, kde čas zpomalí</p>
-          <h2>Zažijte kouzlo <span class="accent">zámeckého odpočinku</span></h2>
+          <h2>Zažijte kouzlo <em>zámeckého odpočinku</em></h2>
+          <div class="flourish" aria-hidden="true"><span></span><svg><use href="#i-bow"/></svg><span></span></div>
           <p>Palazzo d'Este představuje spojení historické zámecké atmosféry, pohodlí moderního hotelu a&nbsp;prostoru pro skutečný odpočinek.</p>
           <p>Vychutnejte si chvíle bez každodenního spěchu. Začněte den příjemnou snídaní, dopřejte si wellness, objevujte gastronomii a&nbsp;užijte si čas se svými nejbližšími.</p>
-          <p class="lead-serif">Zámecké prostředí nabízí ideální místo pro romantický pobyt, víkendový odpočinek i&nbsp;výjimečný dárek.</p>
+          <p class="intro__quote">Zámecké prostředí nabízí ideální místo pro romantický pobyt, víkendový odpočinek i&nbsp;výjimečný dárek.</p>
+          <a href="#vouchery" class="btn btn--green"><svg class="icon"><use href="#i-gift"/></svg> Vybrat vánoční voucher <svg class="icon"><use href="#i-arrow"/></svg></a>
         </div>
+        <figure class="intro__photo intro__photo--right">
+          <img src="img/restaurace.jpg" alt="Zámecká restaurace" loading="lazy" width="1600" height="1066">
+        </figure>
       </div>
     </section>
 
-    <!-- 03 – VYBERTE SI SVŮJ ZÁMECKÝ ZÁŽITEK -->
-    <section class="section section--cream" id="vouchery">
-      <div class="container">
+    <!-- 03 – VOUCHERY -->
+    <section class="section vouchers" id="vouchery">
+      <img class="deco deco--vouchers-l" src="img/vetev.svg" alt="" aria-hidden="true">
+      <img class="deco deco--vouchers-r" src="img/vetev.svg" alt="" aria-hidden="true">
+      <div class="container container--wide">
         <header class="section-head">
-          <p class="eyebrow">Vyberte si svůj zámecký zážitek</p>
-          <h2>Vánoční nabídka <span class="accent">pobytových voucherů</span></h2>
+          <svg class="section-head__bow" aria-hidden="true"><use href="#i-bow"/></svg>
+          <h2>Vánoční nabídka <em>pobytových voucherů</em></h2>
+          <p class="section-head__caps">Zvýhodněné vánoční ceny – sleva 50&nbsp;%</p>
           <p>Připravili jsme několik možností, jak darovat pobyt v&nbsp;Palazzo d'Este.</p>
         </header>
 
         <div class="cards">
           <article class="card">
-            <span class="card__badge">−50&nbsp;%</span>
-            <h3 class="card__title">Zámecký pobyt pro dva</h3>
-            <p class="card__lead">Dopřejte si společný čas v&nbsp;elegantním prostředí zámeckého hotelu.</p>
-            <ul class="checklist">
-              <li>Ubytování pro dvě osoby.</li>
-              <li>Snídaně pro dvě osoby.</li>
-              <li>Výhled na zámecký park.</li>
-              <li>Možnost dokoupení wellness služeb na místě.</li>
-            </ul>
-            <div class="card__price">
-              <span class="price-old">Běžná cena <s>3&nbsp;999&nbsp;Kč</s></span>
-              <span class="price-new">1&nbsp;999&nbsp;Kč</span>
-              <span class="price-save">Ušetříte 2&nbsp;000&nbsp;Kč</span>
+            <div class="card__media">
+              <img src="img/pokoj.jpg" alt="Zámecký pokoj pro dva" loading="lazy" width="1400" height="933">
+              <span class="card__badge">−50&nbsp;%</span>
             </div>
-            <button type="button" class="btn btn--dark btn--block btn--add" data-add="zamecky-pobyt"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12.2a1 1 0 0 1-1 .8H8a1 1 0 0 1-1-.8L6 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="btn__label">Vložit do košíku</span><span class="btn__done">Přidáno ✓</span></button>
+            <div class="card__body">
+              <h3 class="card__title">Zámecký pobyt pro dva</h3>
+              <p class="card__lead">Dopřejte si společný čas v&nbsp;elegantním prostředí zámeckého hotelu.</p>
+              <ul class="icon-list">
+                <li><svg class="icon"><use href="#i-bed"/></svg>Ubytování pro dvě osoby</li>
+                <li><svg class="icon"><use href="#i-cup"/></svg>Snídaně pro dvě osoby</li>
+                <li><svg class="icon"><use href="#i-tree"/></svg>Výhled na zámecký park</li>
+                <li><svg class="icon"><use href="#i-lotus"/></svg>Možnost dokoupení wellness služeb na místě</li>
+              </ul>
+              <div class="card__price">
+                <span class="price-new">1&nbsp;999&nbsp;Kč</span>
+                <span class="price-old">běžná cena <s>3&nbsp;999&nbsp;Kč</s></span>
+              </div>
+              <button type="button" class="btn btn--green btn--block btn--add" data-add="zamecky-pobyt"><svg class="icon"><use href="#i-bag"/></svg><span class="btn__label">Vložit do košíku</span><span class="btn__done">Přidáno ✓</span></button>
+            </div>
           </article>
 
           <article class="card">
-            <span class="card__badge">−50&nbsp;%</span>
-            <h3 class="card__title">Zámecký wellness pobyt</h3>
-            <p class="card__lead">Darujte odpočinek, relaxaci a&nbsp;společné chvíle.</p>
-            <ul class="checklist">
-              <li>Ubytování pro dvě osoby.</li>
-              <li>Snídaně pro dvě osoby.</li>
-              <li>Výhled na zámecký park.</li>
-              <li>Vstup do wellness.</li>
-              <li>Vybraná relaxační procedura – pivní lázně.</li>
-            </ul>
-            <div class="card__price">
-              <span class="price-old">Běžná cena <s>6&nbsp;999&nbsp;Kč</s></span>
-              <span class="price-new">3&nbsp;499&nbsp;Kč</span>
-              <span class="price-save">Ušetříte 3&nbsp;500&nbsp;Kč</span>
+            <div class="card__media">
+              <img src="img/pivni-lazne.jpg" alt="Pivní lázně v zámeckém wellness" loading="lazy" width="1024" height="1024">
+              <span class="card__badge">−50&nbsp;%</span>
             </div>
-            <button type="button" class="btn btn--dark btn--block btn--add" data-add="wellness-pobyt"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12.2a1 1 0 0 1-1 .8H8a1 1 0 0 1-1-.8L6 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="btn__label">Vložit do košíku</span><span class="btn__done">Přidáno ✓</span></button>
+            <div class="card__body">
+              <h3 class="card__title">Zámecký wellness pobyt</h3>
+              <p class="card__lead">Darujte odpočinek, relaxaci a&nbsp;společné chvíle.</p>
+              <ul class="icon-list">
+                <li><svg class="icon"><use href="#i-bed"/></svg>Ubytování pro dvě osoby</li>
+                <li><svg class="icon"><use href="#i-cup"/></svg>Snídaně pro dvě osoby</li>
+                <li><svg class="icon"><use href="#i-tree"/></svg>Výhled na zámecký park</li>
+                <li><svg class="icon"><use href="#i-spa"/></svg>Vstup do wellness</li>
+                <li><svg class="icon"><use href="#i-beer"/></svg>Relaxační procedura – pivní lázně</li>
+              </ul>
+              <div class="card__price">
+                <span class="price-new">3&nbsp;499&nbsp;Kč</span>
+                <span class="price-old">běžná cena <s>6&nbsp;999&nbsp;Kč</s></span>
+              </div>
+              <button type="button" class="btn btn--green btn--block btn--add" data-add="wellness-pobyt"><svg class="icon"><use href="#i-bag"/></svg><span class="btn__label">Vložit do košíku</span><span class="btn__done">Přidáno ✓</span></button>
+            </div>
           </article>
 
           <article class="card card--featured">
-            <span class="card__badge">−50&nbsp;%</span>
-            <p class="card__ribbon">Pro zamilované</p>
-            <h3 class="card__title">Romantika na zámku</h3>
-            <p class="card__lead">Výjimečný dárek pro výjimečné okamžiky.</p>
-            <ul class="checklist">
-              <li>Ubytování pro dvě osoby.</li>
-              <li>Výhled na zámecký park.</li>
-              <li>Snídaně.</li>
-              <li>Romantická večeře pro dva.</li>
-              <li>Láhev sektu.</li>
-              <li>Wellness zážitek – privátní vířivka a&nbsp;sauna.</li>
-            </ul>
-            <div class="card__price">
-              <span class="price-old">Běžná cena <s>9&nbsp;999&nbsp;Kč</s></span>
-              <span class="price-new">4&nbsp;999&nbsp;Kč</span>
-              <span class="price-save">Ušetříte 5&nbsp;000&nbsp;Kč</span>
+            <div class="card__media">
+              <img src="img/wellness-privatni.jpg" alt="Privátní wellness s vířivkou a saunou" loading="lazy" width="1600" height="900">
+              <span class="card__badge">−50&nbsp;%</span>
+              <span class="card__ribbon"><svg class="icon"><use href="#i-heart"/></svg> Pro zamilované</span>
             </div>
-            <button type="button" class="btn btn--gold btn--block btn--add" data-add="romantika"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12.2a1 1 0 0 1-1 .8H8a1 1 0 0 1-1-.8L6 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="btn__label">Vložit do košíku</span><span class="btn__done">Přidáno ✓</span></button>
+            <div class="card__body">
+              <h3 class="card__title">Romantika na zámku</h3>
+              <p class="card__lead">Výjimečný dárek pro výjimečné okamžiky.</p>
+              <ul class="icon-list">
+                <li><svg class="icon"><use href="#i-bed"/></svg>Ubytování pro dvě osoby, výhled na park</li>
+                <li><svg class="icon"><use href="#i-cup"/></svg>Snídaně</li>
+                <li><svg class="icon"><use href="#i-dinner"/></svg>Romantická večeře pro dva</li>
+                <li><svg class="icon"><use href="#i-glass"/></svg>Láhev sektu</li>
+                <li><svg class="icon"><use href="#i-flame"/></svg>Privátní vířivka a&nbsp;sauna</li>
+              </ul>
+              <div class="card__price">
+                <span class="price-new">4&nbsp;999&nbsp;Kč</span>
+                <span class="price-old">běžná cena <s>9&nbsp;999&nbsp;Kč</s></span>
+              </div>
+              <button type="button" class="btn btn--gold btn--block btn--add" data-add="romantika"><svg class="icon"><use href="#i-bag"/></svg><span class="btn__label">Vložit do košíku</span><span class="btn__done">Přidáno ✓</span></button>
+            </div>
+          </article>
+
+          <article class="card card--value">
+            <div class="card__media card__media--voucher" aria-hidden="true">
+              <div class="voucher-art voucher-art--small">
+                <div class="voucher-art__card">
+                  <img class="voucher-art__erb" src="img/erb-zlaty.png" alt="" width="30" height="36">
+                  <span class="voucher-art__brand">Palazzo d'Este</span>
+                  <span class="voucher-art__title">Dárkový voucher</span>
+                  <span class="voucher-art__script">v hodnotě dle výběru</span>
+                </div>
+                <span class="voucher-art__ribbon"></span>
+                <img class="voucher-art__bow" src="img/masle.svg" alt="">
+              </div>
+            </div>
+            <div class="card__body">
+              <h3 class="card__title">Hodnotový voucher</h3>
+              <p class="card__lead">Darujte zážitek podle vlastního výběru – na služby zámeckého hotelu.</p>
+              <p class="value-label" id="value-label">Zvolte hodnotu</p>
+              <div class="chips" role="group" aria-labelledby="value-label">
+                <button type="button" class="chip" data-amount-chip="1000" aria-pressed="false">1&nbsp;000&nbsp;Kč</button>
+                <button type="button" class="chip is-active" data-amount-chip="2000" aria-pressed="true">2&nbsp;000&nbsp;Kč</button>
+                <button type="button" class="chip" data-amount-chip="3000" aria-pressed="false">3&nbsp;000&nbsp;Kč</button>
+                <button type="button" class="chip" data-amount-chip="5000" aria-pressed="false">5&nbsp;000&nbsp;Kč</button>
+              </div>
+              <label class="amount-field">
+                <span>nebo vlastní částka</span>
+                <span class="amount-field__input"><input id="value-amount" type="number" min="500" max="50000" step="100" value="2000" inputmode="numeric" aria-describedby="value-error"><span aria-hidden="true">Kč</span></span>
+              </label>
+              <p class="amount-error" id="value-error" role="alert"></p>
+              <button type="button" class="btn btn--green btn--block btn--add" data-add="hodnotovy"><svg class="icon"><use href="#i-bag"/></svg><span class="btn__label">Vložit do košíku</span><span class="btn__done">Přidáno ✓</span></button>
+            </div>
           </article>
         </div>
 
-        <div class="value-card">
-          <div class="value-card__text">
-            <p class="eyebrow eyebrow--light">Hodnotový dárkový voucher</p>
-            <h3>Darujte voucher na libovolnou částku</h3>
-            <p>Nevíte, který pobyt vybrat? Darujte hodnotový voucher, který obdarovaný využije na služby zámeckého hotelu Palazzo d'Este podle svého přání.</p>
-          </div>
-          <div class="value-card__action">
-            <p class="value-card__label" id="value-label">Zvolte hodnotu voucheru</p>
-            <div class="chips" role="group" aria-labelledby="value-label">
-              <button type="button" class="chip" data-amount-chip="1000" aria-pressed="false">1&nbsp;000&nbsp;Kč</button>
-              <button type="button" class="chip is-active" data-amount-chip="2000" aria-pressed="true">2&nbsp;000&nbsp;Kč</button>
-              <button type="button" class="chip" data-amount-chip="3000" aria-pressed="false">3&nbsp;000&nbsp;Kč</button>
-              <button type="button" class="chip" data-amount-chip="5000" aria-pressed="false">5&nbsp;000&nbsp;Kč</button>
-            </div>
-            <label class="amount-field">
-              <span>nebo vlastní částka</span>
-              <span class="amount-field__input"><input id="value-amount" type="number" min="500" max="50000" step="100" value="2000" inputmode="numeric"><span aria-hidden="true">Kč</span></span>
-            </label>
-            <p class="amount-error" id="value-error" role="alert"></p>
-            <button type="button" class="btn btn--gold btn--block btn--add" data-add="hodnotovy"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12.2a1 1 0 0 1-1 .8H8a1 1 0 0 1-1-.8L6 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="btn__label">Vložit do košíku</span><span class="btn__done">Přidáno ✓</span></button>
-          </div>
+        <!-- Výhody nákupu -->
+        <div class="promo-band">
+          <img class="promo-band__erb" src="img/erb-zlaty.png" alt="" width="42" height="50">
+          <h2>Váš dárek dnes. <em>Zámecký zážitek od léta 2027.</em></h2>
+          <p class="promo-band__caps">Vánoční pobytové vouchery za zvýhodněné ceny</p>
         </div>
+        <ul class="benefits">
+          <li>
+            <span class="benefits__icon"><svg class="icon"><use href="#i-percent"/></svg></span>
+            <strong>Nákup již nyní</strong>
+            <span>za vánoční cenu se slevou 50&nbsp;%</span>
+          </li>
+          <li>
+            <span class="benefits__icon"><svg class="icon"><use href="#i-calendar"/></svg></span>
+            <strong>Platnost od 1.&nbsp;7.&nbsp;2027</strong>
+            <span>do 31.&nbsp;12.&nbsp;2028</span>
+          </li>
+          <li>
+            <span class="benefits__icon"><svg class="icon"><use href="#i-clock"/></svg></span>
+            <strong>Termín si vyberete později</strong>
+            <span>podle dostupnosti hotelu</span>
+          </li>
+          <li>
+            <span class="benefits__icon"><svg class="icon"><use href="#i-mail"/></svg></span>
+            <strong>Elektronický voucher</strong>
+            <span>vhodný jako vánoční dárek</span>
+          </li>
+        </ul>
+        <p class="benefits__note">Vouchery nelze využít během státních svátků a&nbsp;Vánoc.</p>
       </div>
     </section>
 
     <!-- 04 – WELLNESS & SPA -->
-    <section class="section section--dark" id="wellness">
-      <div class="container split split--reverse">
-        <div class="split__media">
-          <div class="photo photo--wellness" role="img" aria-label="Hotelové wellness"></div>
-        </div>
+    <section class="section section--green wellness" id="wellness">
+      <img class="deco deco--wellness" src="img/vetev.svg" alt="" aria-hidden="true">
+      <div class="container split">
         <div class="split__text">
           <p class="eyebrow eyebrow--light">Wellness &amp; Spa</p>
-          <h2>Dopřejte si chvíle, <span class="accent">které patří jen vám.</span></h2>
+          <h2>Dopřejte si chvíle, <em>které patří jen vám</em></h2>
+          <div class="flourish flourish--left" aria-hidden="true"><span></span><svg><use href="#i-bow"/></svg><span></span></div>
           <p>Odložte každodenní starosti a&nbsp;věnujte čas svému odpočinku. Hotelové wellness nabídne prostor pro relaxaci, regeneraci a&nbsp;načerpání nové energie.</p>
           <p>V&nbsp;nabídce wellness služeb se můžete těšit například na:</p>
-          <ul class="checklist checklist--light checklist--cols">
-            <li>Saunu a&nbsp;vířivku.</li>
-            <li>Pivní lázně.</li>
-            <li>Lymfatické masáže.</li>
-            <li>Suchou hydrojet masáž.</li>
-            <li>Kyslíkovou terapii.</li>
-            <li>Individuálně vybrané relaxační procedury.</li>
+          <ul class="icon-list icon-list--light icon-list--cols">
+            <li><svg class="icon"><use href="#i-spa"/></svg>Saunu a&nbsp;vířivku</li>
+            <li><svg class="icon"><use href="#i-beer"/></svg>Pivní lázně</li>
+            <li><svg class="icon"><use href="#i-lotus"/></svg>Lymfatické masáže</li>
+            <li><svg class="icon"><use href="#i-lotus"/></svg>Suchou hydrojet masáž</li>
+            <li><svg class="icon"><use href="#i-lotus"/></svg>Kyslíkovou terapii</li>
+            <li><svg class="icon"><use href="#i-heart"/></svg>Individuálně vybrané procedury</li>
           </ul>
           <p class="note-box"><strong>Privátní wellness</strong> – vířivka a&nbsp;sauna jen pro vás dva. Součástí voucheru <a href="#vouchery">Romantika na zámku</a>.</p>
+        </div>
+        <div class="split__media collage">
+          <img class="collage__main" src="img/wellness-masaz.jpg" alt="Masážní místnost zámeckého wellness" loading="lazy" width="1600" height="900">
+          <img class="collage__small" src="img/pivni-lazne.jpg" alt="Pivní lázně" loading="lazy" width="1024" height="1024">
         </div>
       </div>
     </section>
 
     <!-- 05 – ZÁMECKÁ GASTRONOMIE -->
-    <section class="section" id="gastronomie">
+    <section class="section section--cream" id="gastronomie">
       <div class="container split">
         <div class="split__media">
-          <div class="photo photo--gastro" role="img" aria-label="Zámecká restaurace"></div>
+          <img class="photo" src="img/vecere.jpg" alt="Stůl připravený k večeři v zámecké restauraci" loading="lazy" width="1400" height="933">
         </div>
         <div class="split__text">
           <p class="eyebrow">Zámecká gastronomie</p>
-          <h2>Chuť výjimečných okamžiků.</h2>
+          <h2>Chuť <em>výjimečných okamžiků</em></h2>
+          <div class="flourish flourish--left" aria-hidden="true"><span></span><svg><use href="#i-bow"/></svg><span></span></div>
           <p>Součástí zámeckého zážitku bude také hotelová restaurace. Vychutnejte si příjemné posezení, kvalitní gastronomii a&nbsp;chvíle strávené společně u&nbsp;dobrého jídla.</p>
           <p class="lead-serif">Ať už si dopřejete romantickou večeři, nebo příjemnou snídani během svého pobytu, gastronomie bude přirozenou součástí zámeckého odpočinku.</p>
         </div>
@@ -233,43 +355,46 @@
     </section>
 
     <!-- 06 – ZÁMECKÉ UBYTOVÁNÍ -->
-    <section class="section section--cream" id="ubytovani">
+    <section class="section" id="ubytovani">
       <div class="container">
         <header class="section-head">
-          <p class="eyebrow">Zámecké ubytování</p>
-          <h2>Probuďte se na zámku.</h2>
+          <svg class="section-head__bow" aria-hidden="true"><use href="#i-bow"/></svg>
+          <h2>Probuďte se <em>na zámku</em></h2>
+          <p class="section-head__caps">Zámecké ubytování</p>
           <p>Pohodlné ubytování, příjemné prostředí a&nbsp;atmosféra historického sídla vytvářejí ideální kombinaci pro odpočinkový pobyt. Každý detail má přispět k&nbsp;tomu, abyste si svůj čas v&nbsp;Palazzo d'Este skutečně užili.</p>
         </header>
         <div class="gallery">
-          <div class="photo photo--room1" role="img" aria-label="Hotelový pokoj"></div>
-          <div class="photo photo--room2" role="img" aria-label="Detail vybavení pokoje"></div>
-          <div class="photo photo--room3" role="img" aria-label="Výhled na zámecký park"></div>
+          <img src="img/pokoj-okno.jpg" alt="Pokoj se závěsy a výhledem z okna" loading="lazy" width="933" height="1400">
+          <img src="img/pokoj-sekt.jpg" alt="Sekt a ovoce připravené na pokoji" loading="lazy" width="1400" height="933">
+          <img src="img/koupelna.jpg" alt="Mramorová koupelna" loading="lazy" width="1400" height="934">
         </div>
       </div>
     </section>
 
     <!-- 07 – LOKALITA -->
-    <section class="section" id="lokalita">
+    <section class="section section--cream" id="lokalita">
       <div class="container split split--reverse">
         <div class="split__media">
-          <div class="photo photo--location" role="img" aria-label="Krajina Třeboňska"></div>
+          <img class="photo photo--tall" src="img/zamek-letecky.jpg" alt="Letecký pohled na zámek Palazzo d'Este u rybníka" loading="lazy" width="933" height="1400">
         </div>
         <div class="split__text">
           <p class="eyebrow">Lokalita</p>
-          <h2>Objevte krásy jižních Čech.</h2>
+          <h2>Objevte <em>krásy jižních Čech</em></h2>
+          <div class="flourish flourish--left" aria-hidden="true"><span></span><svg><use href="#i-bow"/></svg><span></span></div>
           <p>Palazzo d'Este se nachází v&nbsp;Chlumu u&nbsp;Třeboně, v&nbsp;prostředí jižních Čech. Okolí nabízí příležitosti k&nbsp;výletům, cyklistice, poznávání přírody i&nbsp;odpočinku u&nbsp;vody.</p>
           <p>Zámecký pobyt tak můžete spojit s&nbsp;objevováním Třeboňska a&nbsp;jeho okolí.</p>
-          <a class="btn btn--outline" href="https://www.google.com/maps/search/?api=1&amp;query=Palazzo%20d%27Este%2C%20Chlum%20u%20T%C5%99ebon%C4%9B%201" target="_blank" rel="noopener">Zobrazit na mapě</a>
+          <a class="btn btn--outline" href="https://www.google.com/maps/search/?api=1&amp;query=Palazzo%20d%27Este%2C%20Chlum%20u%20T%C5%99ebon%C4%9B%201" target="_blank" rel="noopener"><svg class="icon"><use href="#i-pin"/></svg> Zobrazit na mapě</a>
         </div>
       </div>
     </section>
 
     <!-- 08 – JAK FUNGUJÍ VÁNOČNÍ VOUCHERY -->
-    <section class="section section--cream" id="jak-to-funguje">
+    <section class="section" id="jak-to-funguje">
       <div class="container">
         <header class="section-head">
-          <p class="eyebrow">Jak fungují vánoční vouchery?</p>
-          <h2>Dárek, který si užijete <span class="accent">až v&nbsp;létě.</span></h2>
+          <svg class="section-head__bow" aria-hidden="true"><use href="#i-bow"/></svg>
+          <h2>Dárek, který si užijete <em>až v&nbsp;létě</em></h2>
+          <p class="section-head__caps">Jak fungují vánoční vouchery</p>
           <p>Nákup voucheru je jednoduchý. Konkrétní termín pobytu si vyberete později.</p>
         </header>
         <ol class="steps">
@@ -285,24 +410,24 @@
           </li>
           <li class="step">
             <span class="step__num">3</span>
-            <h3>Voucher vám doručíme elektronicky</h3>
+            <h3>Voucher doručíme e-mailem</h3>
             <p>Na váš e-mail zašleme dárkový voucher s&nbsp;unikátním identifikačním kódem.</p>
           </li>
           <li class="step">
             <span class="step__num">4</span>
-            <h3>Vyberete si termín pobytu</h3>
-            <p>Vouchery lze využívat od 1.&nbsp;července 2027 do 31.&nbsp;12.&nbsp;2028. Konkrétní termín si rezervujete podle dostupné kapacity hotelu.</p>
+            <h3>Vyberete si termín</h3>
+            <p>Vouchery lze využívat od 1.&nbsp;července 2027 do 31.&nbsp;12.&nbsp;2028. Termín si rezervujete podle dostupné kapacity hotelu.</p>
           </li>
         </ol>
       </div>
     </section>
 
     <!-- 09 – NEJČASTĚJŠÍ DOTAZY -->
-    <section class="section" id="dotazy">
+    <section class="section section--cream" id="dotazy">
       <div class="container">
         <header class="section-head">
-          <p class="eyebrow">Nejčastější dotazy</p>
-          <h2>Vše, co potřebujete vědět</h2>
+          <svg class="section-head__bow" aria-hidden="true"><use href="#i-bow"/></svg>
+          <h2>Nejčastější <em>dotazy</em></h2>
         </header>
         <div class="faq">
           <details>
@@ -341,45 +466,45 @@
       </div>
     </section>
 
-    <!-- 10 – ZÁVĚREČNÁ PRODEJNÍ VÝZVA -->
+    <!-- 10 – ZÁVĚREČNÁ VÝZVA -->
     <section class="cta">
       <div class="cta__bg" aria-hidden="true"></div>
+      <div class="snow" aria-hidden="true"></div>
+      <img class="deco deco--cta-l" src="img/vetev.svg" alt="" aria-hidden="true">
+      <img class="deco deco--cta-r" src="img/vetev.svg" alt="" aria-hidden="true">
+      <img class="deco deco--cta-orn" src="img/ozdoba.svg" alt="" aria-hidden="true">
       <div class="container cta__inner">
-        <p class="eyebrow eyebrow--light">✦ Vánoce 2026 ✦</p>
-        <h2>Letos darujte <span class="accent">něco výjimečného.</span></h2>
+        <p class="eyebrow eyebrow--lines eyebrow--light">Vánoce 2026</p>
+        <h2>Letos darujte <em>něco výjimečného</em></h2>
+        <div class="flourish" aria-hidden="true"><span></span><svg><use href="#i-bow"/></svg><span></span></div>
         <p>Darujte společný čas, odpočinek a&nbsp;zámeckou atmosféru. Vánoční nabídka pobytových voucherů Palazzo d'Este je časově omezenou příležitostí pořídit zámecký pobyt za zvýhodněnou cenu.</p>
         <p class="cta__tagline">Váš dárek dnes. Zámecký zážitek od léta 2027.</p>
-        <a href="#vouchery" class="btn btn--gold">Vybrat vánoční voucher</a>
+        <a href="#vouchery" class="btn btn--gold"><svg class="icon"><use href="#i-gift"/></svg> Vybrat vánoční voucher <svg class="icon"><use href="#i-arrow"/></svg></a>
       </div>
     </section>
-
   </main>
 
   <!-- KONTAKT -->
   <footer class="footer" id="kontakt">
     <div class="container footer__grid">
-      <div>
-        <p class="logo">
-          <span class="logo__name">Palazzo d'Este</span>
-          <span class="logo__tag">Zámecký hotel &amp; Wellness</span>
-        </p>
-        <address>
-          Chlum u Třeboně 1<br>
-          Česká republika
-        </address>
+      <div class="footer__brand">
+        <img src="img/erb-zlaty.png" alt="" width="50" height="60">
+        <p class="logo__name">Palazzo d'Este</p>
+        <p class="logo__tag">Zámecký hotel &amp; Wellness</p>
+        <address>Chlum u Třeboně 1<br>Česká republika</address>
       </div>
       <div>
         <h3 class="footer__title">Kontakt</h3>
         <ul class="footer__list">
-          <li><span>Telefon</span> <a href="tel:+420776177693">+420 776 177 693</a></li>
-          <li><span>E-mail</span> <a href="mailto:rezervace@palazzo-d-este.cz">rezervace@palazzo-d-este.cz</a></li>
-          <li><span>Web</span> <a href="https://www.palazzo-d-este.cz">www.palazzo-d-este.cz</a></li>
+          <li><svg class="icon"><use href="#i-phone"/></svg><a href="tel:+420776177693">+420 776 177 693</a></li>
+          <li><svg class="icon"><use href="#i-mail"/></svg><a href="mailto:rezervace@palazzo-d-este.cz">rezervace@palazzo-d-este.cz</a></li>
+          <li><svg class="icon"><use href="#i-castle"/></svg><a href="https://www.palazzo-d-este.cz">www.palazzo-d-este.cz</a></li>
         </ul>
       </div>
       <div class="footer__cta">
         <h3 class="footer__title">Vánoční nabídka 2026</h3>
         <p>Váš dárek dnes. Zámecký zážitek od léta 2027.</p>
-        <a href="#vouchery" class="btn btn--gold btn--sm">Vybrat voucher</a>
+        <a href="#vouchery" class="btn btn--gold btn--sm"><svg class="icon"><use href="#i-gift"/></svg> Vybrat voucher</a>
       </div>
     </div>
     <div class="footer__bottom">
@@ -404,7 +529,7 @@
     </div>
     <div class="cart-drawer__body">
       <div class="cart-empty" data-cart-empty>
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12.2a1 1 0 0 1-1 .8H8a1 1 0 0 1-1-.8L6 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
+        <svg class="icon"><use href="#i-gift"/></svg>
         <p>Košík je zatím prázdný.</p>
         <a href="#vouchery" class="btn btn--outline btn--sm" data-cart-close>Vybrat voucher</a>
       </div>
@@ -417,13 +542,13 @@
         <strong data-cart-subtotal>0&nbsp;Kč</strong>
       </div>
       <p class="cart-note">Elektronické vouchery doručíme e-mailem. Platnost od 1.&nbsp;7.&nbsp;2027 do 31.&nbsp;12.&nbsp;2028.</p>
-      <a href="pokladna.html" class="btn btn--gold btn--block">Pokračovat k objednávce</a>
+      <a href="pokladna.html" class="btn btn--gold btn--block">Pokračovat k objednávce <svg class="icon"><use href="#i-arrow"/></svg></a>
       <button type="button" class="btn-link" data-cart-close>Pokračovat ve výběru</button>
     </div>
   </aside>
 
   <button type="button" class="cart-fab" data-cart-open aria-label="Otevřít košík">
-    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12.2a1 1 0 0 1-1 .8H8a1 1 0 0 1-1-.8L6 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
+    <svg class="icon"><use href="#i-bag"/></svg>
     <span>Košík (<span data-cart-count>0</span>)</span>
     <strong data-cart-total>0&nbsp;Kč</strong>
   </button>

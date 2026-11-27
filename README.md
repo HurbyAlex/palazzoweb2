@@ -20,22 +20,24 @@ css/style.css                 vzhled (barvy a písma nahoře v :root)
 img/                          fotografie + favicon
 ```
 
-## Fotografie
+## Fotografie a grafika
 
-Dokud nejsou fotky nahrané, zobrazuje se místo nich elegantní barevná plocha s ikonou zámku.
-Stačí do složky `img/` nahrát soubory s těmito názvy (JPG, ideálně šířka 1600–2400 px, do ~400 kB):
+Fotky v `img/` jsou převzaté z webu palazzo-d-este.cz (zmenšené a zkomprimované pro web):
 
-| Soubor            | Kde se zobrazí                          | Doporučený formát     |
-|-------------------|-----------------------------------------|-----------------------|
-| `hero.jpg`        | úvodní obrazovka (pozadí, ztmavené)     | na šířku, 2400 × 1400 |
-| `zamek.jpg`       | sekce „Místo, kde čas zpomalí“          | na výšku 5:6          |
-| `wellness.jpg`    | sekce Wellness & Spa                    | na výšku 5:6          |
-| `gastronomie.jpg` | sekce Zámecká gastronomie               | na výšku 5:6          |
-| `pokoj-1.jpg`     | Ubytování – velká fotka                 | na šířku              |
-| `pokoj-2.jpg`     | Ubytování – detail                      | na výšku / čtverec    |
-| `pokoj-3.jpg`     | Ubytování – detail / výhled             | na výšku / čtverec    |
-| `lokalita.jpg`    | sekce Lokalita (Třeboňsko)              | na výšku 5:6          |
-| `cta.jpg`         | závěrečná výzva (pozadí, ztmavené)      | na šířku, 2400 × 1400 |
+| Soubor                  | Kde se zobrazí |
+|-------------------------|----------------|
+| `zamek-fasada.jpg`      | pozadí úvodní obrazovky a závěrečné výzvy |
+| `zamek-letecky.jpg`     | sekce Lokalita |
+| `apartma.jpg`, `restaurace.jpg` | sekce „Místo, kde čas zpomalí“ |
+| `pokoj.jpg`, `pivni-lazne.jpg`, `wellness-privatni.jpg` | karty voucherů |
+| `wellness-masaz.jpg`    | sekce Wellness |
+| `vecere.jpg`            | sekce Gastronomie |
+| `pokoj-okno.jpg`, `pokoj-sekt.jpg`, `koupelna.jpg` | galerie Ubytování |
+| `erb-svetly.png`, `erb-zlaty.png` | erb z loga (hlavička, voucher, patička) |
+
+Vánoční dekorace jsou vektorové: `vetev.svg` (jedlová větev), `ozdoba.svg` (zlatá baňka),
+`masle.svg` (saténová mašle). Dárkový voucher na úvodní obrazovce je kreslený v CSS.
+Písma: Playfair Display (nadpisy) a EB Garamond (text) z Google Fonts.
 
 ## Prodej: košík → pokladna → platba
 
