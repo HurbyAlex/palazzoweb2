@@ -44,6 +44,51 @@
   Cart.subscribe(render);
   render();
 
+  /* ---------- Náhled voucheru (jméno obdarovaného a věnování) ---------- */
+  var giftVoucher = document.querySelector('[data-gift-voucher]');
+  var giftTabs = document.querySelector('[data-gift-tabs]');
+  var giftKey = null;
+
+  function giftText() {
+    var name = form.elements.recipientName.value.trim();
+    var dedication = form.elements.dedication.value.trim();
+    var parts = [];
+    if (name) parts.push('Obdarovaný: ' + name);
+    if (dedication) parts.push('Věnování: ' + dedication);
+    return parts.join('\n');
+  }
+
+  function renderGift() {
+    if (!giftVoucher || !window.PDE_VOUCHER) return;
+    var lines = Cart.lines();
+    if (!lines.length) return;
+    var line = lines.find(function (l) { return l.key === giftKey; }) || lines[0];
+    giftKey = line.key;
+
+    giftTabs.hidden = lines.length < 2;
+    if (lines.length > 1) {
+      giftTabs.innerHTML = '';
+      Cart.items().forEach(function (item) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'vp-tab';
+        b.textContent = item.name;
+        b.setAttribute('aria-pressed', String(item.key === giftKey));
+        b.addEventListener('click', function () { giftKey = item.key; renderGift(); });
+        giftTabs.appendChild(b);
+      });
+    }
+    window.PDE_VOUCHER.render(giftVoucher, {
+      id: line.id,
+      amount: line.amount,
+      recipient: form.elements.recipientName.value.trim(),
+      message: form.elements.dedication.value.trim()
+    });
+  }
+  form.querySelectorAll('[data-gift-input]').forEach(function (el) { el.addEventListener('input', renderGift); });
+  Cart.subscribe(renderGift);
+  renderGift();
+
   /* ---------- Firma ---------- */
   var companyRequired = ['companyName', 'ico'];
   function syncCompany() {
@@ -66,7 +111,7 @@
       items: Cart.lines().map(function (l) { return { id: l.id, qty: l.qty, amount: l.amount }; }),
       customer: { name: f.name.value.trim(), email: f.email.value.trim(), phone: f.phone.value.trim() },
       company: null,
-      recipients: f.recipients.value.trim(),
+      recipients: giftText(),
       note: f.note.value.trim(),
       payment: 'prevod',
       consent: f.consent.checked,

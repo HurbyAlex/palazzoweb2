@@ -193,6 +193,7 @@ function customerEmail(o) {
     <p>Po připsání platby vám na tento e-mail pošleme elektronické vouchery s unikátním kódem.
     Vouchery lze využít od 1. 7. 2027 do 31. 12. 2028 (mimo státní svátky a Vánoce).
     Termín pobytu si rezervujete později podle dostupnosti hotelu.</p>
+    <p>Platbu lze stornovat do 31. 12. 2027 – stačí nám napsat na ${HOTEL.email} nebo zavolat na ${HOTEL.phone}.</p>
     <p>S pozdravem<br>tým Palazzo d'Este</p>`);
 }
 

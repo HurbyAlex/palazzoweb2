@@ -37,6 +37,17 @@ Fotky v `img/` (zmenšené a zkomprimované pro web):
 | `pivni-lazne.jpg`, `wellness-privatni.jpg`, `wellness-masaz.jpg` | karty voucherů a sekce Wellness | palazzo-d-este.cz |
 | `erb-svetly.png`, `erb-zlaty.png` | erb z loga (hlavička, voucher, patička) | palazzo-d-este.cz |
 
+Fotogalerie v kartách voucherů používá fotky ze složky `img/karty/` (800 × 600 px, poměr 4:3).
+Fotky se samy prolínají každých 5 s (nastavitelné atributem `data-interval` u `[data-carousel]`),
+přepínat jdou šipkami, tečkami i tažením prstem. Při najetí myší se galerie zastaví.
+Další fotku přidáte vložením dalšího `<img class="carousel__slide">` do karty v `index.html`.
+
+Ukázka voucheru (sekce „Takto bude váš dárek vypadat“ a náhled v pokladně) je kreslená v HTML/CSS
+(`js/voucher-preview.js`) – v pokladně se mění podle jména obdarovaného a věnování.
+
+Storno platby do 31. 12. 2027 je uvedeno u každé karty, v košíku, v pokladně, na potvrzení,
+v potvrzovacím e-mailu a v častých dotazech.
+
 Vánoční dekorace jsou vektorové: `vetev.svg` (jedlová větev), `ozdoba.svg` (zlatá baňka),
 `masle.svg` (saténová mašle). Dárkový voucher na úvodní obrazovce je kreslený v CSS.
 Písma: Playfair Display (nadpisy) a EB Garamond (text) z Google Fonts.

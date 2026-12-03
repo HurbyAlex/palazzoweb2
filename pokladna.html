@@ -100,10 +100,49 @@
 
           <fieldset class="panel">
             <legend class="panel__title"><span class="panel__num">2</span> Voucher jako dárek</legend>
-            <div class="field">
-              <label for="c-recipients">Jména obdarovaných a věnování <span class="optional">(nepovinné)</span></label>
-              <textarea id="c-recipients" name="recipients" rows="3" maxlength="1000" placeholder="Např. Pro Janu a Petra – krásné Vánoce!"></textarea>
-              <small class="hint">Uvedeme je na voucherech.</small>
+            <div class="form__grid">
+              <div class="field field--full">
+                <label for="c-recipient">Jméno obdarovaného <span class="optional">(nepovinné)</span></label>
+                <input id="c-recipient" name="recipientName" type="text" maxlength="80" placeholder="Např. Janu a Petra" data-gift-input>
+              </div>
+              <div class="field field--full">
+                <label for="c-dedication">Věnování <span class="optional">(nepovinné)</span></label>
+                <textarea id="c-dedication" name="dedication" rows="2" maxlength="200" placeholder="Např. Krásné Vánoce a nezapomenutelné chvíle na zámku!" data-gift-input></textarea>
+                <small class="hint">Uvedeme je na voucheru. Kupujete více voucherů pro různé lidi? Napište nám jména do poznámky.</small>
+              </div>
+            </div>
+            <div class="gift-preview">
+              <p class="gift-preview__title">Náhled voucheru</p>
+              <div class="vp-tabs" data-gift-tabs role="group" aria-label="Náhled voucheru z košíku" hidden></div>
+              <div class="voucher" data-gift-voucher>
+              <span class="voucher__ribbon" aria-hidden="true"></span>
+              <img class="voucher__bow" src="img/masle.svg" alt="" aria-hidden="true">
+              <div class="voucher__seal" data-v-seal><small>Vánoce</small>2026</div>
+              <div class="voucher__body">
+                <div class="voucher__head">
+                  <img class="voucher__erb" src="img/erb-zlaty.png" alt="" width="42" height="50">
+                  <div>
+                    <span class="voucher__brand">Palazzo d'Este</span>
+                    <span class="voucher__sub">Zámecký hotel &amp; Wellness · Chlum u Třeboně</span>
+                  </div>
+                </div>
+                <p class="voucher__title">Dárkový voucher</p>
+                <p class="voucher__name" data-v-name>Zámecký pobyt pro dva</p>
+                <p class="voucher__incl" data-v-incl>Ubytování a snídaně pro dva, výhled na zámecký park</p>
+                <div class="voucher__for">
+                  <span class="voucher__label">Pro</span>
+                  <span class="voucher__recipient" data-v-for data-default="Janu a Petra">Janu a Petra</span>
+                </div>
+                <p class="voucher__msg" data-v-msg data-default="Krásné Vánoce a nezapomenutelné chvíle na zámku!">Krásné Vánoce a nezapomenutelné chvíle na zámku!</p>
+                <div class="voucher__foot">
+                  <div><span class="voucher__label">Platnost</span><strong>1. 7. 2027 – 31. 12. 2028</strong></div>
+                  <div><span class="voucher__label">Kód voucheru</span><strong>PDE-2026-XXXX</strong></div>
+                  <div><span class="voucher__label">Rezervace</span><strong>+420 776 177 693</strong></div>
+                </div>
+                <p class="voucher__fine">Nelze uplatnit během státních svátků a Vánoc. Termín pobytu dle dostupnosti hotelu.</p>
+              </div>
+            </div>
+              <p class="voucher-preview__note">Ilustrační náhled – kód voucheru doplníme po zaplacení.</p>
             </div>
           </fieldset>
 
@@ -125,6 +164,7 @@
                 <span class="option__body">
                   <strong>Bankovním převodem / QR platbou</strong>
                   <span>Platební údaje a QR kód uvidíte hned po odeslání objednávky a pošleme je i e-mailem.</span>
+                  <span class="option__storno"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.6c0 4.5 3.2 8.3 7.5 9.4 4.3-1.1 7.5-4.9 7.5-9.4V6Z"/><path d="m8.8 12.2 2.2 2.2 4.3-4.5"/></svg> Storno platby možné do 31.&nbsp;12.&nbsp;2027</span>
                 </span>
                 <span class="option__price">Zdarma</span>
               </label>
@@ -154,7 +194,7 @@
             </div>
             <button type="submit" class="btn btn--gold btn--block btn--lg" data-submit>Objednat a zaplatit</button>
             <p class="form__status" data-checkout-status role="alert"></p>
-            <p class="secure-note">Objednávka je závazná a zavazuje k úhradě. Vouchery lze využít od 1.&nbsp;7.&nbsp;2027 do 31.&nbsp;12.&nbsp;2028.</p>
+            <p class="secure-note">Objednávka je závazná a zavazuje k úhradě. Platbu lze stornovat do 31.&nbsp;12.&nbsp;2027. Vouchery lze využít od 1.&nbsp;7.&nbsp;2027 do 31.&nbsp;12.&nbsp;2028.</p>
           </div>
         </form>
 
@@ -168,6 +208,7 @@
               <div><dt>Doručení e-mailem</dt><dd>Zdarma</dd></div>
               <div class="summary__total"><dt>Celkem</dt><dd data-summary-total>0&nbsp;Kč</dd></div>
             </dl>
+            <p class="summary__storno"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.6c0 4.5 3.2 8.3 7.5 9.4 4.3-1.1 7.5-4.9 7.5-9.4V6Z"/><path d="m8.8 12.2 2.2 2.2 4.3-4.5"/></svg> Storno platby možné do 31.&nbsp;12.&nbsp;2027</p>
             <a href="index.html#vouchery" class="btn-link">+ Přidat další voucher</a>
           </div>
           <div class="summary__help">
@@ -210,6 +251,7 @@
             <li>Uhraďte objednávku převodem nebo QR platbou.</li>
             <li>Po připsání platby vám e-mailem pošleme elektronické vouchery s unikátním kódem.</li>
             <li>Od 1.&nbsp;7.&nbsp;2027 si s kódem voucheru rezervujete termín pobytu.</li>
+            <li>Platbu můžete stornovat do 31.&nbsp;12.&nbsp;2027 – stačí nás kontaktovat.</li>
           </ol>
           <a href="index.html" class="btn btn--outline">Zpět na hlavní stránku</a>
         </div>
@@ -235,6 +277,7 @@
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous" defer></script>
   <script src="js/catalog.js" defer></script>
   <script src="js/cart.js" defer></script>
+  <script src="js/voucher-preview.js" defer></script>
   <script src="js/checkout.js" defer></script>
 </body>
 </html>

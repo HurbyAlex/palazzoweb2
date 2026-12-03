@@ -42,6 +42,7 @@
       <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></symbol>
       <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21.5s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
       <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 3.5h3.4l1.6 4.3-2.2 1.4a11.5 11.5 0 0 0 7 7l1.4-2.2 4.3 1.6V19a1.5 1.5 0 0 1-1.6 1.5C10.6 20 4 13.4 3.5 5.1A1.5 1.5 0 0 1 5 3.5Z"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.6c0 4.5 3.2 8.3 7.5 9.4 4.3-1.1 7.5-4.9 7.5-9.4V6Z"/><path d="m8.8 12.2 2.2 2.2 4.3-4.5"/></symbol>
       <symbol id="i-bow" viewBox="0 0 48 24"><path d="M24 12c-5-6.5-14-9-15.5-5S16 14 24 12Zm0 0c5-6.5 14-9 15.5-5S32 14 24 12Zm0 0-6 9.5m6-9.5 6 9.5"/><circle cx="24" cy="12" r="1.8"/></symbol>
     </defs>
   </svg>
@@ -178,9 +179,17 @@
 
         <div class="cards">
           <article class="card">
-            <div class="card__media">
-              <img src="img/pokoj1.jpg" alt="Zámecký pokoj pro dva" loading="lazy" width="1448" height="1086">
-              <span class="card__badge">−50&nbsp;%</span>
+            <div class="card__media carousel" data-carousel>
+                <div class="carousel__track">
+                  <img class="carousel__slide is-active" src="img/karty/pobyt-1.jpg" alt="Zámecký pokoj pro dva" width="800" height="600">
+                  <img class="carousel__slide" src="img/karty/pobyt-2.jpg" alt="Pokoj s manželskou postelí a lustrem" width="800" height="600" loading="lazy">
+                  <img class="carousel__slide" src="img/karty/pobyt-3.jpg" alt="Koupelna se sprchovým koutem" width="800" height="600" loading="lazy">
+                  <img class="carousel__slide" src="img/karty/pobyt-4.jpg" alt="Zámecký park s vánoční výzdobou" width="800" height="600" loading="lazy">
+                </div>
+                <button type="button" class="carousel__btn carousel__btn--prev" aria-label="Předchozí fotka"><svg class="icon"><use href="#i-arrow"/></svg></button>
+                <button type="button" class="carousel__btn carousel__btn--next" aria-label="Další fotka"><svg class="icon"><use href="#i-arrow"/></svg></button>
+                <div class="carousel__dots" role="group" aria-label="Výběr fotky"></div>
+                <span class="card__badge">−50&nbsp;%</span>
             </div>
             <div class="card__body">
               <h3 class="card__title">Zámecký pobyt pro dva</h3>
@@ -195,14 +204,24 @@
                 <span class="price-new">1&nbsp;999&nbsp;Kč</span>
                 <span class="price-old">běžná cena <s>3&nbsp;999&nbsp;Kč</s></span>
               </div>
+              <p class="card__storno"><svg class="icon"><use href="#i-shield"/></svg> Storno platby možné do 31.&nbsp;12.&nbsp;2027</p>
               <button type="button" class="btn btn--green btn--block btn--add" data-add="zamecky-pobyt"><svg class="icon"><use href="#i-bag"/></svg><span class="btn__label">Vložit do košíku</span><span class="btn__done">Přidáno ✓</span></button>
             </div>
           </article>
 
           <article class="card">
-            <div class="card__media">
-              <img src="img/pivni-lazne.jpg" alt="Pivní lázně v zámeckém wellness" loading="lazy" width="1024" height="1024">
-              <span class="card__badge">−50&nbsp;%</span>
+            <div class="card__media carousel" data-carousel>
+                <div class="carousel__track">
+                  <img class="carousel__slide is-active" src="img/karty/wellness-1.jpg" alt="Pivní lázně v zámeckém wellness" width="800" height="600">
+                  <img class="carousel__slide" src="img/karty/wellness-2.jpg" alt="Dřevěná vířivka se svíčkami" width="800" height="600" loading="lazy">
+                  <img class="carousel__slide" src="img/karty/wellness-3.jpg" alt="Suchá hydrojet masáž" width="800" height="600" loading="lazy">
+                  <img class="carousel__slide" src="img/karty/wellness-4.jpg" alt="Kyslíková terapie" width="800" height="600" loading="lazy">
+                  <img class="carousel__slide" src="img/karty/wellness-5.jpg" alt="Zámecký pokoj" width="800" height="600" loading="lazy">
+                </div>
+                <button type="button" class="carousel__btn carousel__btn--prev" aria-label="Předchozí fotka"><svg class="icon"><use href="#i-arrow"/></svg></button>
+                <button type="button" class="carousel__btn carousel__btn--next" aria-label="Další fotka"><svg class="icon"><use href="#i-arrow"/></svg></button>
+                <div class="carousel__dots" role="group" aria-label="Výběr fotky"></div>
+                <span class="card__badge">−50&nbsp;%</span>
             </div>
             <div class="card__body">
               <h3 class="card__title">Zámecký wellness pobyt</h3>
@@ -218,15 +237,24 @@
                 <span class="price-new">3&nbsp;499&nbsp;Kč</span>
                 <span class="price-old">běžná cena <s>6&nbsp;999&nbsp;Kč</s></span>
               </div>
+              <p class="card__storno"><svg class="icon"><use href="#i-shield"/></svg> Storno platby možné do 31.&nbsp;12.&nbsp;2027</p>
               <button type="button" class="btn btn--green btn--block btn--add" data-add="wellness-pobyt"><svg class="icon"><use href="#i-bag"/></svg><span class="btn__label">Vložit do košíku</span><span class="btn__done">Přidáno ✓</span></button>
             </div>
           </article>
 
           <article class="card card--featured">
-            <div class="card__media">
-              <img src="img/wellness-privatni.jpg" alt="Privátní wellness s vířivkou a saunou" loading="lazy" width="1600" height="900">
-              <span class="card__badge">−50&nbsp;%</span>
-              <span class="card__ribbon"><svg class="icon"><use href="#i-heart"/></svg> Pro zamilované</span>
+            <div class="card__media carousel" data-carousel>
+                <div class="carousel__track">
+                  <img class="carousel__slide is-active" src="img/karty/romantika-1.jpg" alt="Privátní wellness s vířivkou a saunou" width="800" height="600">
+                  <img class="carousel__slide" src="img/karty/romantika-2.jpg" alt="Stůl připravený k romantické večeři" width="800" height="600" loading="lazy">
+                  <img class="carousel__slide" src="img/karty/romantika-3.jpg" alt="Sekt a ovoce na pokoji" width="800" height="600" loading="lazy">
+                  <img class="carousel__slide" src="img/karty/romantika-4.jpg" alt="Prostřený stůl v zámecké restauraci" width="800" height="600" loading="lazy">
+                </div>
+                <button type="button" class="carousel__btn carousel__btn--prev" aria-label="Předchozí fotka"><svg class="icon"><use href="#i-arrow"/></svg></button>
+                <button type="button" class="carousel__btn carousel__btn--next" aria-label="Další fotka"><svg class="icon"><use href="#i-arrow"/></svg></button>
+                <div class="carousel__dots" role="group" aria-label="Výběr fotky"></div>
+                <span class="card__badge">−50&nbsp;%</span>
+                <span class="card__ribbon"><svg class="icon"><use href="#i-heart"/></svg> Pro zamilované</span>
             </div>
             <div class="card__body">
               <h3 class="card__title">Romantika na zámku</h3>
@@ -242,6 +270,7 @@
                 <span class="price-new">4&nbsp;999&nbsp;Kč</span>
                 <span class="price-old">běžná cena <s>9&nbsp;999&nbsp;Kč</s></span>
               </div>
+              <p class="card__storno"><svg class="icon"><use href="#i-shield"/></svg> Storno platby možné do 31.&nbsp;12.&nbsp;2027</p>
               <button type="button" class="btn btn--gold btn--block btn--add" data-add="romantika"><svg class="icon"><use href="#i-bag"/></svg><span class="btn__label">Vložit do košíku</span><span class="btn__done">Přidáno ✓</span></button>
             </div>
           </article>
@@ -274,9 +303,61 @@
                 <span class="amount-field__input"><input id="value-amount" type="number" min="500" max="50000" step="100" value="2000" inputmode="numeric" aria-describedby="value-error"><span aria-hidden="true">Kč</span></span>
               </label>
               <p class="amount-error" id="value-error" role="alert"></p>
+              <p class="card__storno"><svg class="icon"><use href="#i-shield"/></svg> Storno platby možné do 31.&nbsp;12.&nbsp;2027</p>
               <button type="button" class="btn btn--green btn--block btn--add" data-add="hodnotovy"><svg class="icon"><use href="#i-bag"/></svg><span class="btn__label">Vložit do košíku</span><span class="btn__done">Přidáno ✓</span></button>
             </div>
           </article>
+        </div>
+
+        <!-- Ukázka voucheru -->
+        <div class="voucher-preview" id="ukazka-voucheru">
+          <div class="voucher-preview__text">
+            <p class="eyebrow">Ukázka voucheru</p>
+            <h3>Takto bude <em>váš dárek</em> vypadat</h3>
+            <p>Elektronický voucher s&nbsp;unikátním kódem vám pošleme e-mailem. Můžete ho vytisknout, vložit do vánočního přání nebo poslat obdarovanému. Jméno obdarovaného a věnování vyplníte při objednávce.</p>
+            <div class="vp-tabs" data-vp-group="#vp-index" role="group" aria-label="Typ voucheru v ukázce">
+              <button type="button" class="vp-tab" data-vp="zamecky-pobyt" aria-pressed="true">Pobyt pro dva</button>
+              <button type="button" class="vp-tab" data-vp="wellness-pobyt" aria-pressed="false">Wellness pobyt</button>
+              <button type="button" class="vp-tab" data-vp="romantika" aria-pressed="false">Romantika</button>
+              <button type="button" class="vp-tab" data-vp="hodnotovy" aria-pressed="false">Hodnotový</button>
+            </div>
+            <ul class="icon-list">
+              <li><svg class="icon"><use href="#i-shield"/></svg>Storno platby možné do 31.&nbsp;12.&nbsp;2027</li>
+              <li><svg class="icon"><use href="#i-calendar"/></svg>Platnost od 1.&nbsp;7.&nbsp;2027 do 31.&nbsp;12.&nbsp;2028</li>
+              <li><svg class="icon"><use href="#i-mail"/></svg>Doručení e-mailem po připsání platby</li>
+            </ul>
+          </div>
+          <figure class="voucher-preview__card">
+            <div class="voucher" id="vp-index">
+              <span class="voucher__ribbon" aria-hidden="true"></span>
+              <img class="voucher__bow" src="img/masle.svg" alt="" aria-hidden="true">
+              <div class="voucher__seal" data-v-seal><small>Vánoce</small>2026</div>
+              <div class="voucher__body">
+                <div class="voucher__head">
+                  <img class="voucher__erb" src="img/erb-zlaty.png" alt="" width="42" height="50">
+                  <div>
+                    <span class="voucher__brand">Palazzo d'Este</span>
+                    <span class="voucher__sub">Zámecký hotel &amp; Wellness · Chlum u Třeboně</span>
+                  </div>
+                </div>
+                <p class="voucher__title">Dárkový voucher</p>
+                <p class="voucher__name" data-v-name>Zámecký pobyt pro dva</p>
+                <p class="voucher__incl" data-v-incl>Ubytování a snídaně pro dva, výhled na zámecký park</p>
+                <div class="voucher__for">
+                  <span class="voucher__label">Pro</span>
+                  <span class="voucher__recipient" data-v-for data-default="Janu a Petra">Janu a Petra</span>
+                </div>
+                <p class="voucher__msg" data-v-msg data-default="Krásné Vánoce a nezapomenutelné chvíle na zámku!">Krásné Vánoce a nezapomenutelné chvíle na zámku!</p>
+                <div class="voucher__foot">
+                  <div><span class="voucher__label">Platnost</span><strong>1. 7. 2027 – 31. 12. 2028</strong></div>
+                  <div><span class="voucher__label">Kód voucheru</span><strong>PDE-2026-XXXX</strong></div>
+                  <div><span class="voucher__label">Rezervace</span><strong>+420 776 177 693</strong></div>
+                </div>
+                <p class="voucher__fine">Nelze uplatnit během státních svátků a Vánoc. Termín pobytu dle dostupnosti hotelu.</p>
+              </div>
+            </div>
+            <figcaption class="voucher-preview__note">Ilustrační ukázka voucheru</figcaption>
+          </figure>
         </div>
 
         <!-- Výhody nákupu -->
@@ -305,6 +386,11 @@
             <span class="benefits__icon"><svg class="icon"><use href="#i-mail"/></svg></span>
             <strong>Elektronický voucher</strong>
             <span>vhodný jako vánoční dárek</span>
+          </li>
+          <li>
+            <span class="benefits__icon"><svg class="icon"><use href="#i-shield"/></svg></span>
+            <strong>Storno do 31.&nbsp;12.&nbsp;2027</strong>
+            <span>platbu lze stornovat do konce roku 2027</span>
           </li>
         </ul>
         <p class="benefits__note">Vouchery nelze využít během státních svátků a&nbsp;Vánoc.</p>
@@ -454,7 +540,7 @@
           </details>
           <details>
             <summary>Lze voucher vrátit?</summary>
-            <p>Pokud obdarovaný nebude moci voucher využít, může ho vrátit do 31.&nbsp;12.&nbsp;2027.</p>
+            <p>Ano. Platbu za voucher lze stornovat do 31.&nbsp;12.&nbsp;2027 – například pokud obdarovaný nebude moci voucher využít. Stačí nás kontaktovat.</p>
           </details>
           <details>
             <summary>Jak si rezervuji pobyt?</summary>
@@ -544,6 +630,7 @@
         <strong data-cart-subtotal>0&nbsp;Kč</strong>
       </div>
       <p class="cart-note">Elektronické vouchery doručíme e-mailem. Platnost od 1.&nbsp;7.&nbsp;2027 do 31.&nbsp;12.&nbsp;2028.</p>
+      <p class="cart-storno"><svg class="icon"><use href="#i-shield"/></svg> Storno platby možné do 31.&nbsp;12.&nbsp;2027</p>
       <a href="pokladna.html" class="btn btn--gold btn--block">Pokračovat k objednávce <svg class="icon"><use href="#i-arrow"/></svg></a>
       <button type="button" class="btn-link" data-cart-close>Pokračovat ve výběru</button>
     </div>
@@ -557,6 +644,8 @@
 
   <script src="js/catalog.js" defer></script>
   <script src="js/cart.js" defer></script>
+  <script src="js/voucher-preview.js" defer></script>
+  <script src="js/carousel.js" defer></script>
   <script src="js/main.js" defer></script>
 </body>
 </html>

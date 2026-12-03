@@ -676,7 +676,7 @@ p { margin: 0 0 1em; }
 .card__media { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--green-800); }
 .card__media > img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s cubic-bezier(.22, 1, .36, 1); }
 .card:hover .card__media > img { transform: scale(1.05); }
-.card__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 26, 19, .25), transparent 35%); pointer-events: none; }
+.card__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 26, 19, .3), transparent 32%, transparent 72%, rgba(8, 26, 19, .45)); pointer-events: none; }
 .card__badge {
   position: absolute;
   z-index: 1;
@@ -778,7 +778,7 @@ p { margin: 0 0 1em; }
 .promo-band h2 em { color: var(--gold-light); }
 .promo-band__caps { margin: 0; font-size: .82rem; letter-spacing: .28em; text-transform: uppercase; color: var(--gold-light); }
 
-.benefits { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin: 34px 0 0; padding: 0; list-style: none; }
+.benefits { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; margin: 34px 0 0; padding: 0; list-style: none; }
 .benefits li { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 0 8px; }
 .benefits li + li { border-left: 1px solid var(--border); }
 .benefits__icon { display: grid; place-items: center; width: 58px; height: 58px; margin-bottom: 8px; border: 1px solid var(--gold); border-radius: 50%; color: var(--gold-dark); }
@@ -786,14 +786,22 @@ p { margin: 0 0 1em; }
 .benefits strong { font-family: var(--display); font-weight: 400; font-size: 1.18rem; }
 .benefits span:last-child { font-size: 1rem; color: var(--muted); }
 .benefits__note { margin: 26px 0 0; text-align: center; font-style: italic; color: var(--muted); }
-@media (max-width: 900px) {
-  .benefits { grid-template-columns: repeat(2, 1fr); row-gap: 30px; }
-  .benefits li:nth-child(3) { border-left: 0; }
+@media (max-width: 1000px) {
+  .benefits { grid-template-columns: repeat(6, 1fr); row-gap: 30px; }
+  .benefits li { grid-column: span 2; }
+  .benefits li:nth-child(4) { grid-column: 2 / span 2; border-left: 0; }
 }
-@media (max-width: 480px) {
-  .benefits { grid-template-columns: 1fr; }
-  .benefits li + li { border-left: 0; }
+@media (max-width: 640px) {
+  .benefits { grid-template-columns: repeat(2, 1fr); }
+  .benefits li, .benefits li:nth-child(4) { grid-column: auto; }
+  .benefits li:nth-child(odd) { border-left: 0; }
+  .benefits li:nth-child(even) { border-left: 1px solid var(--border); }
+  .benefits li:last-child { grid-column: 1 / -1; border-left: 0; }
+  .benefits li { padding: 0 4px; }
+  .benefits strong { font-size: 1.05rem; }
+  .benefits span:last-child { font-size: .92rem; }
 }
+
 
 /* ---------- Wellness ---------- */
 .icon-list--light li { border-bottom-color: rgba(246, 236, 216, .14); color: var(--on-dark); }
@@ -1209,4 +1217,199 @@ p { margin: 0 0 1em; }
   .deco--vouchers-r { width: 220px; top: -64px; right: -120px; }
   .deco--wellness { width: 260px; right: -130px; bottom: -70px; }
   .deco--hero-tl { width: 240px; top: calc(var(--header-h) - 30px); right: -140px; }
+}
+
+
+/* ==========================================================================
+   Fotogalerie v kartách
+   ========================================================================== */
+.carousel__track { position: absolute; inset: 0; }
+.carousel__slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity .9s ease, transform 6s ease-out;
+}
+.carousel__slide.is-active { opacity: 1; transform: scale(1); }
+.carousel__btn {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid rgba(232, 207, 148, .6);
+  border-radius: 50%;
+  background: rgba(8, 26, 19, .55);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  color: var(--on-dark);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity .25s, background .25s;
+}
+.carousel__btn:hover { background: rgba(8, 26, 19, .8); }
+.carousel__btn .icon { width: 18px; height: 18px; }
+.carousel__btn--prev { left: 10px; }
+.carousel__btn--prev .icon { transform: rotate(180deg); }
+.carousel__btn--next { right: 10px; }
+.carousel:hover .carousel__btn,
+.carousel:focus-within .carousel__btn { opacity: 1; }
+@media (hover: none) { .carousel__btn { opacity: .9; width: 34px; height: 34px; } }
+.carousel__dots { position: absolute; z-index: 2; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 6px; }
+.carousel__dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: rgba(246, 236, 216, .6);
+  cursor: pointer;
+  transition: width .3s, background .3s;
+}
+.carousel__dot.is-active { width: 22px; background: var(--gold-light); }
+.carousel__dot:focus-visible { outline-offset: 2px; }
+
+/* ---------- Storno ---------- */
+.card__storno,
+.cart-storno {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: -6px 0 14px;
+  font-size: .95rem;
+  color: var(--green-text);
+  text-align: center;
+}
+.card__storno .icon, .cart-storno .icon { width: 1.05em; height: 1.05em; }
+.cart-storno { justify-content: flex-start; margin: -6px 0 14px; }
+.card--value .card__storno { margin-top: 2px; }
+
+/* ==========================================================================
+   Dárkový voucher (ukázka)
+   ========================================================================== */
+.voucher {
+  container-type: inline-size;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 28% 12%, rgba(255, 255, 255, .8), transparent 45%),
+    linear-gradient(135deg, #fcf6e7 0%, #f3e7cb 55%, #ead9b3 100%);
+  box-shadow: 0 40px 70px -30px rgba(8, 26, 19, .6), inset 0 1px 0 rgba(255, 255, 255, .7);
+  color: #5c4417;
+  text-align: left;
+}
+.voucher::before,
+.voucher::after { content: ""; position: absolute; border: 1px solid rgba(168, 130, 60, .55); border-radius: 8px; pointer-events: none; }
+.voucher::before { inset: 10px; }
+.voucher::after { inset: 15px; border-width: .5px; opacity: .6; }
+.voucher__ribbon {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 9%;
+  width: 6%;
+  background: linear-gradient(90deg, #0b241a 0%, #1a4a39 30%, #2e6a53 50%, #17402f 70%, #0a2218 100%);
+  box-shadow: 3px 0 8px rgba(0, 0, 0, .28);
+}
+.voucher__bow { position: absolute; z-index: 1; left: 12%; top: 2%; width: 19%; transform: translateX(-50%) rotate(-3deg); filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .35)); }
+.voucher__body { position: relative; padding: 6cqw 6cqw 4.6cqw 24cqw; }
+.voucher__head { display: flex; align-items: center; gap: 2cqw; padding-right: 15cqw; }
+.voucher__erb { width: 5.6cqw; height: auto; }
+.voucher__brand { display: block; font-family: var(--display); font-size: max(2.5cqw, 11px); letter-spacing: .2em; text-transform: uppercase; color: #6e531f; }
+.voucher__sub { display: block; margin-top: .4cqw; font-size: max(1.35cqw, 8px); letter-spacing: .2em; text-transform: uppercase; opacity: .8; }
+.voucher__title { margin: 3.4cqw 0 0; font-family: var(--display); font-size: 5.4cqw; line-height: 1; letter-spacing: .08em; text-transform: uppercase; color: #4d3912; }
+.voucher__name { margin: 1.2cqw 0 0; font-family: var(--display); font-style: italic; font-size: 3.7cqw; line-height: 1.15; color: var(--green-700); }
+.voucher__incl { margin: 1cqw 0 0; max-width: 92%; font-size: max(1.9cqw, 10px); line-height: 1.4; color: #6e5a37; }
+.voucher__for { display: flex; align-items: baseline; gap: 1.6cqw; margin-top: 3cqw; padding-bottom: .9cqw; border-bottom: 1px solid rgba(168, 130, 60, .5); }
+.voucher__label { font-size: max(1.3cqw, 8px); letter-spacing: .2em; text-transform: uppercase; color: #8a6a2c; }
+.voucher__recipient { font-family: var(--display); font-style: italic; font-size: 3.2cqw; color: #3c2c0e; overflow-wrap: anywhere; }
+.voucher__msg { margin: 1.4cqw 0 0; min-height: 1.4em; font-style: italic; font-size: max(2.1cqw, 10px); line-height: 1.4; color: #5c4417; overflow-wrap: anywhere; }
+.voucher__foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.6cqw 3cqw; margin-top: 2.8cqw; padding-top: 2cqw; border-top: 1px solid rgba(168, 130, 60, .5); }
+.voucher__foot div { display: flex; flex-direction: column; gap: .3cqw; }
+.voucher__foot strong { font-size: max(1.85cqw, 9px); font-weight: 600; color: #3c2c0e; white-space: nowrap; }
+.voucher__fine { margin: 1.8cqw 0 0; font-size: max(1.3cqw, 8px); color: #8a7652; }
+.voucher__seal {
+  position: absolute;
+  z-index: 1;
+  top: 5cqw;
+  right: 4.5cqw;
+  display: grid;
+  place-content: center;
+  width: 14cqw;
+  height: 14cqw;
+  border-radius: 50%;
+  background: var(--grad-gold);
+  box-shadow: 0 0 0 .8cqw rgba(201, 164, 92, .18), 0 8px 18px -8px rgba(110, 83, 31, .7);
+  font-family: var(--display);
+  font-size: 3cqw;
+  line-height: 1.05;
+  color: var(--green-900);
+  text-align: center;
+  transform: rotate(10deg);
+}
+.voucher__seal small { display: block; font-family: var(--serif); font-size: max(1.2cqw, 7px); letter-spacing: .18em; text-transform: uppercase; }
+.voucher__seal::before { content: ""; position: absolute; inset: .9cqw; border: 1px dashed rgba(12, 34, 25, .4); border-radius: 50%; }
+.voucher__seal--value { font-size: 2.4cqw; }
+
+/* Sekce s ukázkou */
+.voucher-preview {
+  display: grid;
+  grid-template-columns: .85fr 1.15fr;
+  align-items: center;
+  gap: clamp(28px, 5vw, 64px);
+  margin-top: clamp(56px, 7vw, 90px);
+  padding: clamp(24px, 4vw, 52px);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: radial-gradient(ellipse at 85% 15%, rgba(201, 164, 92, .2), transparent 55%), var(--cream);
+}
+.voucher-preview__text h3 { font-size: clamp(1.8rem, 3.2vw, 2.4rem); }
+.voucher-preview__text h3 em { color: var(--gold-text); }
+.voucher-preview__card { margin: 0; transform: rotate(-1.5deg); }
+.voucher-preview__note { margin-top: 14px; font-size: .95rem; font-style: italic; color: var(--muted); text-align: center; }
+.vp-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 20px; }
+.vp-tab {
+  padding: .5rem 1.05rem;
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  font: inherit;
+  font-size: 1rem;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background .2s, color .2s, border-color .2s;
+}
+.vp-tab:hover { border-color: var(--gold); }
+.vp-tab[aria-pressed="true"] { background: var(--green-700); border-color: var(--green-700); color: var(--on-dark); }
+@media (max-width: 960px) {
+  .voucher-preview { grid-template-columns: 1fr; }
+  .voucher-preview__card { transform: none; }
+}
+
+/* Náhled voucheru v pokladně */
+.gift-preview { margin-top: 22px; }
+.gift-preview .vp-tabs { margin: 0 0 12px; }
+.gift-preview__title { margin: 0 0 10px; font-size: .82rem; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-text); }
+.summary__storno, .option__storno { display: flex; align-items: center; gap: 8px; color: var(--green-text); }
+.summary__storno { margin: 14px 0 0; padding: 10px 14px; border-radius: var(--r-sm); background: #eef4ef; font-size: .98rem; }
+.summary__storno svg, .option__storno svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+@media (prefers-reduced-motion: reduce) {
+  .carousel__slide { transform: none; }
+}
+.option__body .option__storno { margin-top: 4px; font-size: .92rem; color: var(--green-text); }
+@container (max-width: 440px) {
+  .voucher__sub { display: none; }
+  .voucher__head { padding-right: 16cqw; }
 }
