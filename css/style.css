@@ -812,6 +812,10 @@ p { margin: 0 0 1em; }
 .note-box a { color: var(--gold-light); }
 .collage { position: relative; padding-bottom: 60px; }
 .collage__main { width: 100%; aspect-ratio: 4 / 3.4; object-fit: cover; border-radius: var(--r-lg); box-shadow: var(--shadow-elevated); }
+.collage--tall .collage__main { aspect-ratio: 4 / 4.6; }
+.collage--tall .collage__small { width: 38%; aspect-ratio: 3 / 4; }
+.section--cream .collage__small { border-color: var(--cream); }
+.collage--right .collage__small { left: auto; right: -30px; }
 .collage__small {
   position: absolute;
   left: -30px;
@@ -828,6 +832,7 @@ p { margin: 0 0 1em; }
   .icon-list--cols { grid-template-columns: 1fr; }
   .icon-list--cols li:nth-last-child(2) { border-bottom: 1px dashed rgba(246, 236, 216, .14); }
   .collage__small { left: 10px; }
+  .collage--right .collage__small { right: 10px; }
 }
 
 /* ---------- Galerie ---------- */
@@ -923,11 +928,13 @@ p { margin: 0 0 1em; }
   z-index: 0;
   background:
     radial-gradient(ellipse at 50% 100%, rgba(255, 200, 120, .2), transparent 55%),
-    linear-gradient(rgba(8, 26, 19, .86), rgba(8, 26, 19, .92)),
-    url("../img/zamek-fasada.jpg") center 35% / cover no-repeat;
+    radial-gradient(ellipse at 50% 50%, rgba(8, 26, 19, .78), rgba(8, 26, 19, .45) 75%),
+    linear-gradient(rgba(8, 26, 19, .55), rgba(8, 26, 19, .8)),
+    url("../img/zamek2.jpg") center 45% / cover no-repeat;
 }
 .cta__inner { max-width: 780px; }
 .cta h2 { color: var(--on-dark); font-size: clamp(2.3rem, 5vw, 3.8rem); }
+.cta__inner { text-shadow: 0 2px 16px rgba(8, 26, 19, .85); }
 .cta h2 em { color: var(--gold-light); }
 .cta__tagline { margin: 1.4rem 0 2rem; font-family: var(--display); font-style: italic; font-size: clamp(1.35rem, 2.6vw, 1.75rem); color: var(--gold-light); }
 .deco--cta-l { width: 480px; bottom: -60px; left: -190px; transform: rotate(-20deg); }

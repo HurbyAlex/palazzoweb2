@@ -22,18 +22,20 @@ img/                          fotografie + favicon
 
 ## Fotografie a grafika
 
-Fotky v `img/` jsou převzaté z webu palazzo-d-este.cz (zmenšené a zkomprimované pro web):
+Fotky v `img/` (zmenšené a zkomprimované pro web):
 
-| Soubor                  | Kde se zobrazí |
-|-------------------------|----------------|
-| `zamek-fasada.jpg`      | pozadí úvodní obrazovky a závěrečné výzvy |
-| `zamek-letecky.jpg`     | sekce Lokalita |
-| `apartma.jpg`, `restaurace.jpg` | sekce „Místo, kde čas zpomalí“ |
-| `pokoj.jpg`, `pivni-lazne.jpg`, `wellness-privatni.jpg` | karty voucherů |
-| `wellness-masaz.jpg`    | sekce Wellness |
-| `vecere.jpg`            | sekce Gastronomie |
-| `pokoj-okno.jpg`, `pokoj-sekt.jpg`, `koupelna.jpg` | galerie Ubytování |
-| `erb-svetly.png`, `erb-zlaty.png` | erb z loga (hlavička, voucher, patička) |
+| Soubor                  | Kde se zobrazí | Zdroj |
+|-------------------------|----------------|-------|
+| `zamek1.jpg`            | úvodní obrazovka, náhled při sdílení | dodané fotky |
+| `zamek2.jpg`            | pozadí závěrečné výzvy | dodané fotky |
+| `park1.jpg`, `pokoj-chodba.jpg` | sekce „Místo, kde čas zpomalí“ | dodané fotky |
+| `pokoj1.jpg`            | karta „Zámecký pobyt pro dva“ | dodané fotky |
+| `restaurace2.jpg`, `restaurace1.jpg` | sekce Gastronomie | dodané fotky |
+| `chodba.jpg`, `pokoj2.jpg`, `koupelna1.jpg` | galerie Ubytování | dodané fotky |
+| `park2.jpg`             | sekce Lokalita | dodané fotky |
+| `zamek-letecky.jpg`     | sekce Lokalita (menší fotka) | palazzo-d-este.cz |
+| `pivni-lazne.jpg`, `wellness-privatni.jpg`, `wellness-masaz.jpg` | karty voucherů a sekce Wellness | palazzo-d-este.cz |
+| `erb-svetly.png`, `erb-zlaty.png` | erb z loga (hlavička, voucher, patička) | palazzo-d-este.cz |
 
 Vánoční dekorace jsou vektorové: `vetev.svg` (jedlová větev), `ozdoba.svg` (zlatá baňka),
 `masle.svg` (saténová mašle). Dárkový voucher na úvodní obrazovce je kreslený v CSS.
