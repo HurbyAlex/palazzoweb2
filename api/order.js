@@ -5,6 +5,9 @@
      BANK_ACCOUNT        číslo účtu pro platby, např. "123456789/0800"
                          (volitelně s předčíslím "19-123456789/0800")
      BANK_IBAN           volitelné; když chybí, dopočítá se z BANK_ACCOUNT
+     BANK_RECIPIENT      příjemce v QR platbě (výchozí "Palazzo d'Este Group")
+     SITE_URL            volitelné; adresa webu pro odkaz na QR kód v e-mailu
+                         (výchozí: adresa, na které objednávka přišla)
      RESEND_API_KEY      klíč služby Resend (resend.com) pro odesílání e-mailů
      ORDER_FROM_EMAIL    odesílatel, např. "Palazzo d'Este <objednavky@palazzo-d-este.cz>"
                          (doména musí být v Resendu ověřená)
@@ -13,6 +16,7 @@
 'use strict';
 
 const CATALOG = require('../js/catalog.js');
+const { accountToIban, bankDetails, buildSpayd, qrPng } = require('../lib/payment');
 
 const HOTEL = {
   name: "Palazzo d'Este",
@@ -51,18 +55,6 @@ const escapeHtml = (s) => String(s)
   .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 const formatCZK = (n) => new Intl.NumberFormat('cs-CZ').format(n).replace(/\s/g, ' ') + ' Kč';
-
-/* České číslo účtu -> IBAN (CZkk BBBB PPPPPP NNNNNNNNNN) */
-function accountToIban(account) {
-  const m = /^(?:(\d{1,6})-)?(\d{2,10})\/(\d{4})$/.exec(String(account || '').replace(/\s/g, ''));
-  if (!m) return null;
-  const bban = m[3] + (m[1] || '').padStart(6, '0') + m[2].padStart(10, '0');
-  const numeric = bban + '123500'; // C=12, Z=35, 00
-  let rem = 0;
-  for (const ch of numeric) rem = (rem * 10 + Number(ch)) % 97;
-  const check = String(98 - rem).padStart(2, '0');
-  return 'CZ' + check + bban;
-}
 
 /* ---------- Validace objednávky ---------- */
 function validate(body) {
@@ -157,12 +149,15 @@ function itemsTable(items) {
 }
 
 function paymentHtml(p) {
-  if (!p.account) {
-    return '<p>Platební údaje vám obratem zašleme v samostatném e-mailu.</p>';
+  if (!p.spayd) {
+    return '<p>QR kód pro platbu vám obratem zašleme v samostatném e-mailu.</p>';
   }
   return `
+    <p>Naskenujte QR kód v aplikaci svojí banky – údaje se vyplní samy. QR kód najdete také v příloze tohoto e-mailu.</p>
+    ${p.qrUrlAbsolute ? `<p style="text-align:center;margin:16px 0"><img src="${escapeHtml(p.qrUrlAbsolute)}" width="220" height="220" alt="QR platba" style="display:inline-block;border:1px solid #e8e1d7;border-radius:12px"></p>` : ''}
     <table style="font-size:15px;border-collapse:collapse">
-      <tr><td style="padding:3px 16px 3px 0;color:#7e7167">Číslo účtu</td><td><strong>${escapeHtml(p.account)}</strong></td></tr>
+      <tr><td style="padding:3px 16px 3px 0;color:#7e7167">Příjemce</td><td><strong>${escapeHtml(p.recipient)}</strong></td></tr>
+      <tr><td style="padding:3px 16px 3px 0;color:#7e7167">Číslo účtu</td><td><strong>${escapeHtml(p.account || p.iban)}</strong></td></tr>
       ${p.iban ? `<tr><td style="padding:3px 16px 3px 0;color:#7e7167">IBAN</td><td>${escapeHtml(p.iban)}</td></tr>` : ''}
       <tr><td style="padding:3px 16px 3px 0;color:#7e7167">Variabilní symbol</td><td><strong>${escapeHtml(p.vs)}</strong></td></tr>
       <tr><td style="padding:3px 16px 3px 0;color:#7e7167">Částka</td><td><strong>${formatCZK(p.amount)}</strong></td></tr>
@@ -187,7 +182,7 @@ function customerEmail(o) {
     <p>děkujeme za objednávku vánočních voucherů do zámeckého hotelu Palazzo d'Este.</p>
     ${itemsTable(o.items)}
     <p style="font-size:18px;text-align:right;margin:12px 0 24px">Celkem k úhradě: <strong>${formatCZK(o.total)}</strong></p>
-    <h2 style="font-family:Georgia,serif;font-weight:normal;font-size:20px;margin:0 0 8px">Platba převodem</h2>
+    <h2 style="font-family:Georgia,serif;font-weight:normal;font-size:20px;margin:0 0 8px">Platba QR kódem</h2>
     ${paymentHtml(o.paymentInfo)}
     <h2 style="font-family:Georgia,serif;font-weight:normal;font-size:20px;margin:24px 0 8px">Co bude následovat</h2>
     <p>Po připsání platby vám na tento e-mail pošleme elektronické vouchery s unikátním kódem.
@@ -210,10 +205,10 @@ function hotelEmail(o) {
       ${escapeHtml([f.street, [f.zip, f.city].filter(Boolean).join(' ')].filter(Boolean).join(', ') || '—')}</p>` : ''}
     <p><strong>Obdarovaní / věnování:</strong><br>${escapeHtml(o.recipients || '—').replace(/\n/g, '<br>')}</p>
     <p><strong>Poznámka:</strong><br>${escapeHtml(o.note || '—').replace(/\n/g, '<br>')}</p>
-    <p style="color:#7e7167;font-size:13px">Platba: bankovní převod · Přijato ${escapeHtml(o.createdAt)}</p>`);
+    <p style="color:#7e7167;font-size:13px">Platba: QR kód (převod na účet ${escapeHtml(o.paymentInfo.recipient)}) · Přijato ${escapeHtml(o.createdAt)}</p>`);
 }
 
-async function sendEmail({ to, subject, html, replyTo }) {
+async function sendEmail({ to, subject, html, replyTo, attachments }) {
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
@@ -225,7 +220,8 @@ async function sendEmail({ to, subject, html, replyTo }) {
       to: [to],
       subject,
       html,
-      reply_to: replyTo
+      reply_to: replyTo,
+      attachments: attachments && attachments.length ? attachments : undefined
     })
   });
   if (!res.ok) throw new Error('Resend HTTP ' + res.status + ': ' + (await res.text()).slice(0, 300));
@@ -252,17 +248,22 @@ module.exports = async function handler(req, res) {
   if (errors.length) return send(res, 422, { ok: false, error: errors[0], errors });
 
   const vs = String(Math.floor(Date.now() / 100) % 1e10).padStart(10, '1');
-  const account = (process.env.BANK_ACCOUNT || '').trim();
-  const iban = (process.env.BANK_IBAN || '').replace(/\s/g, '').toUpperCase() || accountToIban(account);
-  const message = 'Voucher Palazzo ' + vs;
+  const bank = bankDetails();
+  const spayd = buildSpayd({ iban: bank.iban, amount: order.total, vs, recipient: bank.recipient });
+  const qrPath = spayd ? `/api/qr?vs=${vs}&amount=${order.total}` : null;
+  const host = req.headers['x-forwarded-host'] || req.headers.host;
+  const siteUrl = (process.env.SITE_URL || (host ? 'https://' + host : '')).replace(/\/$/, '');
   const paymentInfo = {
-    method: 'prevod',
-    account: account || null,
-    iban: iban || null,
+    method: 'qr',
+    recipient: bank.recipient,
+    account: bank.account,
+    iban: bank.iban,
     vs,
     amount: order.total,
-    message,
-    spayd: iban ? `SPD*1.0*ACC:${iban}*AM:${order.total.toFixed(2)}*CC:CZK*X-VS:${vs}*MSG:VOUCHER PALAZZO ${vs}` : null
+    message: 'Voucher Palazzo ' + vs,
+    spayd,
+    qrUrl: qrPath,
+    qrUrlAbsolute: qrPath && siteUrl ? siteUrl + qrPath : null
   };
 
   const record = Object.assign({ number: vs, createdAt: new Date().toISOString(), paymentInfo }, order);
@@ -273,6 +274,14 @@ module.exports = async function handler(req, res) {
   let emailSent = false;
   let customerEmailSent = false;
   if (process.env.RESEND_API_KEY) {
+    let qrAttachment = [];
+    if (spayd) {
+      try {
+        qrAttachment = [{ filename: `qr-platba-${vs}.png`, content: (await qrPng(spayd)).toString('base64') }];
+      } catch (e) {
+        console.error('ORDER_QR_FAILED', vs, e.message);
+      }
+    }
     try {
       await sendEmail({
         to: process.env.ORDER_NOTIFY_EMAIL || HOTEL.email,
@@ -289,7 +298,8 @@ module.exports = async function handler(req, res) {
         to: order.customer.email,
         subject: `Potvrzení objednávky č. ${vs} – Palazzo d'Este`,
         html: customerEmail(record),
-        replyTo: process.env.ORDER_NOTIFY_EMAIL || HOTEL.email
+        replyTo: process.env.ORDER_NOTIFY_EMAIL || HOTEL.email,
+        attachments: qrAttachment
       });
       customerEmailSent = true;
     } catch (e) {

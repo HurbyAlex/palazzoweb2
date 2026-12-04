@@ -17,6 +17,18 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
   }
 
+  // Rozbalení celého obsahu balíčku v kartách
+  document.querySelectorAll('[data-more]').forEach((btn) => {
+    const list = document.getElementById(btn.getAttribute('data-more'));
+    if (!list) return;
+    btn.addEventListener('click', () => {
+      const open = !list.classList.contains('is-open');
+      list.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = btn.getAttribute(open ? 'data-label-less' : 'data-label-more');
+    });
+  });
+
   if (header) {
     const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
     window.addEventListener('scroll', onScroll, { passive: true });

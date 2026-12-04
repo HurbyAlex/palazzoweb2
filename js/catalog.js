@@ -14,21 +14,21 @@
     vouchers: {
       'zamecky-pobyt': {
         name: 'Zámecký pobyt pro dva',
-        short: 'Ubytování a snídaně pro dva, výhled na zámecký park',
-        price: 1999,
-        regular: 3999
+        short: 'Ubytování ve stylovém zámeckém pokoji, bohatá snídaně, výhled na zámecký park',
+        price: 2499,
+        regular: 7499
       },
       'wellness-pobyt': {
-        name: 'Zámecký wellness pobyt',
-        short: 'Ubytování a snídaně pro dva, wellness a pivní lázně',
-        price: 3499,
-        regular: 6999
+        name: 'Zámecký wellness pobyt pro dva',
+        short: 'Ubytování a bohatá snídaně pro dva, procedura v pivních lázních, župany a osušky',
+        price: 2999,
+        regular: 9999
       },
       'romantika': {
         name: 'Romantika na zámku',
-        short: 'Ubytování, snídaně, romantická večeře, sekt, privátní vířivka a sauna',
+        short: 'Ubytování, snídaně, romantická večeře, sekt a privátní wellness pro dva (60 min)',
         price: 4999,
-        regular: 9999
+        regular: 12499
       },
       'hodnotovy': {
         name: 'Hodnotový dárkový voucher',

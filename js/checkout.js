@@ -199,11 +199,12 @@
 
     q('[data-done-number]').textContent = result.orderNumber;
     q('[data-done-email]').textContent = result.customerEmailSent
-      ? 'Potvrzení s platebními údaji jsme poslali na ' + data.customer.email + '.'
+      ? 'Potvrzení s QR kódem pro platbu jsme poslali na ' + data.customer.email + '.'
       : 'Potvrzení objednávky vám pošleme na ' + data.customer.email + '.';
 
-    if (p.account) {
-      q('[data-done-account]').textContent = p.account;
+    if (p.account || p.iban) {
+      q('[data-done-recipient]').textContent = p.recipient || '';
+      q('[data-done-account]').textContent = p.account || p.iban;
       q('[data-done-vs]').textContent = p.vs;
       q('[data-done-amount]').textContent = fmt(p.amount);
       q('[data-done-iban]').textContent = p.iban || '';
@@ -214,14 +215,13 @@
       q('[data-done-amount2]').textContent = fmt(result.total);
     }
 
-    if (p.spayd && window.qrcode) {
-      try {
-        var qr = window.qrcode(0, 'M');
-        qr.addData(p.spayd);
-        qr.make();
-        q('[data-done-qr]').innerHTML = qr.createSvgTag({ cellSize: 5, margin: 2, scalable: true, alt: 'QR platba' });
+    if (p.qrUrl) {
+      var img = q('[data-done-qr]');
+      img.onload = function () {
         q('[data-done-qr-wrap]').hidden = false;
-      } catch (e) { /* QR se nezobrazí, údaje výše stačí */ }
+        q('[data-done-qr-hint]').hidden = false;
+      };
+      img.src = p.qrUrl;
     }
 
     Cart.clear();

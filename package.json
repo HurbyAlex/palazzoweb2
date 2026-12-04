@@ -1,0 +1,12 @@
+{
+  "name": "palazzo-vouchery",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vánoční pobytové vouchery Palazzo d'Este – statický web + serverové funkce Vercelu (objednávky, QR platba)",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "qrcode": "1.5.4"
+  }
+}

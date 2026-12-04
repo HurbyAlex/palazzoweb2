@@ -128,7 +128,7 @@
                 </div>
                 <p class="voucher__title">Dárkový voucher</p>
                 <p class="voucher__name" data-v-name>Zámecký pobyt pro dva</p>
-                <p class="voucher__incl" data-v-incl>Ubytování a snídaně pro dva, výhled na zámecký park</p>
+                <p class="voucher__incl" data-v-incl>Ubytování ve stylovém zámeckém pokoji, bohatá snídaně, výhled na zámecký park</p>
                 <div class="voucher__for">
                   <span class="voucher__label">Pro</span>
                   <span class="voucher__recipient" data-v-for data-default="Janu a Petra">Janu a Petra</span>
@@ -162,8 +162,8 @@
               <label class="option is-selected">
                 <input type="radio" name="payment" value="prevod" checked>
                 <span class="option__body">
-                  <strong>Bankovním převodem / QR platbou</strong>
-                  <span>Platební údaje a QR kód uvidíte hned po odeslání objednávky a pošleme je i e-mailem.</span>
+                  <strong>Platba QR kódem</strong>
+                  <span>Po odeslání objednávky zobrazíme QR kód pro platbu v&nbsp;bankovní aplikaci a&nbsp;pošleme vám ho i&nbsp;e-mailem. Příjemce platby: Palazzo d'Este Group.</span>
                   <span class="option__storno"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.6c0 4.5 3.2 8.3 7.5 9.4 4.3-1.1 7.5-4.9 7.5-9.4V6Z"/><path d="m8.8 12.2 2.2 2.2 4.3-4.5"/></svg> Storno platby možné do 31.&nbsp;12.&nbsp;2027</span>
                 </span>
                 <span class="option__price">Zdarma</span>
@@ -230,25 +230,27 @@
 
           <div class="pay-box">
             <div class="pay-box__details">
-              <h2>Platební údaje</h2>
+              <h2>Zaplaťte QR kódem</h2>
+              <p class="pay-box__hint" data-done-qr-hint hidden>Naskenujte QR kód v&nbsp;aplikaci svojí banky – údaje se vyplní samy.</p>
               <div data-done-bank>
                 <dl class="pay-list">
+                  <div><dt>Příjemce</dt><dd data-done-recipient></dd></div>
                   <div><dt>Číslo účtu</dt><dd data-done-account></dd></div>
                   <div><dt>Variabilní symbol</dt><dd data-done-vs></dd></div>
                   <div><dt>Částka</dt><dd data-done-amount></dd></div>
                   <div data-done-iban-row><dt>IBAN</dt><dd data-done-iban></dd></div>
                 </dl>
               </div>
-              <p data-done-nobank hidden>Platební údaje vám obratem zašleme e-mailem. Částka k úhradě: <strong data-done-amount2></strong>.</p>
+              <p data-done-nobank hidden>QR kód pro platbu vám obratem zašleme e-mailem. Částka k úhradě: <strong data-done-amount2></strong>.</p>
             </div>
             <div class="pay-box__qr" data-done-qr-wrap hidden>
-              <div class="qr" data-done-qr></div>
-              <p>QR platba – naskenujte v bankovní aplikaci</p>
+              <div class="qr"><img data-done-qr alt="QR kód pro platbu" width="180" height="180"></div>
+              <p>QR platba – naskenujte v&nbsp;bankovní aplikaci</p>
             </div>
           </div>
 
           <ol class="done-steps">
-            <li>Uhraďte objednávku převodem nebo QR platbou.</li>
+            <li>Zaplaťte objednávku QR kódem v&nbsp;bankovní aplikaci.</li>
             <li>Po připsání platby vám e-mailem pošleme elektronické vouchery s unikátním kódem.</li>
             <li>Od 1.&nbsp;7.&nbsp;2027 si s kódem voucheru rezervujete termín pobytu.</li>
             <li>Platbu můžete stornovat do 31.&nbsp;12.&nbsp;2027 – stačí nás kontaktovat.</li>
@@ -274,7 +276,6 @@
     </div>
   </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous" defer></script>
   <script src="js/catalog.js" defer></script>
   <script src="js/cart.js" defer></script>
   <script src="js/voucher-preview.js" defer></script>

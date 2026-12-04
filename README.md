@@ -8,10 +8,14 @@ Jednoduchý jednostránkový web pro prodej vánočních pobytových voucherů z
 ```
 index.html                    hlavní stránka (sekce 01–10, vouchery s tlačítky „Vložit do košíku“, výsuvný košík)
 pokladna.html                 pokladna: shrnutí košíku, údaje zákazníka, platba, potvrzení s QR platbou
+o-zamku.html                  stránka O zámku: historie od roku 1710, historické fotografie, praktické informace
 obchodni-podminky.html        podstránka – text doplnit
 ochrana-osobnich-udaju.html   podstránka – text doplnit
 reklamace.html                podstránka – text doplnit
-api/order.js                  serverová funkce Vercelu: přijetí objednávky, přepočet cen, e-maily
+api/order.js                  serverová funkce Vercelu: přijetí objednávky, přepočet cen, e-maily s QR platbou
+api/qr.js                     serverová funkce Vercelu: obrázek QR platby (PNG) pro e-mail i potvrzení
+lib/payment.js                QR platba (SPAYD), číslo účtu, příjemce
+package.json                  závislost `qrcode` pro generování QR (Vercel ji nainstaluje sám)
 js/catalog.js                 katalog voucherů a ceny (jediný zdroj cen pro web i server)
 js/cart.js                    košík (ukládá se v prohlížeči), tlačítka „Do košíku“, výsuvný panel
 js/checkout.js                logika pokladny a potvrzení
@@ -45,8 +49,10 @@ Další fotku přidáte vložením dalšího `<img class="carousel__slide">` do 
 Ukázka voucheru (sekce „Takto bude váš dárek vypadat“ a náhled v pokladně) je kreslená v HTML/CSS
 (`js/voucher-preview.js`) – v pokladně se mění podle jména obdarovaného a věnování.
 
-Storno platby do 31. 12. 2027 je uvedeno u každé karty, v košíku, v pokladně, na potvrzení,
-v potvrzovacím e-mailu a v častých dotazech.
+U každé karty je „Platnost voucheru do 31. 12. 2028“. Storno platby do 31. 12. 2027 je uvedeno
+v košíku, v pokladně, na potvrzení, v potvrzovacím e-mailu, ve výhodách a v častých dotazech.
+
+Obsah balíčků: v kartě je vidět prvních 5 položek, zbytek se rozbalí tlačítkem „Zobrazit vše v ceně“.
 
 Vánoční dekorace jsou vektorové: `vetev.svg` (jedlová větev), `ozdoba.svg` (zlatá baňka),
 `masle.svg` (saténová mašle). Dárkový voucher na úvodní obrazovce je kreslený v CSS.
@@ -60,7 +66,9 @@ Písma: Playfair Display (nadpisy) a EB Garamond (text) z Google Fonts.
    (ceny z prohlížeče se ignorují), vytvoří číslo objednávky = variabilní symbol a:
    - pošle e-mail s objednávkou hotelu a potvrzení s platebními údaji zákazníkovi,
    - zapíše objednávku do logů Vercelu (záloha: Project → Logs, hledat `ORDER`).
-4. Zákazník hned uvidí platební údaje a **QR platbu**. Po připsání platby hotel pošle vouchery e-mailem.
+4. Platí se **jen QR kódem** (bez platební brány) na účet příjemce **Palazzo d'Este Group**.
+   Zákazník QR kód uvidí hned na potvrzovací stránce a dostane ho i e-mailem (obrázek v textu + příloha PNG).
+   Po připsání platby hotel pošle vouchery e-mailem.
 
 ### Nastavení na Vercelu (Project → Settings → Environment Variables)
 
@@ -68,17 +76,14 @@ Písma: Playfair Display (nadpisy) a EB Garamond (text) z Google Fonts.
 |----------------------|------------------------------------------------------|--------|
 | `BANK_ACCOUNT`       | `123456789/0800`                                     | číslo účtu pro platby a QR kód (IBAN se dopočítá) |
 | `BANK_IBAN`          | `CZ65…`                                              | volitelné, jen pokud chcete IBAN zadat ručně |
+| `BANK_RECIPIENT`     | `Palazzo d'Este Group`                               | příjemce v QR platbě (toto je i výchozí hodnota) |
+| `SITE_URL`           | `https://www.palazzo-d-este.cz`                      | volitelné – adresa webu pro odkaz na QR obrázek v e-mailu |
 | `RESEND_API_KEY`     | `re_…`                                               | odesílání e-mailů přes [Resend](https://resend.com) |
 | `ORDER_FROM_EMAIL`   | `Palazzo d'Este <objednavky@palazzo-d-este.cz>`      | odesílatel (doménu je potřeba v Resendu ověřit) |
 | `ORDER_NOTIFY_EMAIL` | `rezervace@palazzo-d-este.cz`                        | kam chodí nové objednávky |
 
 Po změně proměnných je potřeba projekt znovu nasadit (Deployments → Redeploy).
 Bez `RESEND_API_KEY` se e-maily neodesílají a objednávky jsou jen v logech – **před ostrým provozem nutné nastavit**.
-
-### Platba kartou (připraveno k doplnění)
-
-Pokladna má zatím platbu převodem / QR. Online platbu kartou lze doplnit napojením platební brány
-(např. Comgate, GoPay nebo Stripe) – v `pokladna.html` přibude volba platby a `api/order.js` vytvoří platbu u brány.
 
 ## Ceny a texty
 
