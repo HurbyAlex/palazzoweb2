@@ -21,7 +21,7 @@ const { accountToIban, bankDetails, buildSpayd, qrPng } = require('../lib/paymen
 const HOTEL = {
   name: "Palazzo d'Este",
   email: 'rezervace@palazzo-d-este.cz',
-  phone: '+420 776 177 693',
+  phone: '+420 777 268 888',
   web: 'https://www.palazzo-d-este.cz'
 };
 
@@ -184,6 +184,7 @@ function customerEmail(o) {
     <p style="font-size:18px;text-align:right;margin:12px 0 24px">Celkem k úhradě: <strong>${formatCZK(o.total)}</strong></p>
     <h2 style="font-family:Georgia,serif;font-weight:normal;font-size:20px;margin:0 0 8px">Platba QR kódem</h2>
     ${paymentHtml(o.paymentInfo)}
+    <p style="margin:18px 0 0;padding:12px 16px;background:#f8f4ec;border-radius:12px;font-size:14px;color:#5c4417"><strong>Informace k platbě:</strong> Abychom vám mohli nabídnout naše pobytové balíčky za mimořádně výhodné ceny, přijímáme platby výhradně bankovním převodem. Díky tomu minimalizujeme transakční poplatky a úsporu promítáme přímo do ceny vašeho pobytu. Děkujeme za pochopení a těšíme se na vaši návštěvu.</p>
     <h2 style="font-family:Georgia,serif;font-weight:normal;font-size:20px;margin:24px 0 8px">Co bude následovat</h2>
     <p>Po připsání platby vám na tento e-mail pošleme elektronické vouchery s unikátním kódem.
     Vouchery lze využít od 1. 7. 2027 do 31. 12. 2028 (mimo státní svátky a Vánoce).

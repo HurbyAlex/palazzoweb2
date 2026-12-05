@@ -6,7 +6,7 @@
 
   var ORDER_API = '/api/order';
   var ORDER_EMAIL = 'rezervace@palazzo-d-este.cz';
-  var ORDER_PHONE = '+420 776 177 693';
+  var ORDER_PHONE = '+420 777 268 888';
 
   var Cart = window.PDE_CART;
   var fmt = Cart.format;
