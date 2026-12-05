@@ -5,7 +5,7 @@
      BANK_ACCOUNT        číslo účtu pro platby, např. "123456789/0800"
                          (volitelně s předčíslím "19-123456789/0800")
      BANK_IBAN           volitelné; když chybí, dopočítá se z BANK_ACCOUNT
-     BANK_RECIPIENT      příjemce v QR platbě (výchozí "Palazzo d'Este Group")
+     BANK_RECIPIENT      příjemce v QR platbě (výchozí "Palazzo d'Este Group s.r.o.")
      SITE_URL            volitelné; adresa webu pro odkaz na QR kód v e-mailu
                          (výchozí: adresa, na které objednávka přišla)
      RESEND_API_KEY      klíč služby Resend (resend.com) pro odesílání e-mailů
@@ -172,7 +172,7 @@ function layout(title, inner) {
       <h1 style="margin:0 0 20px;font-family:Georgia,serif;font-weight:normal;font-size:26px">${title}</h1>
       ${inner}
     </div>
-    <p style="font-size:12px;color:#7e7167;text-align:center;margin-top:16px">Palazzo d'Este · Zámecký hotel &amp; Wellness · Chlum u Třeboně 1 · ${HOTEL.phone} · ${HOTEL.email}</p>
+    <p style="font-size:12px;color:#7e7167;text-align:center;margin-top:16px">Palazzo d'Este · Zámecký hotel &amp; Wellness · Chlum u Třeboně 1 · ${HOTEL.phone} · ${HOTEL.email}<br>Prodávající: Palazzo d'Este Group s.r.o., IČO 23966386, Chlum u Třeboně č. p. 1, 378 04</p>
   </div></body></html>`;
 }
 

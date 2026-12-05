@@ -66,7 +66,7 @@ Písma: Playfair Display (nadpisy) a EB Garamond (text) z Google Fonts.
    (ceny z prohlížeče se ignorují), vytvoří číslo objednávky = variabilní symbol a:
    - pošle e-mail s objednávkou hotelu a potvrzení s platebními údaji zákazníkovi,
    - zapíše objednávku do logů Vercelu (záloha: Project → Logs, hledat `ORDER`).
-4. Platí se **jen QR kódem** (bez platební brány) na účet příjemce **Palazzo d'Este Group**.
+4. Platí se **jen QR kódem** (bez platební brány) na účet příjemce **Palazzo d'Este Group s.r.o.** (IČO 23966386).
    Zákazník QR kód uvidí hned na potvrzovací stránce a dostane ho i e-mailem (obrázek v textu + příloha PNG).
    Po připsání platby hotel pošle vouchery e-mailem.
 
@@ -76,7 +76,7 @@ Písma: Playfair Display (nadpisy) a EB Garamond (text) z Google Fonts.
 |----------------------|------------------------------------------------------|--------|
 | `BANK_ACCOUNT`       | `123456789/0800`                                     | číslo účtu pro platby a QR kód (IBAN se dopočítá) |
 | `BANK_IBAN`          | `CZ65…`                                              | volitelné, jen pokud chcete IBAN zadat ručně |
-| `BANK_RECIPIENT`     | `Palazzo d'Este Group`                               | příjemce v QR platbě (toto je i výchozí hodnota) |
+| `BANK_RECIPIENT`     | `Palazzo d'Este Group s.r.o.`                        | příjemce v QR platbě (toto je i výchozí hodnota) |
 | `SITE_URL`           | `https://www.palazzo-d-este.cz`                      | volitelné – adresa webu pro odkaz na QR obrázek v e-mailu |
 | `RESEND_API_KEY`     | `re_…`                                               | odesílání e-mailů přes [Resend](https://resend.com) |
 | `ORDER_FROM_EMAIL`   | `Palazzo d'Este <objednavky@palazzo-d-este.cz>`      | odesílatel (doménu je potřeba v Resendu ověřit) |
