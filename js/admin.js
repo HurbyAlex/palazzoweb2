@@ -303,16 +303,21 @@
 
   /* ---------- Platby ---------- */
   function renderPayments(d) {
+    $('#dismiss-all').hidden = d.unmatched.length < 2;
     var f = d.fioLast;
     $('[data-fio]').innerHTML = !d.config.fio ? '<div class="warn">Chybí token Fio (FIO_API_TOKEN).</div>' :
       !f ? '<p class="muted">Platby se kontrolují automaticky každých 5 minut. Zatím neproběhla žádná kontrola.</p>' :
       '<p>Platby se kontrolují automaticky každých 5 minut.<br>Poslední kontrola: <strong>' + esc(dt(f.at)) + '</strong> – ' +
-      (f.ok ? 'v pořádku · pohybů ' + num(f.fetched) + ', nových příchozích ' + num(f.new) + ', spárováno ' + num(f.matched) + (f.partial ? ', částečných ' + num(f.partial) : '') + (f.unmatched ? ', nespárováno ' + num(f.unmatched) : '') : '<span style="color:#a13d3d">chyba: ' + esc(f.error) + '</span>') + '</p>';
+      (f.ok ? 'v pořádku · pohybů ' + num(f.fetched) + ', nových příchozích ' + num(f.new) + ', spárováno ' + num(f.matched) + (f.ignored ? ', jiných plateb ' + num(f.ignored) : '') + (f.partial ? ', částečných ' + num(f.partial) : '') + (f.unmatched ? ', nespárováno ' + num(f.unmatched) : '') : '<span style="color:#a13d3d">chyba: ' + esc(f.error) + '</span>') + '</p>';
     table($('[data-unmatched]'), [{ t: 'Datum' }, { t: 'Částka', num: 1 }, { t: 'Plátce' }, { t: 'VS' }, { t: 'Zpráva' }, { t: 'Důvod' }, { t: '' }],
       d.unmatched.map(function (p) {
         return '<tr><td>' + esc(p.date) + '</td><td class="num">' + czk(p.amount) + '</td><td>' + esc(p.name) + '<br><span class="muted">' + esc(p.account) + '</span></td><td>' + esc(p.vs || '—') + '</td><td>' + esc(p.message || '') + '</td><td>' + esc(p.reason) + '</td><td><button class="a-btn" data-dismiss="' + esc(p.id) + '">Skrýt</button></td></tr>';
       }), 'Žádné nespárované platby.');
   }
+  $('#dismiss-all').addEventListener('click', function () {
+    if (!confirm('Skrýt všechny nespárované platby?')) return;
+    action({ action: 'dismissAllUnmatched' }).then(load);
+  });
   $('[data-unmatched]').addEventListener('click', function (e) {
     var b = e.target.closest('[data-dismiss]');
     if (!b) return;
