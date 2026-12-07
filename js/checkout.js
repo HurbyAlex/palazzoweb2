@@ -43,6 +43,7 @@
   Cart.bindLineControls(linesEl);
   Cart.subscribe(render);
   render();
+  if (Cart.count() && window.PDE_TRACK) window.PDE_TRACK.event('checkout');
 
   /* ---------- Náhled voucheru (jméno obdarovaného a věnování) ---------- */
   var giftVoucher = document.querySelector('[data-gift-voucher]');
@@ -112,11 +113,15 @@
       customer: { name: f.name.value.trim(), email: f.email.value.trim(), phone: f.phone.value.trim() },
       company: null,
       recipients: giftText(),
+      recipientName: f.recipientName.value.trim(),
+      dedication: f.dedication.value.trim(),
       note: f.note.value.trim(),
       payment: 'prevod',
       consent: f.consent.checked,
       website: f.website.value
     };
+    var source = window.PDE_TRACK ? window.PDE_TRACK.source() : null;
+    if (source) { data.src = source.src; data.camp = source.camp; }
     if (companyToggle.checked) {
       data.company = {
         name: f.companyName.value.trim(), ico: f.ico.value.trim(), dic: f.dic.value.trim(),

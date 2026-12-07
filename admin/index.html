@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Administrace | Palazzo d'Este</title>
+  <meta name="theme-color" content="#0c2219">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+  <!-- Přihlášení -->
+  <main class="login" data-view="login" hidden>
+    <form class="login__card" id="login-form">
+      <img src="/img/erb-zlaty.png" alt="" width="54" height="64">
+      <h1>Administrace</h1>
+      <p>Palazzo d'Este – vánoční vouchery</p>
+      <label for="password">Heslo</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+      <button type="submit" class="a-btn a-btn--gold">Přihlásit se</button>
+      <p class="login__error" id="login-error" role="alert"></p>
+    </form>
+  </main>
+
+  <!-- Aplikace -->
+  <div class="app" data-view="app" hidden>
+    <aside class="side">
+      <div class="side__brand">
+        <img src="/img/erb-svetly.png" alt="" width="30" height="36">
+        <div><strong>Palazzo d'Este</strong><span>Administrace</span></div>
+      </div>
+      <nav class="side__nav" aria-label="Sekce">
+        <button type="button" data-tab="prehled" class="is-active">Přehled</button>
+        <button type="button" data-tab="objednavky">Objednávky <span class="pill" data-count-pending hidden></span></button>
+        <button type="button" data-tab="platby">Platby <span class="pill pill--warn" data-count-unmatched hidden></span></button>
+        <button type="button" data-tab="vouchery">Vouchery</button>
+        <button type="button" data-tab="marketing">Návštěvnost a sítě</button>
+      </nav>
+      <div class="side__foot">
+        <a href="/" target="_blank" rel="noopener">Otevřít web ↗</a>
+        <button type="button" class="link" id="logout">Odhlásit se</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <h1 data-title>Přehled</h1>
+        <div class="topbar__actions">
+          <span class="muted" data-updated></span>
+          <button type="button" class="a-btn" id="refresh">Obnovit</button>
+        </div>
+      </header>
+      <div class="status" data-status></div>
+      <div class="flash" data-flash hidden></div>
+
+      <!-- Přehled -->
+      <section data-panel="prehled">
+        <div class="kpis" data-kpis></div>
+        <div class="grid2">
+          <div class="card">
+            <h2>Objednávky za posledních 30 dní</h2>
+            <div class="chart" data-chart-orders></div>
+            <p class="legend"><span class="sw sw--paid"></span> zaplaceno <span class="sw sw--ordered"></span> objednáno (Kč)</p>
+          </div>
+          <div class="card">
+            <h2>Návštěvy webu za posledních 30 dní</h2>
+            <div class="chart" data-chart-visits></div>
+            <p class="legend"><span class="sw sw--visit"></span> návštěvy</p>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Prodej podle voucherů</h2>
+          <div class="table-wrap"><table class="table" data-types></table></div>
+        </div>
+      </section>
+
+      <!-- Objednávky -->
+      <section data-panel="objednavky" hidden>
+        <div class="toolbar">
+          <input type="search" placeholder="Hledat jméno, e-mail, číslo objednávky…" data-search>
+          <select data-filter-status>
+            <option value="">Všechny stavy</option>
+            <option value="pending">Čeká na platbu</option>
+            <option value="partial">Zaplaceno částečně</option>
+            <option value="paid">Zaplaceno</option>
+            <option value="cancelled">Stornováno</option>
+          </select>
+          <button type="button" class="a-btn" id="export-csv">Export CSV</button>
+        </div>
+        <div class="card card--flush">
+          <div class="table-wrap"><table class="table table--click" data-orders></table></div>
+        </div>
+      </section>
+
+      <!-- Platby -->
+      <section data-panel="platby" hidden>
+        <div class="card">
+          <h2>Automatická kontrola plateb (Fio)</h2>
+          <div data-fio></div>
+          <button type="button" class="a-btn a-btn--gold" id="check-payments">Zkontrolovat platby teď</button>
+        </div>
+        <div class="card">
+          <h2>Nespárované platby</h2>
+          <p class="muted">Příchozí platby, které se nepodařilo přiřadit k objednávce (chybí nebo nesedí variabilní symbol, objednávka už byla zaplacená apod.). Pokud platba patří k objednávce, otevřete objednávku a označte ji jako zaplacenou.</p>
+          <div class="table-wrap"><table class="table" data-unmatched></table></div>
+        </div>
+      </section>
+
+      <!-- Vouchery -->
+      <section data-panel="vouchery" hidden>
+        <div class="card">
+          <h2>Ověření a uplatnění voucheru</h2>
+          <form class="toolbar" id="voucher-form">
+            <input type="search" placeholder="Kód voucheru, např. PDE-ABCD-1234" data-voucher-code required>
+            <button type="submit" class="a-btn a-btn--gold">Ověřit</button>
+          </form>
+          <div data-voucher-result></div>
+        </div>
+        <div class="card card--flush">
+          <div class="card__pad"><h2>Vystavené vouchery</h2></div>
+          <div class="table-wrap"><table class="table" data-vouchers></table></div>
+        </div>
+      </section>
+
+      <!-- Marketing -->
+      <section data-panel="marketing" hidden>
+        <div class="kpis" data-funnel></div>
+        <div class="grid2">
+          <div class="card">
+            <h2>Odkud lidé přicházejí (30 dní)</h2>
+            <div class="table-wrap"><table class="table" data-sources></table></div>
+          </div>
+          <div class="card">
+            <h2>Kampaně (UTM, 30 dní)</h2>
+            <div class="table-wrap"><table class="table" data-campaigns></table></div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card">
+            <h2>Odkaz pro příspěvek na sítích</h2>
+            <p class="muted">Vytvořte odkaz s označením kampaně – návštěvy a objednávky z něj pak uvidíte v tabulce kampaní.</p>
+            <form class="utm" id="utm-form">
+              <label>Síť
+                <select name="src">
+                  <option value="facebook">Facebook</option>
+                  <option value="instagram">Instagram</option>
+                  <option value="tiktok">TikTok</option>
+                  <option value="email">E-mail / newsletter</option>
+                  <option value="google">Google</option>
+                </select>
+              </label>
+              <label>Název kampaně
+                <input name="camp" placeholder="např. vanoce-romantika" value="vanoce-2026">
+              </label>
+              <label>Stránka
+                <select name="page">
+                  <option value="/#vouchery">Vouchery</option>
+                  <option value="/">Úvod</option>
+                  <option value="/o-zamku.html">O zámku</option>
+                </select>
+              </label>
+              <div class="utm__out"><input name="out" readonly><button type="button" class="a-btn" id="utm-copy">Kopírovat</button></div>
+            </form>
+          </div>
+          <div class="card">
+            <h2>Sociální sítě – statistiky účtů</h2>
+            <div data-social></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Nejnavštěvovanější stránky (30 dní)</h2>
+          <div class="table-wrap"><table class="table" data-pages></table></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Detail objednávky -->
+  <div class="modal" data-modal hidden>
+    <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button type="button" class="modal__close" data-close aria-label="Zavřít">✕</button>
+      <div data-modal-body></div>
+    </div>
+  </div>
+
+  <script src="/js/admin.js" defer></script>
+</body>
+</html>

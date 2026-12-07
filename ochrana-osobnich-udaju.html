@@ -46,7 +46,8 @@
         <li><strong>Kontaktní údaje</strong> – jméno a&nbsp;příjmení, e-mail, telefon (nepovinný).</li>
         <li><strong>Fakturační údaje</strong> – při nákupu na firmu název firmy, IČO, DIČ a&nbsp;adresa.</li>
         <li><strong>Údaje k&nbsp;voucheru</strong> – jméno obdarovaného, věnování a&nbsp;poznámka k&nbsp;objednávce.</li>
-        <li><strong>Platební údaje</strong> – číslo objednávky (variabilní symbol), částka a&nbsp;údaje z&nbsp;bankovního výpisu (jméno a&nbsp;číslo účtu plátce).</li>
+        <li><strong>Platební údaje</strong> – číslo objednávky (variabilní symbol), částka a&nbsp;údaje z&nbsp;bankovního výpisu (jméno a&nbsp;číslo účtu plátce). Příchozí platby párujeme s&nbsp;objednávkami automaticky.</li>
+        <li><strong>Zdroj objednávky</strong> – odkud jste na web přišli (např. Facebook, Instagram, Google nebo označení kampaně v&nbsp;odkazu).</li>
         <li><strong>Technické údaje</strong> – IP adresa a&nbsp;údaje o&nbsp;prohlížeči v&nbsp;provozních záznamech serveru.</li>
       </ul>
 
@@ -68,8 +69,9 @@
       <h2>5. Komu údaje předáváme</h2>
       <ul>
         <li>Vercel Inc. – hosting a&nbsp;provoz webu a&nbsp;objednávkového systému.</li>
+        <li>Upstash, Inc. – databáze objednávek a&nbsp;voucherů.</li>
         <li>Resend – odesílání potvrzovacích e-mailů.</li>
-        <li>Fio banka, a.s. – přijetí platby.</li>
+        <li>Fio banka, a.s. – přijetí platby a&nbsp;výpis plateb pro jejich spárování s&nbsp;objednávkou.</li>
         <li>Účetní a&nbsp;daňový poradce – zpracování účetnictví.</li>
         <li>Google – načtení písem webu (Google Fonts), při kterém se přenáší IP adresa.</li>
       </ul>
@@ -77,6 +79,7 @@
 
       <h2>6. Cookies a&nbsp;ukládání v&nbsp;prohlížeči</h2>
       <p>Web nepoužívá analytické ani reklamní cookies. Obsah košíku se ukládá pouze ve vašem prohlížeči (local storage) a&nbsp;nikam se neodesílá, dokud neodešlete objednávku.</p>
+      <p>Návštěvnost měříme anonymně: ukládáme jen souhrnné denní počty (počet návštěv a&nbsp;zobrazení stránek, odkud návštěvníci přišli, např. Facebook, Instagram nebo Google, a&nbsp;označení kampaně z&nbsp;odkazu). Neukládáme IP adresy ani žádné identifikátory. Zdroj návštěvy se po dobu návštěvy uchovává ve vašem prohlížeči (session storage), abychom mohli objednávku přiřadit ke kampani; po zavření prohlížeče se smaže.</p>
 
       <h2>7. Vaše práva</h2>
       <p>Máte právo na přístup ke svým údajům, jejich opravu, výmaz, omezení zpracování, přenositelnost a&nbsp;právo vznést námitku proti zpracování založenému na oprávněném zájmu. Své žádosti posílejte na <a href="mailto:rezervace@palazzo-d-este.cz">rezervace@palazzo-d-este.cz</a>.</p>
@@ -102,5 +105,6 @@
       </div>
     </div>
   </footer>
+  <script src="js/track.js" defer></script>
 </body>
 </html>

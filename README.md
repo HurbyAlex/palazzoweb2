@@ -85,6 +85,31 @@ Písma: Playfair Display (nadpisy) a EB Garamond (text) z Google Fonts.
 Po změně proměnných je potřeba projekt znovu nasadit (Deployments → Redeploy).
 Bez `RESEND_API_KEY` se e-maily neodesílají a objednávky jsou jen v logech – **před ostrým provozem nutné nastavit**.
 
+## Automatické párování plateb (Fio)
+
+- Objednávky se ukládají do databáze **Upstash Redis** (integrace ve Vercelu, proměnné `KV_REST_API_URL`, `KV_REST_API_TOKEN`).
+- **Vercel Cron** každých 5 minut volá `/api/cron/fio` (nastavení ve `vercel.json`). Funkce stáhne pohyby
+  na účtu za posledních 14 dní přes Fio API (`FIO_API_TOKEN`, token jen pro čtení) a spáruje příchozí platby
+  podle variabilního symbolu (= číslo objednávky).
+- Po zaplacení se vystaví vouchery s kódem `PDE-XXXX-XXXX`, zákazníkovi se pošlou e-mailem (vyžaduje Resend)
+  a hotel dostane upozornění. Nižší platba → stav „Zaplaceno částečně“ + upozornění hotelu.
+  Platba bez VS nebo k neexistující objednávce → seznam „Nespárované platby“ v administraci.
+- Cron je chráněný proměnnou `CRON_SECRET` (Vercel ji posílá automaticky).
+
+## Administrace `/admin`
+
+Heslo je v proměnné `ADMIN_PASSWORD`, přihlášení podepisuje `ADMIN_SESSION_SECRET` (obojí ve Vercelu, změna = Redeploy).
+Po 8 chybných pokusech se přihlášení z dané IP na 15 minut zablokuje.
+
+- **Přehled** – zaplaceno / čeká na platbu, prodané vouchery, graf objednávek a návštěv, prodej podle voucherů.
+- **Objednávky** – hledání, filtr podle stavu, detail s historií, ruční označení zaplacení, znovuodeslání voucherů,
+  storno, poznámky, export CSV (pro Excel).
+- **Platby** – poslední kontrola Fio, tlačítko „Zkontrolovat platby teď“, nespárované platby.
+- **Vouchery** – ověření kódu na recepci a označení „uplatněno“.
+- **Návštěvnost a sítě** – návštěvy, košík, pokladna, objednávky a tržby podle zdroje (Facebook, Instagram, Google…)
+  a kampaní; generátor odkazů s UTM parametry pro příspěvky. Měření je anonymní, bez cookies (`/api/t`, `js/track.js`).
+  Statistiky samotných účtů na sítích (sledující, dosah) lze doplnit přes Meta Graph API (`META_ACCESS_TOKEN`).
+
 ## Ceny a texty
 
 Ceny jsou v `js/catalog.js` (počítá z nich košík i server) a jako texty v kartách v `index.html`.

@@ -1,0 +1,90 @@
+/* GET /api/admin/data – data pro administraci (jen po přihlášení) */
+'use strict';
+
+const { send, pragueDay } = require('../../lib/http');
+const auth = require('../../lib/auth');
+const store = require('../../lib/store');
+const orders = require('../../lib/orders');
+const metrics = require('../../lib/metrics');
+const fio = require('../../lib/fio');
+const email = require('../../lib/email');
+const { bankDetails } = require('../../lib/payment');
+const CATALOG = require('../../js/catalog.js');
+
+function stats(list) {
+  const s = {
+    count: list.length,
+    byStatus: { pending: { count: 0, amount: 0 }, partial: { count: 0, amount: 0 }, paid: { count: 0, amount: 0 }, cancelled: { count: 0, amount: 0 } },
+    vouchersSold: 0,
+    byType: {},
+    bySource: {},
+    daily: []
+  };
+  const days = {};
+  for (let i = 29; i >= 0; i--) {
+    const d = pragueDay(new Date(Date.now() - i * 864e5));
+    days[d] = { day: d, orders: 0, ordered: 0, paid: 0 };
+  }
+  for (const o of list) {
+    const st = s.byStatus[o.status] || (s.byStatus[o.status] = { count: 0, amount: 0 });
+    st.count++;
+    st.amount += o.total;
+    const src = (o.source && o.source.src) || 'direct';
+    const bs = s.bySource[src] = s.bySource[src] || { source: src, label: metrics.SOURCE_LABELS[metrics.normSource(src)] || src, orders: 0, paid: 0, revenue: 0 };
+    bs.orders++;
+    if (o.status === 'paid') { bs.paid++; bs.revenue += o.total; }
+    for (const it of o.items) {
+      const t = s.byType[it.id] = s.byType[it.id] || { id: it.id, name: (CATALOG.vouchers[it.id] || {}).name || it.id, qty: 0, qtyPaid: 0, revenuePaid: 0 };
+      t.qty += it.qty;
+      if (o.status === 'paid') { t.qtyPaid += it.qty; t.revenuePaid += it.total; s.vouchersSold += it.qty; }
+    }
+    const d = pragueDay(new Date(o.createdAt));
+    if (days[d]) {
+      days[d].orders++;
+      days[d].ordered += o.total;
+      if (o.status === 'paid') days[d].paid += o.total;
+    }
+  }
+  s.daily = Object.values(days);
+  s.byType = Object.values(s.byType);
+  s.bySource = Object.values(s.bySource).sort((a, b) => b.orders - a.orders);
+  return s;
+}
+
+module.exports = async function handler(req, res) {
+  if (!auth.isAuthed(req)) return send(res, 401, { ok: false, error: 'Nepřihlášeno' });
+  const bank = bankDetails();
+  const config = {
+    database: store.isConfigured(),
+    fio: fio.isConfigured(),
+    email: email.isConfigured(),
+    emailFrom: process.env.ORDER_FROM_EMAIL || null,
+    notify: email.notifyAddress(),
+    account: bank.account,
+    recipient: bank.recipient,
+    social: { meta: Boolean(process.env.META_ACCESS_TOKEN) }
+  };
+  if (!config.database) return send(res, 200, { ok: true, config, orders: [], stats: stats([]), metrics: null, unmatched: [], fioLast: null });
+  try {
+    const [list, m, unmatchedRaw, fioLast] = await Promise.all([
+      orders.listOrders(1000),
+      metrics.getMetrics(30),
+      store.cmd('LRANGE', 'payments:unmatched', 0, 49),
+      store.getJSON('fio:last')
+    ]);
+    const unmatched = (unmatchedRaw || []).map((r) => JSON.parse(r));
+    return send(res, 200, {
+      ok: true,
+      config,
+      statusLabels: orders.STATUS_LABELS,
+      orders: list.map((o) => Object.assign({}, o, { paymentInfo: o.paymentInfo ? { vs: o.paymentInfo.vs, amount: o.paymentInfo.amount } : null })),
+      stats: stats(list),
+      metrics: m,
+      unmatched,
+      fioLast
+    });
+  } catch (e) {
+    console.error('ADMIN_DATA_FAILED', e.message);
+    return send(res, 500, { ok: false, error: 'Data se nepodařilo načíst: ' + e.message.slice(0, 120) });
+  }
+};

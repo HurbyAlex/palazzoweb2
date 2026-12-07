@@ -270,6 +270,7 @@
         }
       }
       if (Cart.add(id, amount, 1)) {
+        if (window.PDE_TRACK) window.PDE_TRACK.event('add');
         btn.classList.add('is-added');
         setTimeout(function () { btn.classList.remove('is-added'); }, 1200);
         openDrawer();

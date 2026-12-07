@@ -1,0 +1,81 @@
+/* POST /api/admin/action { action, ... } – akce v administraci (jen po přihlášení) */
+'use strict';
+
+const { send, readBody, sameOrigin } = require('../../lib/http');
+const auth = require('../../lib/auth');
+const store = require('../../lib/store');
+const orders = require('../../lib/orders');
+const fio = require('../../lib/fio');
+
+const BY = 'administrace';
+
+module.exports = async function handler(req, res) {
+  if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return send(res, 405, { ok: false }); }
+  if (!auth.isAuthed(req)) return send(res, 401, { ok: false, error: 'Nepřihlášeno' });
+  if (!sameOrigin(req)) return send(res, 403, { ok: false, error: 'Zakázáno' });
+  if (!store.isConfigured()) return send(res, 503, { ok: false, error: 'Databáze není nastavená' });
+
+  let b;
+  try { b = await readBody(req, 8192); } catch (e) { return send(res, 400, { ok: false, error: 'Neplatná data' }); }
+  const action = String(b.action || '');
+
+  try {
+    if (action === 'checkPayments') {
+      return send(res, 200, Object.assign({ ok: true }, await fio.checkPayments({ by: BY })));
+    }
+
+    if (action === 'voucherLookup') {
+      const v = await orders.getVoucher(String(b.code || ''));
+      if (!v) return send(res, 404, { ok: false, error: 'Voucher s tímto kódem neexistuje.' });
+      const o = await orders.getOrder(v.order);
+      return send(res, 200, { ok: true, voucher: v, order: o ? { number: o.number, status: o.status, customer: o.customer, recipientName: o.recipientName, dedication: o.dedication } : null });
+    }
+
+    if (action === 'voucherStatus') {
+      const status = String(b.status || '');
+      if (!['used', 'active'].includes(status)) return send(res, 400, { ok: false, error: 'Neplatný stav' });
+      const v = await orders.setVoucherStatus(String(b.code || ''), status, BY, String(b.note || '').slice(0, 200));
+      if (!v) return send(res, 404, { ok: false, error: 'Voucher nenalezen' });
+      return send(res, 200, { ok: true, voucher: v });
+    }
+
+    if (action === 'dismissUnmatched') {
+      const raw = await store.cmd('LRANGE', 'payments:unmatched', 0, 199);
+      const item = (raw || []).find((r) => JSON.parse(r).id === String(b.id));
+      if (item) await store.cmd('LREM', 'payments:unmatched', 1, item);
+      return send(res, 200, { ok: true });
+    }
+
+    const o = await orders.getOrder(String(b.vs || ''));
+    if (!o) return send(res, 404, { ok: false, error: 'Objednávka nenalezena' });
+
+    if (action === 'markPaid') {
+      if (o.status === 'paid') return send(res, 400, { ok: false, error: 'Objednávka už je zaplacená' });
+      if (o.status === 'cancelled') return send(res, 400, { ok: false, error: 'Objednávka je stornovaná' });
+      await orders.markPaid(o, { by: BY, manual: true });
+    } else if (action === 'resendVouchers') {
+      if (o.status !== 'paid') return send(res, 400, { ok: false, error: 'Vouchery lze poslat jen u zaplacené objednávky' });
+      const sent = await orders.sendVoucherEmail(o, BY);
+      await orders.saveOrder(o);
+      if (!sent) return send(res, 200, { ok: false, error: o.voucherEmailError || 'Odeslání se nezdařilo', order: o });
+    } else if (action === 'cancel') {
+      if (o.status === 'cancelled') return send(res, 400, { ok: false, error: 'Objednávka už je stornovaná' });
+      await orders.cancelOrder(o, { by: BY, reason: String(b.reason || '').slice(0, 200) });
+    } else if (action === 'note') {
+      const text = String(b.text || '').trim().slice(0, 500);
+      if (!text) return send(res, 400, { ok: false, error: 'Prázdná poznámka' });
+      orders.addHistory(o, 'Poznámka: ' + text, BY);
+      await orders.saveOrder(o);
+    } else if (action === 'delete') {
+      if (o.status !== 'cancelled') return send(res, 400, { ok: false, error: 'Smazat lze jen stornovanou objednávku' });
+      await orders.deleteOrder(o);
+      return send(res, 200, { ok: true, deleted: true });
+    } else {
+      return send(res, 400, { ok: false, error: 'Neznámá akce' });
+    }
+    return send(res, 200, { ok: true, order: o });
+  } catch (e) {
+    console.error('ADMIN_ACTION_FAILED', action, e.message);
+    return send(res, 500, { ok: false, error: e.message.slice(0, 160) });
+  }
+};
