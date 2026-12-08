@@ -4,7 +4,6 @@
 const store = require('../lib/store');
 const orders = require('../lib/orders');
 const link = require('../lib/voucher-link');
-const { renderVoucherPdf } = require('../lib/voucher-pdf');
 
 module.exports = async function handler(req, res) {
   const url = new URL(req.url, 'http://localhost');
@@ -26,7 +25,7 @@ module.exports = async function handler(req, res) {
       return res.end('Tento voucher byl stornován.');
     }
     const o = await orders.getOrder(v.order);
-    const pdf = await renderVoucherPdf([v], o || {});
+    const pdf = await require('../lib/voucher-pdf').renderVoucherPdf([v], o || {});
     res.statusCode = 200;
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `inline; filename="voucher-${code}.pdf"`);

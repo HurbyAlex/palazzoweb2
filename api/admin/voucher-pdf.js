@@ -4,12 +4,12 @@
 const auth = require('../../lib/auth');
 const store = require('../../lib/store');
 const orders = require('../../lib/orders');
-const { renderVoucherPdf, sampleVoucher } = require('../../lib/voucher-pdf');
 
 module.exports = async function handler(req, res) {
   if (!auth.isAuthed(req)) { res.statusCode = 401; return res.end('Nepřihlášeno'); }
   const url = new URL(req.url, 'http://localhost');
   try {
+    const { renderVoucherPdf, sampleVoucher } = require('../../lib/voucher-pdf');
     let vouchers = [];
     let order = {};
     let name = 'voucher';
