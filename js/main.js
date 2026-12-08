@@ -17,6 +17,16 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
   }
 
+  // Logo a odkazy „nahoru“ – plynule na začátek stránky (hlavička je připevněná, kotva by nefungovala)
+  document.querySelectorAll('a[href="#top"]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (err) { /* nevadí */ }
+    });
+  });
+
   // Rozbalení celého obsahu balíčku v kartách
   document.querySelectorAll('[data-more]').forEach((btn) => {
     const list = document.getElementById(btn.getAttribute('data-more'));
