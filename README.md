@@ -98,6 +98,8 @@ Bez `RESEND_API_KEY` se e-maily neodesílají a objednávky jsou jen v logech �
 
 ## Administrace `/admin`
 
+Odesílatel a příjemce upozornění: `info@palazzo-d-este.cz` (`ORDER_FROM_EMAIL`, `ORDER_NOTIFY_EMAIL`); v administraci je tlačítko „Poslat zkušební e-mail“.
+
 Heslo je v proměnné `ADMIN_PASSWORD`, přihlášení podepisuje `ADMIN_SESSION_SECRET` (obojí ve Vercelu, změna = Redeploy).
 Po 8 chybných pokusech se přihlášení z dané IP na 15 minut zablokuje.
 

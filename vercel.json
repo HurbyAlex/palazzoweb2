@@ -1,18 +1,130 @@
 {
   "crons": [
-    { "path": "/api/cron/fio", "schedule": "*/5 * * * *" }
+    {
+      "path": "/api/cron/fio",
+      "schedule": "*/5 * * * *"
+    }
   ],
   "rewrites": [
-    { "source": "/admin", "destination": "/admin/index.html" }
+    {
+      "source": "/admin",
+      "destination": "/admin/index.html"
+    }
   ],
   "headers": [
     {
       "source": "/admin(.*)",
       "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
-        { "key": "Cache-Control", "value": "no-store" },
-        { "key": "X-Frame-Options", "value": "DENY" }
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/o-zamku",
+      "destination": "/o-zamku.html",
+      "permanent": false
+    },
+    {
+      "source": "/ubytovani",
+      "destination": "/#ubytovani",
+      "permanent": false
+    },
+    {
+      "source": "/balicky",
+      "destination": "/#vouchery",
+      "permanent": false
+    },
+    {
+      "source": "/rezervace",
+      "destination": "/#vouchery",
+      "permanent": false
+    },
+    {
+      "source": "/poptavka",
+      "destination": "/#vouchery",
+      "permanent": false
+    },
+    {
+      "source": "/wellness",
+      "destination": "/#wellness",
+      "permanent": false
+    },
+    {
+      "source": "/wellness/:path*",
+      "destination": "/#wellness",
+      "permanent": false
+    },
+    {
+      "source": "/restaurace",
+      "destination": "/#gastronomie",
+      "permanent": false
+    },
+    {
+      "source": "/kontakty",
+      "destination": "/#kontakt",
+      "permanent": false
+    },
+    {
+      "source": "/eventy",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/eventy/:path*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/svatby",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/kariera",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/preview",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/ochrana-osobnich-udaju",
+      "destination": "/ochrana-osobnich-udaju.html",
+      "permanent": false
+    },
+    {
+      "source": "/cookies",
+      "destination": "/ochrana-osobnich-udaju.html",
+      "permanent": false
+    },
+    {
+      "source": "/obchodni-podminky",
+      "destination": "/obchodni-podminky.html",
+      "permanent": false
+    },
+    {
+      "source": "/reklamace",
+      "destination": "/reklamace.html",
+      "permanent": false
+    },
+    {
+      "source": "/pokladna",
+      "destination": "/pokladna.html",
+      "permanent": false
     }
   ]
 }

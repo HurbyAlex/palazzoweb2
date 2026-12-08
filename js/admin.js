@@ -303,6 +303,9 @@
 
   /* ---------- Platby ---------- */
   function renderPayments(d) {
+    $('[data-email-info]').innerHTML = d.config.email
+      ? '<p>Odesílání je aktivní. Odesílatel: <strong>' + esc(d.config.emailFrom || 'výchozí') + '</strong>, upozornění pro hotel chodí na <strong>' + esc(d.config.notify) + '</strong>.</p>'
+      : '<div class="warn">E-maily nejsou aktivní – ve Vercelu chybí RESEND_API_KEY. Zákazníkům se neposílá potvrzení ani vouchery.</div>';
     $('#dismiss-all').hidden = d.unmatched.length < 2;
     var f = d.fioLast;
     $('[data-fio]').innerHTML = !d.config.fio ? '<div class="warn">Chybí token Fio (FIO_API_TOKEN).</div>' :
@@ -331,6 +334,14 @@
       else if (!r.ok) flash(r.error || 'Kontrola se nezdařila.', true);
       else flash('Kontrola hotová: nových plateb ' + r.new + ', spárováno ' + r.matched + (r.unmatched ? ', nespárováno ' + r.unmatched : '') + '.');
       return load();
+    }).finally(function () { b.disabled = false; });
+  });
+
+  $('#test-email').addEventListener('click', function () {
+    var b = this;
+    b.disabled = true;
+    action({ action: 'testEmail' }).then(function (r) {
+      if (r.ok) flash(r.message); else flash(r.error || 'Odeslání se nezdařilo.', true);
     }).finally(function () { b.disabled = false; });
   });
 

@@ -6,6 +6,7 @@ const auth = require('../../lib/auth');
 const store = require('../../lib/store');
 const orders = require('../../lib/orders');
 const fio = require('../../lib/fio');
+const email = require('../../lib/email');
 
 const BY = 'administrace';
 
@@ -37,6 +38,16 @@ module.exports = async function handler(req, res) {
       const v = await orders.setVoucherStatus(String(b.code || ''), status, BY, String(b.note || '').slice(0, 200));
       if (!v) return send(res, 404, { ok: false, error: 'Voucher nenalezen' });
       return send(res, 200, { ok: true, voucher: v });
+    }
+
+    if (action === 'testEmail') {
+      if (!email.isConfigured()) return send(res, 200, { ok: false, error: 'Chybí RESEND_API_KEY ve Vercelu.' });
+      try {
+        await email.sendEmail({ to: email.notifyAddress(), subject: "Zkušební e-mail – Palazzo d'Este vouchery", html: email.testEmail() });
+        return send(res, 200, { ok: true, message: 'Zkušební e-mail odeslán na ' + email.notifyAddress() + '.' });
+      } catch (e) {
+        return send(res, 200, { ok: false, error: 'Odeslání selhalo: ' + e.message.slice(0, 200) });
+      }
     }
 
     if (action === 'dismissAllUnmatched') {
