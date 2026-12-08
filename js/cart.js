@@ -271,6 +271,14 @@
       }
       if (Cart.add(id, amount, 1)) {
         if (window.PDE_TRACK) window.PDE_TRACK.event('add');
+        if (window.PDE_META) {
+          var unit = id === 'hodnotovy' ? amount : CATALOG.vouchers[id].price;
+          window.PDE_META.track('AddToCart', {
+            content_type: 'product', content_ids: [id], currency: 'CZK', value: unit,
+            content_name: CATALOG.vouchers[id].name,
+            contents: [{ id: id, quantity: 1, item_price: unit }]
+          });
+        }
         btn.classList.add('is-added');
         setTimeout(function () { btn.classList.remove('is-added'); }, 1200);
         openDrawer();

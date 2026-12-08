@@ -105,6 +105,18 @@ Na voucheru je obsah balíčku (`includes` v `js/catalog.js`), jméno obdarovan�
 V e-mailu je u každého voucheru i podepsaný odkaz ke stažení (`/api/voucher?c=…&s=…`, podpis z `ADMIN_SESSION_SECRET`).
 V administraci (Vouchery) lze zobrazit ukázkové PDF a poslat si ukázkový e-mail.
 
+## Meta Pixel a Conversions API
+
+- Dataset (pixel) **1481843716712432** – „Palazzo d'Este – web“ v Events Manageru (ad account palazzo2).
+- **Cookie lišta** (`js/consent.js`): bez souhlasu s marketingovými cookies se pixel nenačte a Metě se nic neposílá.
+  Souhlas lze změnit odkazem „Nastavení cookies“ v patičce.
+- **Pixel** (`js/meta.js`): PageView, ViewContent (sekce voucherů), AddToCart, InitiateCheckout (pokladna), Purchase (odeslaná objednávka).
+- **CAPI**: stejné události ze serveru se stejným `event_id` (deduplikace). Prohlížecí události přes `/api/meta`,
+  Purchase posílá přímo `/api/order` (`event_id` = `purchase-<číslo objednávky>`) s hashovaným e-mailem, telefonem a jménem,
+  `fbp`/`fbc`, IP a user agentem.
+- Proměnné: `META_CAPI_TOKEN` (povinné pro CAPI, Sensitive), volitelně `META_PIXEL_ID`, `META_GRAPH_VERSION` (výchozí v23.0),
+  `META_TEST_EVENT_CODE`. V administraci (Návštěvnost a sítě) je tlačítko „Poslat testovací událost“.
+
 ## Administrace `/admin`
 
 Odesílatel a příjemce upozornění: `info@palazzo-d-este.cz` (`ORDER_FROM_EMAIL`, `ORDER_NOTIFY_EMAIL`); v administraci je tlačítko „Poslat zkušební e-mail“.

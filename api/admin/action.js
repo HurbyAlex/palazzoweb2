@@ -69,6 +69,18 @@ module.exports = async function handler(req, res) {
       return send(res, 200, { ok: true, message: 'Ukázkový voucher odeslán na ' + email.notifyAddress() + '.' });
     }
 
+    if (action === 'metaTest') {
+      const meta = require('../../lib/meta');
+      if (!meta.isConfigured()) return send(res, 200, { ok: false, error: 'Chybí META_CAPI_TOKEN ve Vercelu.' });
+      const code = String(b.code || '').trim().slice(0, 40);
+      const r = await meta.sendEvents([meta.event({
+        name: 'PageView', id: 'admin-test-' + Date.now(), url: (process.env.SITE_URL || 'https://www.palazzo-d-este.cz') + '/',
+        user: meta.userData({ ip: '127.0.0.1', ua: 'Palazzo admin test' })
+      })], { testEventCode: code || undefined });
+      if (!r.ok) return send(res, 200, { ok: false, error: r.error });
+      return send(res, 200, { ok: true, message: 'Meta přijala testovací událost (' + r.eventsReceived + ').' + (code ? ' Najdete ji v Events Manageru → Testovat události.' : '') });
+    }
+
     if (action === 'dismissAllUnmatched') {
       await store.cmd('DEL', 'payments:unmatched');
       return send(res, 200, { ok: true });

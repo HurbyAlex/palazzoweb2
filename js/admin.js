@@ -419,10 +419,22 @@
     var PAGE = { '/': 'Úvod / vouchery', '/o-zamku': 'O zámku', '/pokladna': 'Pokladna', '/obchodni-podminky': 'Obchodní podmínky', '/ochrana-osobnich-udaju': 'Ochrana osobních údajů', '/reklamace': 'Reklamace', jine: 'Ostatní' };
     table($('[data-pages]'), [{ t: 'Stránka' }, { t: 'Zobrazení', num: 1 }],
       m.pages.map(function (r) { return '<tr><td>' + esc(PAGE[r.page] || r.page) + '</td><td class="num">' + num(r.pv) + '</td></tr>'; }));
+    var mi = d.config.meta || {};
+    $('[data-meta-info]').innerHTML = '<p>Pixel (dataset) <strong>' + esc(mi.pixelId || '—') + '</strong> se na webu spouští jen po souhlasu s marketingovými cookies. Události: PageView, ViewContent, AddToCart, InitiateCheckout, Purchase.</p>' +
+      (mi.capi ? '<p>Conversions API: <strong>aktivní</strong> (stejné události ze serveru se stejným event_id).</p>' : '<div class="warn">Conversions API není aktivní – ve Vercelu chybí META_CAPI_TOKEN. Pixel v prohlížeči funguje i bez něj.</div>');
     $('[data-social]').innerHTML = d.config.social.meta
       ? '<p class="muted">Napojení na Meta je nastavené.</p>'
-      : '<p>Návštěvnost a objednávky z Facebooku a Instagramu vidíte v tabulce zdrojů a kampaní vlevo.</p><p class="muted">Statistiky samotných účtů (sledující, dosah příspěvků) lze doplnit napojením na Meta Graph API – je potřeba přístupový token stránky Facebook a propojený Instagram Business účet.</p>';
+      : '<p class="muted">Statistiky samotných účtů (sledující, dosah příspěvků) lze doplnit napojením na Meta Graph API – je potřeba přístupový token stránky Facebook a propojený Instagram Business účet.</p>';
   }
+
+  $('#meta-test-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var btn = this.querySelector('button');
+    btn.disabled = true;
+    action({ action: 'metaTest', code: $('[data-meta-code]').value }).then(function (r) {
+      if (r.ok) flash(r.message); else flash(r.error || 'Odeslání se nezdařilo.', true);
+    }).finally(function () { btn.disabled = false; });
+  });
 
   /* UTM odkazy */
   var utmForm = $('#utm-form');

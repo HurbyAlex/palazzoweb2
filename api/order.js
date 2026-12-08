@@ -16,6 +16,8 @@ const store = require('../lib/store');
 const orders = require('../lib/orders');
 const email = require('../lib/email');
 const metrics = require('../lib/metrics');
+const meta = require('../lib/meta');
+const { clientIp } = require('../lib/http');
 
 const oneLine = (v, max) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '').slice(0, max);
 const multiLine = (v, max) => (typeof v === 'string' ? v.replace(/\r\n?/g, '\n').trim() : '').slice(0, max);
@@ -101,8 +103,15 @@ function validate(body) {
   if (body.payment !== 'prevod') errors.push('Neplatný způsob platby.');
 
   const source = { src: oneLine(body.src, 30), camp: oneLine(body.camp, 40) };
+  const m = body.meta && typeof body.meta === 'object' ? body.meta : null;
+  const metaInfo = m && m.consent === true ? {
+    consent: true,
+    fbp: /^fb\.\d\.\d+\.\d+$/.test(m.fbp || '') ? m.fbp : undefined,
+    fbc: /^fb\.\d\.\d+\.[\w-]{1,500}$/.test(m.fbc || '') ? m.fbc : undefined,
+    url: oneLine(m.url, 500)
+  } : { consent: false };
 
-  return { errors, order: { items, total, saving, customer, company, recipients, recipientName, dedication, note, payment: 'prevod', source } };
+  return { errors, order: { items, total, saving, customer, company, recipients, recipientName, dedication, note, payment: 'prevod', source, meta: metaInfo } };
 }
 
 /* ---------- Handler ---------- */
@@ -209,6 +218,35 @@ module.exports = async function handler(req, res) {
     try {
       await metrics.track('order', { src: order.source.src, camp: order.source.camp, revenue: order.total });
     } catch (e) { console.error('METRICS_FAILED', e.message); }
+  }
+
+  // Meta Conversions API – Purchase (jen se souhlasem; stejné event_id jako pixel v prohlížeči)
+  if (order.meta.consent && meta.isConfigured()) {
+    try {
+      const r = await meta.sendEvents([meta.event({
+        name: 'Purchase',
+        id: 'purchase-' + vs,
+        url: order.meta.url || undefined,
+        user: meta.userData({
+          ip: clientIp(req), ua: String(req.headers['user-agent'] || '').slice(0, 500),
+          fbp: order.meta.fbp, fbc: order.meta.fbc,
+          email: order.customer.email, phone: order.customer.phone, name: order.customer.name, country: 'cz'
+        }),
+        custom: {
+          currency: 'CZK', value: order.total, order_id: vs, content_type: 'product',
+          content_ids: order.items.map((i) => i.id),
+          contents: order.items.map((i) => ({ id: i.id, quantity: i.qty, item_price: i.unit })),
+          num_items: order.items.reduce((s, i) => s + i.qty, 0)
+        }
+      })]);
+      if (!r.ok) console.error('META_PURCHASE_FAILED', vs, r.error);
+      if (saved) {
+        orders.addHistory(record, r.ok ? 'Meta: odeslána událost Purchase (Conversions API)' : 'Meta: Purchase se nepodařilo odeslat');
+        await orders.saveOrder(record);
+      }
+    } catch (e) {
+      console.error('META_PURCHASE_ERROR', vs, e.message);
+    }
   }
 
   return send(res, 200, {

@@ -44,6 +44,15 @@
   Cart.subscribe(render);
   render();
   if (Cart.count() && window.PDE_TRACK) window.PDE_TRACK.event('checkout');
+  function metaContents() {
+    return Cart.items().map(function (i) { return { id: i.id, quantity: i.qty, item_price: i.unit }; });
+  }
+  if (Cart.count() && window.PDE_META) {
+    window.PDE_META.track('InitiateCheckout', {
+      content_type: 'product', currency: 'CZK', value: Cart.totals().total, num_items: Cart.count(),
+      content_ids: Cart.items().map(function (i) { return i.id; }), contents: metaContents()
+    });
+  }
 
   /* ---------- Náhled voucheru (jméno obdarovaného a věnování) ---------- */
   var giftVoucher = document.querySelector('[data-gift-voucher]');
@@ -121,6 +130,10 @@
       website: f.website.value
     };
     var source = window.PDE_TRACK ? window.PDE_TRACK.source() : null;
+    if (window.PDE_META && window.PDE_META.consent()) {
+      var ids = window.PDE_META.ids();
+      data.meta = { consent: true, fbp: ids.fbp, fbc: ids.fbc, url: location.href.split('#')[0] };
+    }
     if (source) { data.src = source.src; data.camp = source.camp; }
     if (companyToggle.checked) {
       data.company = {
@@ -229,6 +242,14 @@
       img.src = p.qrUrl;
     }
 
+    if (window.PDE_META && result.orderNumber && result.orderNumber !== '0') {
+      // stejné event_id posílá server přes Conversions API → Meta je spáruje (deduplikace)
+      window.PDE_META.track('Purchase', {
+        content_type: 'product', currency: 'CZK', value: result.total, num_items: Cart.count(),
+        content_ids: Cart.items().map(function (i) { return i.id; }), contents: metaContents(),
+        order_id: result.orderNumber
+      }, 'purchase-' + result.orderNumber, { pixelOnly: true });
+    }
     Cart.clear();
     grid.hidden = true;
     empty.hidden = true;

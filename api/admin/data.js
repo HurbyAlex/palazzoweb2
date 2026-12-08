@@ -10,6 +10,7 @@ const fio = require('../../lib/fio');
 const email = require('../../lib/email');
 const { bankDetails } = require('../../lib/payment');
 const CATALOG = require('../../js/catalog.js');
+const meta = require('../../lib/meta');
 
 function stats(list) {
   const s = {
@@ -62,7 +63,8 @@ module.exports = async function handler(req, res) {
     notify: email.notifyAddress(),
     account: bank.account,
     recipient: bank.recipient,
-    social: { meta: Boolean(process.env.META_ACCESS_TOKEN) }
+    social: { meta: Boolean(process.env.META_ACCESS_TOKEN) },
+    meta: { pixelId: meta.PIXEL_ID(), capi: meta.isConfigured(), testCode: Boolean(process.env.META_TEST_EVENT_CODE) }
   };
   if (!config.database) return send(res, 200, { ok: true, config, orders: [], stats: stats([]), metrics: null, unmatched: [], fioLast: null });
   try {

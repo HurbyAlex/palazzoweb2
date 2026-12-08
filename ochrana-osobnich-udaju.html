@@ -56,6 +56,8 @@
         <li><strong>Vyřízení objednávky, doručení a&nbsp;uplatnění voucheru</strong> – plnění smlouvy (čl.&nbsp;6 odst.&nbsp;1 písm.&nbsp;b GDPR).</li>
         <li><strong>Účetní a&nbsp;daňové povinnosti</strong> – plnění právní povinnosti (čl.&nbsp;6 odst.&nbsp;1 písm.&nbsp;c GDPR).</li>
         <li><strong>Ochrana práv a&nbsp;bezpečnost webu</strong> – oprávněný zájem (čl.&nbsp;6 odst.&nbsp;1 písm.&nbsp;f GDPR).</li>
+      
+        <li><strong>Měření a&nbsp;zlepšování reklam na Facebooku a&nbsp;Instagramu</strong> (Meta Pixel a&nbsp;Conversions API) – jen s&nbsp;vaším souhlasem (čl.&nbsp;6 odst.&nbsp;1 písm.&nbsp;a GDPR), který můžete kdykoli odvolat.</li>
       </ul>
       <p>Obchodní sdělení vám bez vašeho souhlasu nezasíláme.</p>
 
@@ -74,11 +76,14 @@
         <li>Fio banka, a.s. – přijetí platby a&nbsp;výpis plateb pro jejich spárování s&nbsp;objednávkou.</li>
         <li>Účetní a&nbsp;daňový poradce – zpracování účetnictví.</li>
         <li>Google – načtení písem webu (Google Fonts), při kterém se přenáší IP adresa.</li>
+        <li>Meta Platforms Ireland Ltd. – jen s&nbsp;vaším souhlasem s&nbsp;marketingovými cookies: údaje o&nbsp;návštěvě a&nbsp;nákupu (zobrazené stránky, vložení do košíku, objednávka a&nbsp;její hodnota), IP adresa, údaje o&nbsp;prohlížeči, identifikátory cookies Meta (_fbp, _fbc) a&nbsp;u&nbsp;objednávky e-mail, telefon a&nbsp;jméno v&nbsp;nevratně zašifrované podobě (hash SHA-256). Meta je používá k&nbsp;měření a&nbsp;zlepšování reklam; podrobnosti v&nbsp;<a href="https://www.facebook.com/privacy/policy" target="_blank" rel="noopener">zásadách ochrany soukromí Meta</a>.</li>
       </ul>
       <p>Někteří zpracovatelé mohou údaje zpracovávat i&nbsp;mimo Evropskou unii (např. v&nbsp;USA). V&nbsp;takovém případě se předání řídí zárukami podle GDPR, zejména standardními smluvními doložkami.</p>
 
-      <h2>6. Cookies a&nbsp;ukládání v&nbsp;prohlížeči</h2>
-      <p>Web nepoužívá analytické ani reklamní cookies. Obsah košíku se ukládá pouze ve vašem prohlížeči (local storage) a&nbsp;nikam se neodesílá, dokud neodešlete objednávku.</p>
+      <h2 id="cookies">6. Cookies a&nbsp;ukládání v&nbsp;prohlížeči</h2>
+      <p><strong>Nezbytné</strong> (bez souhlasu): obsah košíku a&nbsp;vaše volba ohledně cookies se ukládají pouze ve vašem prohlížeči (local storage) a&nbsp;nikam se neodesílají, dokud neodešlete objednávku. Do administrace webu se ukládá přihlašovací cookie jen pro správce.</p>
+      <p><strong>Marketingové</strong> (jen se souhlasem): Meta Pixel (cookies _fbp a&nbsp;_fbc, platnost 90&nbsp;dní) a&nbsp;serverové odesílání stejných událostí přes Meta Conversions API. Slouží k&nbsp;měření účinnosti reklam na Facebooku a&nbsp;Instagramu. Bez vašeho souhlasu se pixel nenačte a&nbsp;Metě se nic neposílá.</p>
+      <p>Souhlas můžete kdykoli změnit nebo odvolat odkazem <a href="#" data-cookie-settings>Nastavení cookies</a> v&nbsp;patičce webu.</p>
       <p>Návštěvnost měříme anonymně: ukládáme jen souhrnné denní počty (počet návštěv a&nbsp;zobrazení stránek, odkud návštěvníci přišli, např. Facebook, Instagram nebo Google, a&nbsp;označení kampaně z&nbsp;odkazu). Neukládáme IP adresy ani žádné identifikátory. Zdroj návštěvy se po dobu návštěvy uchovává ve vašem prohlížeči (session storage), abychom mohli objednávku přiřadit ke kampani; po zavření prohlížeče se smaže.</p>
 
       <h2>7. Vaše práva</h2>
@@ -99,6 +104,7 @@
           <a href="obchodni-podminky.html">Obchodní podmínky</a>
           <a href="ochrana-osobnich-udaju.html">Ochrana osobních údajů</a>
           <a href="reklamace.html">Reklamace</a>
+          <a href="#" data-cookie-settings>Nastavení cookies</a>
           <a href="index.html#kontakt">Kontakt</a>
         </nav>
         <p>© 2026 Palazzo d'Este Group s.r.o. · IČO 23966386</p>
@@ -106,5 +112,7 @@
     </div>
   </footer>
   <script src="js/track.js" defer></script>
+  <script src="js/consent.js" defer></script>
+  <script src="js/meta.js" defer></script>
 </body>
 </html>
