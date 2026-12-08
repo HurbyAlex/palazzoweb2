@@ -117,6 +117,13 @@ V administraci (Vouchery) lze zobrazit ukázkové PDF a poslat si ukázkový e-m
 - Proměnné: `META_CAPI_TOKEN` (povinné pro CAPI, Sensitive), volitelně `META_PIXEL_ID`, `META_GRAPH_VERSION` (výchozí v23.0),
   `META_TEST_EVENT_CODE`. V administraci (Návštěvnost a sítě) je tlačítko „Poslat testovací událost“.
 
+## Odpočet slevy
+
+`js/countdown.js` – hodiny „Vánoční sleva až 70 % končí za …“ v úvodu, u nabídky voucherů a v pokladně.
+Běží ve smyčce: každé 3 dny o půlnoci (pražského času) doběhnou na nulu a začnou znovu; všichni vidí stejný čas.
+Nastavení je nahoře v souboru (`CONFIG`): `cycleDays` = délka kola, `end` = pevné datum konce místo smyčky
+(pak odpočet po skončení zmizí), `enabled: false` = vypnout. Umístění = prvky s atributem `data-countdown`.
+
 ## Administrace `/admin`
 
 Odesílatel a příjemce upozornění: `info@palazzo-d-este.cz` (`ORDER_FROM_EMAIL`, `ORDER_NOTIFY_EMAIL`); v administraci je tlačítko „Poslat zkušební e-mail“.
