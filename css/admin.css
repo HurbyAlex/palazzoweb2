@@ -163,3 +163,6 @@ a { color: var(--green-text); }
   .dl { grid-template-columns: 1fr; }
   .dl dt { margin-top: 6px; }
 }
+
+a.code { color: var(--ink); text-decoration: none; }
+a.code:hover { background: #efe3c8; }

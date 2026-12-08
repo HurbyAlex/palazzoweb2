@@ -259,12 +259,13 @@
       (o.dedication ? '<dt>Věnování</dt><dd>' + esc(o.dedication) + '</dd>' : '') +
       (o.note ? '<dt>Poznámka zákazníka</dt><dd>' + esc(o.note) + '</dd>' : '') +
       '<dt>Zdroj</dt><dd>' + esc(srcLabel(o.source && o.source.src)) + (o.source && o.source.camp ? ' · kampaň ' + esc(o.source.camp) : '') + '</dd>' +
-      ((o.vouchers || []).length ? '<dt>Kódy voucherů</dt><dd class="codes">' + o.vouchers.map(function (v) { return '<span class="code">' + esc(v.code) + '</span>'; }).join('') + '</dd>' : '') +
+      ((o.vouchers || []).length ? '<dt>Kódy voucherů</dt><dd class="codes">' + o.vouchers.map(function (v) { return '<a class="code" target="_blank" rel="noopener" title="PDF voucheru" href="/api/admin/voucher-pdf?code=' + encodeURIComponent(v.code) + '">' + esc(v.code) + ' ↗</a>'; }).join('') + '</dd>' : '') +
       ((o.payments || []).length ? '<dt>Platby</dt><dd>' + o.payments.map(function (p) { return esc(p.date) + ' · ' + czk(p.amount) + ' · ' + esc(p.name || p.account || ''); }).join('<br>') + '</dd>' : '') +
       '</dl>';
     html += '<div class="actions">' +
       (o.status === 'pending' || o.status === 'partial' ? '<button class="a-btn a-btn--green" data-act="markPaid">Označit jako zaplaceno a poslat vouchery</button>' : '') +
       (o.status === 'paid' ? '<button class="a-btn a-btn--gold" data-act="resendVouchers">' + (o.voucherEmailSentAt ? 'Znovu poslat vouchery' : 'Poslat vouchery e-mailem') + '</button>' : '') +
+      ((o.vouchers || []).length ? '<a class="a-btn" target="_blank" rel="noopener" href="/api/admin/voucher-pdf?order=' + encodeURIComponent(o.number) + '">Vouchery v PDF</a>' : '') +
       '<button class="a-btn" data-act="note">Přidat poznámku</button>' +
       (o.status !== 'cancelled' ? '<button class="a-btn a-btn--danger" data-act="cancel">Stornovat</button>' : '<button class="a-btn a-btn--danger" data-act="delete">Smazat objednávku</button>') +
       '</div>';
@@ -337,6 +338,18 @@
     }).finally(function () { b.disabled = false; });
   });
 
+  $('#sample-pdf').addEventListener('click', function () {
+    var id = $('[data-sample-id]').value;
+    window.open('/api/admin/voucher-pdf?sample=' + encodeURIComponent(id) + '&amount=2000', '_blank', 'noopener');
+  });
+  $('#sample-email').addEventListener('click', function () {
+    var b = this;
+    b.disabled = true;
+    action({ action: 'sampleVoucherEmail', id: $('[data-sample-id]').value }).then(function (r) {
+      if (r.ok) flash(r.message); else flash(r.error || 'Odeslání se nezdařilo.', true);
+    }).finally(function () { b.disabled = false; });
+  });
+
   $('#test-email').addEventListener('click', function () {
     var b = this;
     b.disabled = true;
@@ -350,7 +363,7 @@
     var rows = [];
     d.orders.forEach(function (o) {
       (o.vouchers || []).forEach(function (v) {
-        rows.push('<tr><td><span class="code">' + esc(v.code) + '</span></td><td>' + esc(v.name) + '</td><td>' + esc(o.recipientName || o.customer.name) + '</td><td>' + esc(o.number) + '</td><td>' + badge(o.status) + '</td></tr>');
+        rows.push('<tr><td><a class="code" target="_blank" rel="noopener" href="/api/admin/voucher-pdf?code=' + encodeURIComponent(v.code) + '">' + esc(v.code) + ' ↗</a></td><td>' + esc(v.name) + '</td><td>' + esc(o.recipientName || o.customer.name) + '</td><td>' + esc(o.number) + '</td><td>' + badge(o.status) + '</td></tr>');
       });
     });
     table($('[data-vouchers]'), [{ t: 'Kód' }, { t: 'Voucher' }, { t: 'Pro / zákazník' }, { t: 'Objednávka' }, { t: 'Stav objednávky' }], rows, 'Zatím žádné vystavené vouchery – vystaví se po zaplacení.');
@@ -368,6 +381,7 @@
         '<dl class="dl"><dt>Voucher</dt><dd>' + esc(v.name) + '</dd><dt>Objednávka</dt><dd>' + esc(v.order) + ' – ' + esc(o.customer ? o.customer.name : '') + '</dd>' +
         (o.recipientName ? '<dt>Obdarovaný</dt><dd>' + esc(o.recipientName) + '</dd>' : '') +
         '<dt>Platnost</dt><dd>1. 7. 2027 – 31. 12. 2028</dd>' + (v.usedAt ? '<dt>Uplatněno</dt><dd>' + esc(dt(v.usedAt)) + (v.usedNote ? ' – ' + esc(v.usedNote) : '') + '</dd>' : '') + '</dl>' +
+        '<a class="a-btn" target="_blank" rel="noopener" href="/api/admin/voucher-pdf?code=' + encodeURIComponent(v.code) + '">PDF voucheru</a> ' +
         (v.status === 'active' ? '<button class="a-btn a-btn--green" data-vstatus="used">Označit jako uplatněný</button>' : v.status === 'used' ? '<button class="a-btn" data-vstatus="active">Vrátit na neuplatněný</button>' : '') + '</div>';
       var btn = $('[data-vstatus]', out);
       if (btn) btn.addEventListener('click', function () {

@@ -96,6 +96,15 @@ Bez `RESEND_API_KEY` se e-maily neodesílají a objednávky jsou jen v logech �
   Platba bez VS nebo k neexistující objednávce → seznam „Nespárované platby“ v administraci.
 - Cron je chráněný proměnnou `CRON_SECRET` (Vercel ji posílá automaticky).
 
+## Dárkový voucher (PDF)
+
+Po zaplacení dostane zákazník e-mail s vouchery a každý voucher jako PDF v příloze (A4 na šířku, k tisku).
+PDF kreslí `lib/voucher-pdf.js` (knihovna pdfkit) v designu webu: písma Playfair Display a EB Garamond
+(`assets/fonts`, licence SIL OFL), stuha s mašlí, erb, zlatá pečeť a větvičky (`assets/voucher`).
+Na voucheru je obsah balíčku (`includes` v `js/catalog.js`), jméno obdarovaného, věnování, kód, platnost a QR s kódem pro recepci.
+V e-mailu je u každého voucheru i podepsaný odkaz ke stažení (`/api/voucher?c=…&s=…`, podpis z `ADMIN_SESSION_SECRET`).
+V administraci (Vouchery) lze zobrazit ukázkové PDF a poslat si ukázkový e-mail.
+
 ## Administrace `/admin`
 
 Odesílatel a příjemce upozornění: `info@palazzo-d-este.cz` (`ORDER_FROM_EMAIL`, `ORDER_NOTIFY_EMAIL`); v administraci je tlačítko „Poslat zkušební e-mail“.

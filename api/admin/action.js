@@ -50,6 +50,25 @@ module.exports = async function handler(req, res) {
       }
     }
 
+    if (action === 'sampleVoucherEmail') {
+      if (!email.isConfigured()) return send(res, 200, { ok: false, error: 'Chybí RESEND_API_KEY ve Vercelu.' });
+      const { renderVoucherPdf, sampleVoucher } = require('../../lib/voucher-pdf');
+      const id = ['zamecky-pobyt', 'wellness-pobyt', 'romantika', 'hodnotovy'].includes(b.id) ? b.id : 'romantika';
+      const v = sampleVoucher(id, 2000);
+      const sample = {
+        number: 'UKÁZKA', customer: { name: 'Jana Nováková' }, recipientName: 'Janu a Petra',
+        dedication: 'Krásné Vánoce a nezapomenutelné chvíle na zámku!', vouchers: [v]
+      };
+      const pdf = await renderVoucherPdf([v], sample);
+      await email.sendEmail({
+        to: email.notifyAddress(),
+        subject: "Ukázka: Váš dárkový voucher – Palazzo d'Este",
+        html: email.customerVouchersEmail(sample),
+        attachments: [{ filename: 'voucher-ukazka.pdf', content: pdf.toString('base64') }]
+      });
+      return send(res, 200, { ok: true, message: 'Ukázkový voucher odeslán na ' + email.notifyAddress() + '.' });
+    }
+
     if (action === 'dismissAllUnmatched') {
       await store.cmd('DEL', 'payments:unmatched');
       return send(res, 200, { ok: true });

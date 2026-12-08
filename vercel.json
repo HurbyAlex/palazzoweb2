@@ -126,5 +126,10 @@
       "destination": "/pokladna.html",
       "permanent": false
     }
-  ]
+  ],
+  "functions": {
+    "api/**/*.js": {
+      "includeFiles": "assets/**"
+    }
+  }
 }
