@@ -119,10 +119,11 @@ V administraci (Vouchery) lze zobrazit ukázkové PDF a poslat si ukázkový e-m
 
 ## Odpočet slevy
 
-`js/countdown.js` – hodiny „Vánoční sleva až 70 % končí za …“ v úvodu, u nabídky voucherů a v pokladně.
-Běží ve smyčce: každé 3 dny o půlnoci (pražského času) doběhnou na nulu a začnou znovu; všichni vidí stejný čas.
-Nastavení je nahoře v souboru (`CONFIG`): `cycleDays` = délka kola, `end` = pevné datum konce místo smyčky
-(pak odpočet po skončení zmizí), `enabled: false` = vypnout. Umístění = prvky s atributem `data-countdown`.
+`js/countdown.js` – banner „Vánoční sleva až 70 % končí za HH:MM:SS“ nad nabídkou balíčků a hodnotového voucheru
+a menší řádek v pokladně. Běží ve smyčce po 24 hodinách: o půlnoci (pražského času) doběhne na nulu a začne znovu;
+všichni vidí stejný čas. Nastavení je nahoře v souboru (`CONFIG`): `cycleDays` = délka kola ve dnech,
+`end` = pevné datum konce místo smyčky (pak odpočet po skončení zmizí), `enabled: false` = vypnout.
+Umístění = prvky s atributem `data-countdown` (`data-countdown-variant="banner"` / `"compact"`).
 
 ## Administrace `/admin`
 

@@ -1,11 +1,12 @@
 /* ==========================================================================
    Odpočet vánoční slevy
-   Běží ve smyčce: každých CONFIG.cycleDays dní o půlnoci (pražského času)
-   doběhne na nulu a začne znovu. Všichni návštěvníci vidí stejný čas.
+   Běží ve smyčce: každých CONFIG.cycleDays dní (1 = každých 24 h) o půlnoci
+   pražského času doběhne na nulu a začne znovu. Všichni návštěvníci vidí stejný čas.
    Když je vyplněné CONFIG.end, odpočítává jen do tohoto data a pak zmizí.
 
    Kam se vykreslí: prvky s atributem data-countdown
      data-countdown-label="…"         vlastní text nad hodinami
+     data-countdown-variant="banner"  pruh nad nabídkou voucherů
      data-countdown-variant="compact" jednořádková verze (pokladna)
    ========================================================================== */
 (function () {
@@ -13,7 +14,7 @@
 
   var CONFIG = {
     enabled: true,
-    cycleDays: 3,           // délka jednoho kola ve dnech
+    cycleDays: 1,           // délka jednoho kola ve dnech (1 = 24 h)
     anchor: [2026, 12, 1],  // den, od kterého se kola počítají (půlnoc v Praze)
     end: null,              // pevný konec místo smyčky, např. [2026, 12, 24]
     label: 'Vánoční sleva až 70 % končí za'
@@ -71,17 +72,26 @@
     { key: 's', words: ['sekunda', 'sekundy', 'sekund'] }
   ];
 
+  // dny ukazujeme jen tehdy, když kolo může trvat déle než 24 h
+  if (!CONFIG.end && CONFIG.cycleDays <= 1) UNITS.shift();
+
   function build(el) {
     var label = el.getAttribute('data-countdown-label') || CONFIG.label;
+    var variant = el.getAttribute('data-countdown-variant');
     el.setAttribute('role', 'timer');
     el.classList.add('countdown');
-    if (el.getAttribute('data-countdown-variant') === 'compact') {
+    if (variant === 'compact') {
       el.classList.add('countdown--compact');
       el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg>' +
         '<span>' + label + ' <b data-cd-text></b></span>';
       return { compact: el.querySelector('[data-cd-text]') };
     }
     var html = '<p class="countdown__label">' + label + '</p><div class="countdown__clock">';
+    if (variant === 'banner') {
+      el.classList.add('countdown--banner');
+      html = '<p class="countdown__label"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg><span>' +
+        label.replace(/(až\s(?:&nbsp;|\s)?\d+(?:&nbsp;|\s)?%)/, '<em>$1</em>') + '</span></p><div class="countdown__clock">';
+    }
     UNITS.forEach(function (u, i) {
       if (i) html += '<span class="countdown__sep" aria-hidden="true">:</span>';
       html += '<span class="countdown__unit"><span class="countdown__num" data-cd="' + u.key + '">00</span><span class="countdown__name" data-cd-name="' + u.key + '"></span></span>';
