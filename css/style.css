@@ -1659,10 +1659,8 @@ mark.todo { padding: 0 .3em; border-radius: 4px; background: #fff1a8; color: #6e
 .countdown__clock { display: flex; align-items: flex-start; gap: 6px; }
 .countdown__unit { display: grid; justify-items: center; min-width: 68px; padding: 10px 8px 8px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--paper); box-shadow: var(--shadow-soft); }
 .countdown__num { display: block; font-family: var(--display); font-size: 2.1rem; line-height: 1; font-variant-numeric: tabular-nums; color: var(--green-900); }
-.countdown__num.is-tick { animation: cd-tick .35s ease-out; }
 .countdown__name { margin-top: 5px; font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .countdown__sep { align-self: center; padding-bottom: 18px; font-family: var(--display); font-size: 1.6rem; line-height: 1; color: var(--gold); }
-@keyframes cd-tick { from { opacity: .35; transform: translateY(-5px); } to { opacity: 1; transform: none; } }
 
 .countdown--dark .countdown__label { color: var(--gold-light); text-shadow: 0 1px 12px rgba(8, 26, 19, .9); }
 .countdown--dark .countdown__unit { border-color: rgba(201, 164, 92, .65); background: rgba(8, 26, 19, .74); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: none; }
@@ -1690,5 +1688,4 @@ mark.todo { padding: 0 .3em; border-radius: 4px; background: #fff1a8; color: #6e
   .countdown__name { font-size: .66rem; letter-spacing: .06em; }
   .countdown__sep { font-size: 1.2rem; padding-bottom: 16px; }
 }
-@media (prefers-reduced-motion: reduce) { .countdown__num.is-tick { animation: none; } }
 .countdown[hidden] { display: none !important; }

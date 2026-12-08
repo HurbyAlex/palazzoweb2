@@ -104,7 +104,6 @@
     return { units: refs };
   }
 
-  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var views = Array.prototype.map.call(nodes, function (el) { var v = build(el); v.el = el; return v; });
 
   function render() {
@@ -127,16 +126,10 @@
       Object.keys(v.units).forEach(function (k) {
         var u = v.units[k];
         var val = pad(parts[k]);
-        if (u.last === val) return;
-        var first = u.last === undefined;
+        if (u.last === val) return; // bez animace – ta nutila prohlížeč překreslovat natočený voucher (problikával)
         u.last = val;
         u.num.textContent = val;
         u.name.textContent = plural(parts[k], u.words[0], u.words[1], u.words[2]);
-        if (!reduceMotion && !first) {
-          u.num.classList.remove('is-tick');
-          void u.num.offsetWidth; // restart animace
-          u.num.classList.add('is-tick');
-        }
       });
     });
   }

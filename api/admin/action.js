@@ -69,6 +69,16 @@ module.exports = async function handler(req, res) {
       return send(res, 200, { ok: true, message: 'Ukázkový voucher odeslán na ' + email.notifyAddress() + '.' });
     }
 
+    if (action === 'sampleOrderEmails') {
+      if (!email.isConfigured()) return send(res, 200, { ok: false, error: 'Chybí RESEND_API_KEY ve Vercelu.' });
+      const to = String(b.to || '').trim().toLowerCase() || email.notifyAddress();
+      if (to.length > 120 || !/^[^\s@<>",;]+@[^\s@<>",;]+\.[a-z]{2,}$/i.test(to)) return send(res, 400, { ok: false, error: 'Neplatná e-mailová adresa.' });
+      const host = req.headers['x-forwarded-host'] || req.headers.host;
+      const siteUrl = (process.env.SITE_URL || (host ? 'https://' + host : '')).replace(/\/$/, '');
+      const number = await require('../../lib/sample').sendSampleOrderEmails(to, siteUrl);
+      return send(res, 200, { ok: true, message: `Ukázka nákupu (potvrzení objednávky č. ${number} a vouchery) odeslána na ${to}. Nic se neuložilo.` });
+    }
+
     if (action === 'metaTest') {
       const meta = require('../../lib/meta');
       if (!meta.isConfigured()) return send(res, 200, { ok: false, error: 'Chybí META_CAPI_TOKEN ve Vercelu.' });

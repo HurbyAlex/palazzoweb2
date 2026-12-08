@@ -350,6 +350,15 @@
     }).finally(function () { b.disabled = false; });
   });
 
+  $('#sample-order-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var b = this.querySelector('button');
+    b.disabled = true;
+    action({ action: 'sampleOrderEmails', to: $('[data-sample-to]').value.trim() }).then(function (r) {
+      if (r.ok) flash(r.message); else flash(r.error || 'Odeslání se nezdařilo.', true);
+    }).finally(function () { b.disabled = false; });
+  });
+
   $('#test-email').addEventListener('click', function () {
     var b = this;
     b.disabled = true;
