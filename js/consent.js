@@ -37,7 +37,8 @@
     marketing: function () { return Boolean(state && state.marketing); },
     decided: function () { return Boolean(state); },
     onChange: function (fn) { listeners.push(fn); },
-    open: function () { show(true); }
+    open: function () { show(true); },
+    set: function (marketing) { write(marketing); hide(); }
   };
 
   /* ---------- Okno / lišta ---------- */

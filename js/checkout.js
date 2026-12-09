@@ -209,6 +209,33 @@
     });
   }
 
+  /* ---------- Dodatečný souhlas po objednávce (jen jednou, lze odmítnout) ---------- */
+  var ASK_KEY = 'pde_ask_purchase';
+  function askLateConsent(result, metaParams) {
+    var box = done.querySelector('[data-late-consent]');
+    if (!box || !result.consentToken || !window.PDE_CONSENT) return;
+    try { if (localStorage.getItem(ASK_KEY)) return; } catch (e) { return; }
+    var remember = function (v) { try { localStorage.setItem(ASK_KEY, JSON.stringify({ v: v, ts: Date.now() })); } catch (e) { /* nevadí */ } };
+    box.hidden = false;
+    box.querySelector('[data-late-yes]').addEventListener('click', function () {
+      remember('yes');
+      window.PDE_CONSENT.set(true); // načte pixel
+      window.PDE_META.track('AddPaymentInfo', metaParams, 'order-' + result.orderNumber, { pixelOnly: true });
+      var ids = window.PDE_META.ids();
+      try {
+        fetch('/api/order-consent', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, credentials: 'same-origin',
+          body: JSON.stringify({ order: result.orderNumber, token: result.consentToken, fbp: ids.fbp, fbc: ids.fbc, url: location.href.split('#')[0] })
+        });
+      } catch (e) { /* nevadí */ }
+      box.innerHTML = '<p class="late-consent__thanks">Děkujeme, moc nám tím pomůžete!</p>';
+    });
+    box.querySelector('[data-late-no]').addEventListener('click', function () {
+      remember('no');
+      box.hidden = true;
+    });
+  }
+
   /* ---------- Potvrzení ---------- */
   function showDone(result, data) {
     finished = true;
@@ -243,12 +270,18 @@
     }
 
     if (window.PDE_META && result.orderNumber && result.orderNumber !== '0') {
-      // stejné event_id posílá server přes Conversions API → Meta je spáruje (deduplikace)
-      window.PDE_META.track('Purchase', {
+      // Objednávka = AddPaymentInfo (stejné event_id posílá server → deduplikace).
+      // Purchase pošle server až po spárování platby.
+      var metaParams = {
         content_type: 'product', currency: 'CZK', value: result.total, num_items: Cart.count(),
         content_ids: Cart.items().map(function (i) { return i.id; }), contents: metaContents(),
         order_id: result.orderNumber
-      }, 'purchase-' + result.orderNumber, { pixelOnly: true });
+      };
+      if (window.PDE_META.consent()) {
+        window.PDE_META.track('AddPaymentInfo', metaParams, 'order-' + result.orderNumber, { pixelOnly: true });
+      } else {
+        askLateConsent(result, metaParams);
+      }
     }
     Cart.clear();
     grid.hidden = true;

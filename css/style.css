@@ -1672,6 +1672,17 @@ html.cookie-lock { overflow: hidden; }
   .cookie-bar.cookie-bar--modal .cookie-bar__actions { grid-template-columns: 1fr; }
 }
 
+/* Dodatečný souhlas na děkovací stránce */
+.late-consent { max-width: 620px; margin: 22px auto 26px; padding: 18px 22px; border: 1px solid rgba(201, 164, 92, .6); border-radius: var(--r); background: var(--green-950); color: var(--on-dark-muted); text-align: center; font-size: 1rem; line-height: 1.5; }
+.late-consent[hidden] { display: none; }
+.late-consent p { margin: 0 0 .7em; }
+.late-consent a { color: var(--gold-light); }
+.late-consent__title { font-family: var(--display); font-size: 1.35rem; color: var(--on-dark); }
+.late-consent__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.late-consent__actions .btn { min-width: 150px; justify-content: center; }
+.late-consent .btn--outline { color: var(--on-dark); border-color: rgba(201, 164, 92, .7); }
+.late-consent__thanks { margin: 0 !important; font-family: var(--display); font-size: 1.2rem; color: var(--gold-light); }
+
 /* ---------- Odpočet slevy (js/countdown.js) ---------- */
 .countdown { margin: 0 0 1.8rem; }
 .countdown__label { margin: 0 0 .6rem; font-size: .8rem; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; color: var(--gold-text); }

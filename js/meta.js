@@ -1,7 +1,8 @@
 /* ==========================================================================
    Meta Pixel + Conversions API (deduplikace přes shodné event_id)
    Spouští se jen se souhlasem s marketingovými cookies (js/consent.js).
-   Purchase posílá na server přímo /api/order (se stejným event_id).
+   Objednávku (AddPaymentInfo) posílá server sám z /api/order se stejným event_id;
+   Purchase posílá server až po zaplacení (lib/orders.js).
    ========================================================================== */
 (function () {
   'use strict';

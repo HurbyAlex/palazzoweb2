@@ -113,10 +113,17 @@ V administraci (Vouchery) lze zobrazit ukázkové PDF a poslat si ukázkový e-m
   Bez souhlasu s marketingovými cookies se pixel nenačte a Metě se nic neposílá (ani ze serveru).
   Volby se anonymně počítají (`cyes` / `cno` v `/api/t`); admin ukazuje míru souhlasu a kolik objednávek Meta vidí.
   Souhlas lze změnit odkazem „Nastavení cookies“ v patičce.
-- **Pixel** (`js/meta.js`): PageView, ViewContent (sekce voucherů), AddToCart, InitiateCheckout (pokladna), Purchase (odeslaná objednávka).
+- **Pixel** (`js/meta.js`): PageView, ViewContent (sekce voucherů), AddToCart, InitiateCheckout (pokladna),
+  AddPaymentInfo (odeslaná objednávka, `event_id` = `order-<VS>`).
 - **CAPI**: stejné události ze serveru se stejným `event_id` (deduplikace). Prohlížecí události přes `/api/meta`,
-  Purchase posílá přímo `/api/order` (`event_id` = `purchase-<číslo objednávky>`) s hashovaným e-mailem, telefonem a jménem,
-  `fbp`/`fbc`, IP a user agentem.
+  AddPaymentInfo posílá přímo `/api/order` s hashovaným e-mailem, telefonem a jménem, `fbp`/`fbc`, IP a user agentem
+  (ty se při souhlasu uloží k objednávce).
+- **Purchase až po zaplacení**: jakmile se platba spáruje (Fio nebo ručně v adminu), `lib/orders.js` pošle ze serveru
+  `Purchase` (`event_id` = `purchase-<VS>`) z údajů uložených u objednávky. Jen u objednávek se souhlasem, jen jednou
+  (`metaPurchaseAt`). Starší objednávky, kterým odešel Purchase už při objednání, se neposílají znovu.
+- **Souhlas po nákupu**: kdo v liště zvolil „Jen nezbytné“, uvidí na stránce s poděkováním jednou prosbu „Pomůžete nám?“.
+  Po „Povolit“ se uloží souhlas, načte pixel a `/api/order-consent` (ověřeno podpisem z odpovědi `/api/order`)
+  doplní k objednávce údaje pro Metu a pošle AddPaymentInfo; Purchase pak odejde po zaplacení.
 - Proměnné: `META_CAPI_TOKEN` (povinné pro CAPI, Sensitive), volitelně `META_PIXEL_ID`, `META_GRAPH_VERSION` (výchozí v23.0),
   `META_TEST_EVENT_CODE`. V administraci (Návštěvnost a sítě) je tlačítko „Poslat testovací událost“.
 

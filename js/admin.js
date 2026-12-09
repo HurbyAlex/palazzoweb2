@@ -433,7 +433,7 @@
     table($('[data-pages]'), [{ t: 'Stránka' }, { t: 'Zobrazení', num: 1 }],
       m.pages.map(function (r) { return '<tr><td>' + esc(PAGE[r.page] || r.page) + '</td><td class="num">' + num(r.pv) + '</td></tr>'; }));
     var mi = d.config.meta || {};
-    $('[data-meta-info]').innerHTML = '<p>Pixel (dataset) <strong>' + esc(mi.pixelId || '—') + '</strong> se na webu spouští jen po souhlasu s marketingovými cookies. Události: PageView, ViewContent, AddToCart, InitiateCheckout, Purchase.</p>' +
+    $('[data-meta-info]').innerHTML = '<p>Pixel (dataset) <strong>' + esc(mi.pixelId || '—') + '</strong> se na webu spouští jen po souhlasu s marketingovými cookies. Události: PageView, ViewContent, AddToCart, InitiateCheckout, AddPaymentInfo (odeslaná objednávka) a Purchase (až po zaplacení, jen ze serveru).</p>' +
       (mi.capi ? '<p>Conversions API: <strong>aktivní</strong> (stejné události ze serveru se stejným event_id).</p>' : '<div class="warn">Conversions API není aktivní – ve Vercelu chybí META_CAPI_TOKEN. Pixel v prohlížeči funguje i bez něj.</div>');
     $('[data-social]').innerHTML = d.config.social.meta
       ? '<p class="muted">Napojení na Meta je nastavené.</p>'

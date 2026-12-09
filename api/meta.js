@@ -1,5 +1,5 @@
 /* POST /api/meta – serverová kopie událostí z pixelu (Conversions API)
-   Povolené jen prohlížecí události; Purchase posílá /api/order sám. */
+   Povolené jen prohlížecí události; objednávku a nákup posílá server sám. */
 'use strict';
 
 const { send, readBody, sameOrigin, clientIp } = require('../lib/http');
