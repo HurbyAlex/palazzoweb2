@@ -410,13 +410,17 @@
     if (!m) { $('[data-funnel]').innerHTML = ''; return; }
     var s = m.sum;
     var paidWeb = d.stats.byStatus.paid.count;
+    var allOrders = (d.orders || []).filter(function (o) { return o.status !== 'cancelled'; });
+    var metaSeen = allOrders.filter(function (o) { return o.meta && o.meta.consent; }).length;
     $('[data-funnel]').innerHTML =
       kpi('Návštěvy', num(s.visit), num(s.pv) + ' zobrazení stránek', true) +
       kpi('Vložení do košíku', num(s.add), pct(s.add, s.visit) + ' z návštěv') +
       kpi('Otevřená pokladna', num(s.checkout), pct(s.checkout, s.visit) + ' z návštěv') +
       kpi('Objednávky', num(s.order), pct(s.order, s.visit) + ' konverze') +
       kpi('Objednáno', czk(s.revenue), 'za 30 dní') +
-      kpi('Zaplacené objednávky', num(paidWeb), 'celkem');
+      kpi('Zaplacené objednávky', num(paidWeb), 'celkem') +
+      kpi('Souhlas s cookies', pct(s.cyes, s.cyes + s.cno), num(s.cyes) + ' z ' + num(s.cyes + s.cno) + ' rozhodnutí') +
+      kpi('Objednávky, které vidí Meta', num(metaSeen), 'z ' + num(allOrders.length) + ' objednávek (' + pct(metaSeen, allOrders.length) + ')');
     table($('[data-sources]'), [{ t: 'Zdroj' }, { t: 'Návštěvy', num: 1 }, { t: 'Objednávky', num: 1 }, { t: 'Konverze', num: 1 }, { t: 'Objednáno', num: 1 }],
       m.sources.map(function (r) {
         return '<tr><td>' + esc(srcLabel(r.source)) + '</td><td class="num">' + num(r.visit) + '</td><td class="num">' + num(r.order) + '</td><td class="num">' + pct(r.order, r.visit) + '</td><td class="num">' + czk(r.rev) + '</td></tr>';

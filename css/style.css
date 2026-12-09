@@ -1653,6 +1653,25 @@ mark.todo { padding: 0 .3em; border-radius: 4px; background: #fff1a8; color: #6e
   .cookie-bar__title { font-size: 1.1rem; }
 }
 
+/* Okno uprostřed obrazovky (první návštěva) */
+.cookie-overlay { position: fixed; inset: 0; z-index: 119; background: rgba(5, 18, 13, .66); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); opacity: 0; transition: opacity .3s; }
+.cookie-overlay.is-visible { opacity: 1; }
+.cookie-overlay[hidden] { display: none; }
+html.cookie-lock { overflow: hidden; }
+.cookie-bar.cookie-bar--modal { top: 50%; right: auto; bottom: auto; left: 50%; width: min(540px, calc(100% - 32px)); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; padding: clamp(24px, 4vw, 38px); text-align: center; transform: translate(-50%, calc(-50% + 16px)); }
+.cookie-bar.cookie-bar--modal.is-visible { transform: translate(-50%, -50%); }
+.cookie-bar--modal .cookie-bar__inner { flex-direction: column; align-items: stretch; gap: 20px; }
+.cookie-bar__erb { display: block; width: 46px; height: auto; margin: 0 auto 12px; }
+.cookie-bar--modal .cookie-bar__title { margin-bottom: .55em; font-size: clamp(1.45rem, 3vw, 1.8rem); line-height: 1.2; }
+.cookie-bar--modal .cookie-bar__prefs { margin-top: 16px; text-align: left; }
+.cookie-bar.cookie-bar--modal .cookie-bar__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; min-width: 0; }
+.cookie-bar--modal .cookie-bar__actions .btn { justify-content: center; }
+.cookie-bar.cookie-bar--modal .cookie-bar__actions .btn-link,
+.cookie-bar.cookie-bar--modal .cookie-bar__actions [data-cookie-save] { grid-column: 1 / -1; }
+@media (max-width: 480px) {
+  .cookie-bar.cookie-bar--modal .cookie-bar__actions { grid-template-columns: 1fr; }
+}
+
 /* ---------- Odpočet slevy (js/countdown.js) ---------- */
 .countdown { margin: 0 0 1.8rem; }
 .countdown__label { margin: 0 0 .6rem; font-size: .8rem; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; color: var(--gold-text); }

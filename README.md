@@ -108,7 +108,10 @@ V administraci (Vouchery) lze zobrazit ukázkové PDF a poslat si ukázkový e-m
 ## Meta Pixel a Conversions API
 
 - Dataset (pixel) **1481843716712432** – „Palazzo d'Este – web“ v Events Manageru (ad account palazzo2).
-- **Cookie lišta** (`js/consent.js`): bez souhlasu s marketingovými cookies se pixel nenačte a Metě se nic neposílá.
+- **Souhlas s cookies** (`js/consent.js`): při první návštěvě okno uprostřed obrazovky, které vyžaduje volbu
+  („Přijmout vše“ / „Jen nezbytné“, obě stejně dostupné). Na stránkách s právními texty jen lišta dole.
+  Bez souhlasu s marketingovými cookies se pixel nenačte a Metě se nic neposílá (ani ze serveru).
+  Volby se anonymně počítají (`cyes` / `cno` v `/api/t`); admin ukazuje míru souhlasu a kolik objednávek Meta vidí.
   Souhlas lze změnit odkazem „Nastavení cookies“ v patičce.
 - **Pixel** (`js/meta.js`): PageView, ViewContent (sekce voucherů), AddToCart, InitiateCheckout (pokladna), Purchase (odeslaná objednávka).
 - **CAPI**: stejné události ze serveru se stejným `event_id` (deduplikace). Prohlížecí události přes `/api/meta`,
