@@ -143,7 +143,7 @@ Heslo je v proměnné `ADMIN_PASSWORD`, přihlášení podepisuje `ADMIN_SESSION
 Po 8 chybných pokusech se přihlášení z dané IP na 15 minut zablokuje.
 
 - **Přehled** – zaplaceno / čeká na platbu, prodané vouchery, graf objednávek a návštěv, prodej podle voucherů.
-- **Objednávky** – hledání, filtr podle stavu, detail s historií, ruční označení zaplacení, znovuodeslání voucherů,
+- **Objednávky** – hledání, filtr podle stavu, detail s historií, ruční označení zaplacení, připomínka platby (znovu QR, u částečné platby na zbytek), znovuodeslání voucherů,
   storno, poznámky, export CSV (pro Excel).
 - **Platby** – poslední kontrola Fio, tlačítko „Zkontrolovat platby teď“, nespárované platby.
 - **Vouchery** – ověření kódu na recepci a označení „uplatněno“.

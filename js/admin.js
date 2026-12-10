@@ -264,6 +264,7 @@
       '</dl>';
     html += '<div class="actions">' +
       (o.status === 'pending' || o.status === 'partial' ? '<button class="a-btn a-btn--green" data-act="markPaid">Označit jako zaplaceno a poslat vouchery</button>' : '') +
+      (o.status === 'pending' || o.status === 'partial' ? '<button class="a-btn a-btn--gold" data-act="paymentReminder">' + (o.remindedAt ? 'Znovu poslat připomínku platby' : 'Poslat připomínku platby') + '</button>' : '') +
       (o.status === 'paid' ? '<button class="a-btn a-btn--gold" data-act="resendVouchers">' + (o.voucherEmailSentAt ? 'Znovu poslat vouchery' : 'Poslat vouchery e-mailem') + '</button>' : '') +
       ((o.vouchers || []).length ? '<a class="a-btn" target="_blank" rel="noopener" href="/api/admin/voucher-pdf?order=' + encodeURIComponent(o.number) + '">Vouchery v PDF</a>' : '') +
       '<button class="a-btn" data-act="note">Přidat poznámku</button>' +
@@ -279,6 +280,7 @@
       b.addEventListener('click', function () {
         var act = b.getAttribute('data-act');
         var body = { action: act, vs: o.number };
+        if (act === 'paymentReminder' && !confirm('Poslat zákazníkovi (' + o.customer.email + ') připomínku platby s QR kódem?' + (o.remindedAt ? '\nPoslední připomínka: ' + dt(o.remindedAt) : ''))) return;
         if (act === 'markPaid' && !confirm('Opravdu označit objednávku ' + o.number + ' jako zaplacenou? Zákazníkovi se vystaví a pošlou vouchery.')) return;
         if (act === 'cancel') {
           var reason = prompt('Důvod storna (nepovinné):', '');
@@ -294,7 +296,7 @@
         b.disabled = true;
         action(body).then(function (r) {
           if (!r.ok) { flash(r.error || 'Akce se nezdařila.', true); }
-          else { flash(act === 'delete' ? 'Objednávka smazána.' : 'Hotovo.'); }
+          else { flash(act === 'delete' ? 'Objednávka smazána.' : act === 'paymentReminder' ? 'Připomínka platby odeslána.' : 'Hotovo.'); }
           closeModal();
           load().then(function () { if (act !== 'delete') openOrder(o.number); });
         }).catch(function () { b.disabled = false; });

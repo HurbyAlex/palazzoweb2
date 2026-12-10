@@ -110,6 +110,11 @@ module.exports = async function handler(req, res) {
       if (o.status === 'paid') return send(res, 400, { ok: false, error: 'Objednávka už je zaplacená' });
       if (o.status === 'cancelled') return send(res, 400, { ok: false, error: 'Objednávka je stornovaná' });
       await orders.markPaid(o, { by: BY, manual: true });
+    } else if (action === 'paymentReminder') {
+      const host = req.headers['x-forwarded-host'] || req.headers.host;
+      const siteUrl = process.env.SITE_URL || (host ? 'https://' + host : '');
+      const r = await orders.sendPaymentReminder(o, { by: BY, siteUrl });
+      if (!r.ok) return send(res, 200, { ok: false, error: r.error, order: o });
     } else if (action === 'resendVouchers') {
       if (o.status !== 'paid') return send(res, 400, { ok: false, error: 'Vouchery lze poslat jen u zaplacené objednávky' });
       const sent = await orders.sendVoucherEmail(o, BY);
