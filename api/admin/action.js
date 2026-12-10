@@ -91,13 +91,18 @@ module.exports = async function handler(req, res) {
       return send(res, 200, { ok: true, message: 'Meta přijala testovací událost (' + r.eventsReceived + ').' + (code ? ' Najdete ji v Events Manageru → Testovat události.' : '') });
     }
 
+    if (action === 'backupNow') {
+      const r = await require('../../lib/backup').send({ reason: 'ručně z administrace' });
+      return send(res, 200, { ok: true, to: r.to, summary: r.summary });
+    }
+
     if (action === 'dismissAllUnmatched') {
       await store.cmd('DEL', 'payments:unmatched');
       return send(res, 200, { ok: true });
     }
 
     if (action === 'dismissUnmatched') {
-      const raw = await store.cmd('LRANGE', 'payments:unmatched', 0, 199);
+      const raw = await store.cmd('LRANGE', 'payments:unmatched', 0, 999);
       const item = (raw || []).find((r) => JSON.parse(r).id === String(b.id));
       if (item) await store.cmd('LREM', 'payments:unmatched', 1, item);
       return send(res, 200, { ok: true });

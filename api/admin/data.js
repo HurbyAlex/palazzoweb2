@@ -11,6 +11,8 @@ const email = require('../../lib/email');
 const { bankDetails } = require('../../lib/payment');
 const CATALOG = require('../../js/catalog.js');
 const meta = require('../../lib/meta');
+const reminders = require('../../lib/reminders');
+const backup = require('../../lib/backup');
 
 function stats(list) {
   const s = {
@@ -64,26 +66,43 @@ module.exports = async function handler(req, res) {
     account: bank.account,
     recipient: bank.recipient,
     social: { meta: Boolean(process.env.META_ACCESS_TOKEN) },
-    meta: { pixelId: meta.PIXEL_ID(), capi: meta.isConfigured(), testCode: Boolean(process.env.META_TEST_EVENT_CODE) }
+    meta: { pixelId: meta.PIXEL_ID(), capi: meta.isConfigured(), testCode: Boolean(process.env.META_TEST_EVENT_CODE) },
+    autoReminders: reminders.enabled(),
+    backupTo: backup.recipients(),
+    backupHour: backup.DAILY_HOUR
   };
   if (!config.database) return send(res, 200, { ok: true, config, orders: [], stats: stats([]), metrics: null, unmatched: [], fioLast: null });
   try {
-    const [list, m, unmatchedRaw, fioLast] = await Promise.all([
+    const [list, m, unmatchedRaw, fioLast, remindersLast, backupLast, backupLastOk, fioLastOk] = await Promise.all([
       orders.listOrders(1000),
       metrics.getMetrics(30),
       store.cmd('LRANGE', 'payments:unmatched', 0, 49),
-      store.getJSON('fio:last')
+      store.getJSON('fio:last'),
+      store.getJSON('reminders:last'),
+      store.getJSON('backup:last'),
+      store.getJSON('backup:lastOk'),
+      store.getJSON('fio:lastOk')
     ]);
     const unmatched = (unmatchedRaw || []).map((r) => JSON.parse(r));
     return send(res, 200, {
       ok: true,
       config,
       statusLabels: orders.STATUS_LABELS,
-      orders: list.map((o) => Object.assign({}, o, { paymentInfo: o.paymentInfo ? { vs: o.paymentInfo.vs, amount: o.paymentInfo.amount } : null })),
+      orders: list.map((o) => {
+        const p = reminders.plan(o);
+        return Object.assign({}, o, {
+          paymentInfo: o.paymentInfo ? { vs: o.paymentInfo.vs, amount: o.paymentInfo.amount } : null,
+          nextAuto: p && config.autoReminders ? { step: p.step, at: new Date(p.at).toISOString() } : null
+        });
+      }),
       stats: stats(list),
       metrics: m,
       unmatched,
-      fioLast
+      fioLast,
+      fioLastOk,
+      remindersLast,
+      backupLast,
+      backupLastOk
     });
   } catch (e) {
     console.error('ADMIN_DATA_FAILED', e.message);

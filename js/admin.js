@@ -124,12 +124,20 @@
   function renderStatus(d) {
     var c = d.config;
     var f = d.fioLast;
-    var fioText = !c.fio ? 'Fio: chybí token' : !f ? 'Fio: zatím bez kontroly' : f.ok ? 'Fio: kontrola ' + dt(f.at) : 'Fio: chyba – ' + f.error;
+    // Jednorázová chyba Fio (výpadek banky) se při další kontrole sama spraví – červeně jen když trvá
+    var fioOkAgo = d.fioLastOk ? Date.now() - Date.parse(d.fioLastOk.at) : Infinity;
+    var fioBlip = c.fio && f && !f.ok && fioOkAgo < 30 * 60e3;
+    var fioText = !c.fio ? 'Fio: chybí token' : !f ? 'Fio: zatím bez kontroly' : f.ok ? 'Fio: kontrola ' + dt(f.at)
+      : fioBlip ? 'Fio: dočasná chyba banky, zkouší se znovu (naposledy OK ' + dt(d.fioLastOk.at) + ')' : 'Fio: chyba – ' + f.error;
+    var b = d.backupLastOk, bl = d.backupLast;
+    var backupText = bl && !bl.ok ? 'Záloha selhala – ' + (bl.error || '') : b ? 'Záloha: ' + dt(b.at) : 'Záloha: první odejde dnes po ' + (c.backupHour || 21) + ':00';
     $('[data-status]').innerHTML =
       chip(c.database ? 'Databáze připojena' : 'Databáze není připojená', c.database) +
-      chip(fioText, c.fio && f && f.ok, c.fio && !f) +
+      chip(fioText, c.fio && f && f.ok, (c.fio && !f) || fioBlip) +
       chip(c.email ? 'E-maily aktivní' : 'E-maily neaktivní – vouchery se neodesílají', c.email, false) +
-      chip('Účet ' + (c.account || '—'), Boolean(c.account));
+      chip('Účet ' + (c.account || '—'), Boolean(c.account)) +
+      chip(c.autoReminders ? 'Připomínky platby: automaticky' : 'Automatické připomínky vypnuté', c.autoReminders && c.email, true) +
+      chip(backupText, Boolean(b) && !(bl && !bl.ok) && Date.now() - Date.parse(b.at) < 26 * 3600e3, !(bl && !bl.ok));
   }
 
   function kpi(label, value, sub, accent) {
@@ -219,6 +227,19 @@
     if (tr) openOrder(tr.getAttribute('data-vs'));
   });
 
+  $('#backup-now').addEventListener('click', function () {
+    var btn = this;
+    var to = ((state.data && state.data.config.backupTo) || []).join(', ');
+    if (!confirm('Poslat kompletní zálohu (objednávky, zákazníci, platby, vouchery) na ' + to + '?')) return;
+    btn.disabled = true;
+    action({ action: 'backupNow' }).then(function (r) {
+      btn.disabled = false;
+      if (!r.ok) return flash(r.error || 'Zálohu se nepodařilo odeslat.', true);
+      flash('Záloha odeslána na ' + (r.to || []).join(', ') + ' (' + r.summary.orders + ' objednávek, ' + r.summary.vouchers + ' voucherů).');
+      load();
+    }).catch(function () { btn.disabled = false; flash('Zálohu se nepodařilo odeslat.', true); });
+  });
+
   $('#export-csv').addEventListener('click', function () {
     var rows = [['Číslo', 'Vytvořeno', 'Stav', 'Zaplaceno', 'Jméno', 'E-mail', 'Telefon', 'Firma', 'IČO', 'DIČ', 'Položky', 'Částka', 'Zaplacená částka', 'Obdarovaný', 'Věnování', 'Poznámka', 'Vouchery', 'Zdroj', 'Kampaň']];
     filteredOrders().forEach(function (o) {
@@ -261,6 +282,8 @@
       '<dt>Zdroj</dt><dd>' + esc(srcLabel(o.source && o.source.src)) + (o.source && o.source.camp ? ' · kampaň ' + esc(o.source.camp) : '') + '</dd>' +
       ((o.vouchers || []).length ? '<dt>Kódy voucherů</dt><dd class="codes">' + o.vouchers.map(function (v) { return '<a class="code" target="_blank" rel="noopener" title="PDF voucheru" href="/api/admin/voucher-pdf?code=' + encodeURIComponent(v.code) + '">' + esc(v.code) + ' ↗</a>'; }).join('') + '</dd>' : '') +
       ((o.payments || []).length ? '<dt>Platby</dt><dd>' + o.payments.map(function (p) { return esc(p.date) + ' · ' + czk(p.amount) + ' · ' + esc(p.name || p.account || ''); }).join('<br>') + '</dd>' : '') +
+      (o.reminders || o.nextAuto ? '<dt>Připomínky platby</dt><dd>' + (o.reminders ? o.reminders + '× (poslední ' + esc(dt(o.remindedAt)) + ')' : 'zatím žádná') +
+        (o.nextAuto ? '<br><span class="muted">' + (o.nextAuto.step === 'hotel' ? 'Pak upozornění hotelu, ať zákazníkovi zavolá: ' : 'Další automatická připomínka: ') + esc(dt(o.nextAuto.at)) + ' (posílá se 8–20 h)</span>' : '') + '</dd>' : '') +
       '</dl>';
     html += '<div class="actions">' +
       (o.status === 'pending' || o.status === 'partial' ? '<button class="a-btn a-btn--green" data-act="markPaid">Označit jako zaplaceno a poslat vouchery</button>' : '') +

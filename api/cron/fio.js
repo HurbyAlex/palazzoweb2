@@ -1,4 +1,6 @@
 /* GET /api/cron/fio – pravidelná kontrola plateb (Vercel Cron každých 5 minut)
+   Po kontrole plateb: automatické připomínky nezaplaceným (lib/reminders.js)
+   a jednou denně záloha dat e-mailem (lib/backup.js).
    Vercel posílá hlavičku Authorization: Bearer ${CRON_SECRET}. */
 'use strict';
 
@@ -6,6 +8,8 @@ const crypto = require('crypto');
 const { send } = require('../../lib/http');
 const fio = require('../../lib/fio');
 const store = require('../../lib/store');
+const reminders = require('../../lib/reminders');
+const backup = require('../../lib/backup');
 
 function authorized(req) {
   const secret = process.env.CRON_SECRET;
@@ -19,5 +23,19 @@ module.exports = async function handler(req, res) {
   if (!authorized(req)) return send(res, 401, { ok: false });
   if (!store.isConfigured()) return send(res, 200, { ok: false, error: 'Databáze není nastavená' });
   const result = await fio.checkPayments();
+  const siteUrl = process.env.SITE_URL || 'https://www.palazzo-d-este.cz';
+  try {
+    result.reminders = await reminders.run({ siteUrl });
+  } catch (e) {
+    console.error('REMINDERS_FAILED', e.message);
+    result.reminders = { ok: false, error: e.message.slice(0, 160) };
+  }
+  try {
+    const b = await backup.maybeDaily();
+    if (b) result.backup = { ok: b.ok, error: b.error };
+  } catch (e) {
+    console.error('BACKUP_FAILED', e.message);
+    result.backup = { ok: false, error: e.message.slice(0, 160) };
+  }
   return send(res, 200, result);
 };

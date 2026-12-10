@@ -135,6 +135,19 @@ všichni vidí stejný čas. Nastavení je nahoře v souboru (`CONFIG`): `cycleD
 `end` = pevné datum konce místo smyčky (pak odpočet po skončení zmizí), `enabled: false` = vypnout.
 Umístění = prvky s atributem `data-countdown` (`data-countdown-variant="banner"` / `"compact"`).
 
+## Připomínky platby a zálohy
+
+- **Automatické připomínky** (`lib/reminders.js`, spouští je cron `/api/cron/fio`): nezaplacené objednávce přijde
+  1. připomínka s QR 24 h po objednávce, 2. připomínka 48 h po té předchozí (ruční připomínka z adminu se počítá).
+  Když ani potom nezaplatí, dostane hotel po dalších 48 h e-mail „zavolejte zákazníkovi“ (s telefonem).
+  Posílá se jen 8–20 h a jen když poslední kontrola Fio proběhla v pořádku (aby připomínka nepřišla tomu, kdo už zaplatil).
+  Vypnutí: `AUTO_REMINDERS=off`. V detailu objednávky je vidět počet připomínek a kdy přijde další.
+- **Nespárovaná platba** (špatný VS, dvojí platba…) se hotelu hlásí e-mailem hned.
+- **Denní záloha** (`lib/backup.js`): každý den po 21:00 přijde na `BACKUP_EMAIL` (výchozí `ORDER_NOTIFY_EMAIL`,
+  víc adres oddělte čárkou) e-mail s CSV objednávek (zákazníci vč. e-mailů a telefonů), plateb a voucherů
+  a kompletním JSON pro obnovu. Tlačítko „Zálohovat teď“ je v administraci u objednávek.
+  Navíc každá objednávka i platba chodí hotelu e-mailem hned a všechny platby jsou i ve výpisu Fio.
+
 ## Administrace `/admin`
 
 Odesílatel a příjemce upozornění: `info@palazzo-d-este.cz` (`ORDER_FROM_EMAIL`, `ORDER_NOTIFY_EMAIL`); v administraci je tlačítko „Poslat zkušební e-mail“.
