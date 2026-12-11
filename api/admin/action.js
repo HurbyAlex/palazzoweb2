@@ -91,6 +91,11 @@ module.exports = async function handler(req, res) {
       return send(res, 200, { ok: true, message: 'Meta přijala testovací událost (' + r.eventsReceived + ').' + (code ? ' Najdete ji v Events Manageru → Testovat události.' : '') });
     }
 
+    if (action === 'backupDownload') {
+      const a = await require('../../lib/backup').archive();
+      return send(res, 200, { ok: true, filename: a.filename, summary: a.summary, content: a.buffer.toString('base64') });
+    }
+
     if (action === 'backupNow') {
       const r = await require('../../lib/backup').send({ reason: 'ručně z administrace' });
       return send(res, 200, { ok: true, to: r.to, summary: r.summary });

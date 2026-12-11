@@ -32,6 +32,16 @@
   ],
   "redirects": [
     {
+      "source": "/lib/:path*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/scripts/:path*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
       "source": "/o-zamku",
       "destination": "/o-zamku.html",
       "permanent": false

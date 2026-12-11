@@ -227,6 +227,22 @@
     if (tr) openOrder(tr.getAttribute('data-vs'));
   });
 
+  $('#backup-download').addEventListener('click', function () {
+    var btn = this;
+    btn.disabled = true;
+    action({ action: 'backupDownload' }).then(function (r) {
+      btn.disabled = false;
+      if (!r.ok) return flash(r.error || 'Zálohu se nepodařilo připravit.', true);
+      var bin = atob(r.content), bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }));
+      a.download = r.filename;
+      a.click();
+      flash('Záloha stažena (' + r.summary.orders + ' objednávek, ' + r.summary.vouchers + ' voucherů).');
+    }).catch(function () { btn.disabled = false; flash('Zálohu se nepodařilo připravit.', true); });
+  });
+
   $('#backup-now').addEventListener('click', function () {
     var btn = this;
     var to = ((state.data && state.data.config.backupTo) || []).join(', ');

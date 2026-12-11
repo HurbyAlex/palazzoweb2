@@ -145,8 +145,59 @@ Umístění = prvky s atributem `data-countdown` (`data-countdown-variant="banne
 - **Nespárovaná platba** (špatný VS, dvojí platba…) se hotelu hlásí e-mailem hned.
 - **Denní záloha** (`lib/backup.js`): každý den po 21:00 přijde na `BACKUP_EMAIL` (výchozí `ORDER_NOTIFY_EMAIL`,
   víc adres oddělte čárkou) e-mail s CSV objednávek (zákazníci vč. e-mailů a telefonů), plateb a voucherů
-  a kompletním JSON pro obnovu. Tlačítko „Zálohovat teď“ je v administraci u objednávek.
+  a kompletním JSON pro obnovu. V administraci u objednávek jsou tlačítka „Zálohovat teď“ (e-mailem)
+  a „Stáhnout zálohu“ (ZIP). Obnova a přesun webu: kapitola „Přesun webu jinam a obnova ze zálohy“.
   Navíc každá objednávka i platba chodí hotelu e-mailem hned a všechny platby jsou i ve výpisu Fio.
+
+## Přesun webu jinam a obnova ze zálohy
+
+Když by cokoliv vypadlo (Vercel, databáze, účet), web jde spustit jinde ze tří věcí:
+
+1. **Kód** – tento repozitář na GitHubu (`HurbyAlex/palazzoweb2`, větev `main`), případně ZIP kódu.
+2. **Data** – poslední záloha: denní e-mail „Záloha e-shopu…“ (příloha `zaloha-*.json`)
+   nebo tlačítko **Stáhnout zálohu** v administraci (ZIP s CSV pro Excel a `zaloha-*.json`).
+3. **Klíče a hesla** – proměnné prostředí z tabulky níže (hodnoty nejsou v kódu ani v záloze).
+
+### Postup
+
+1. **Nová databáze**: na [upstash.com](https://upstash.com) založte Redis (stačí free) a opište
+   `REST URL` a `REST TOKEN` (= `KV_REST_API_URL`, `KV_REST_API_TOKEN`).
+2. **Nahrání dat** (na počítači s Node.js 18+, ve složce s kódem):
+   ```bash
+   npm install
+   KV_REST_API_URL=https://… KV_REST_API_TOKEN=… node scripts/restore-backup.js zaloha-RRRR-MM-DD.json
+   ```
+   Nahraje objednávky, zákazníky, vouchery (i se stavem uplatnění), nespárované platby a seznam
+   už zpracovaných plateb z Fio (aby se nic nespárovalo podruhé). Do neprázdné databáze zapisuje jen s `--force`.
+3. **Spuštění webu** – jedna z možností:
+   - **Vercel** (nový účet/projekt): Import z GitHubu → nastavit proměnné → Deploy. Cron i funkce fungují samy.
+   - **Jakýkoli server s Node.js** (VPS, Render, Railway…): `npm install && npm start`.
+     `scripts/server.js` obslouží stránky i `/api`, čte přesměrování z `vercel.json` a každých 5 minut
+     sám spouští párování plateb, připomínky a zálohu (potřebuje `CRON_SECRET`). Port z `PORT` (výchozí 3000),
+     HTTPS řeší hosting nebo reverzní proxy.
+4. **Doména**: v DNS u registrátora přesměrovat `www.palazzo-d-este.cz` na nový hosting.
+5. **Kontrola**: přihlásit se do `/admin`, tlačítka „Zkontrolovat platby teď“ a „Poslat zkušební e-mail“.
+
+### Všechny proměnné prostředí
+
+| Proměnná | Povinná | Odkud ji vzít |
+|---|---|---|
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | ano | Upstash (databáze); jde i `UPSTASH_REDIS_REST_URL` / `_TOKEN` |
+| `ADMIN_PASSWORD` | ano | heslo do administrace – zvolte nové |
+| `ADMIN_SESSION_SECRET` | ano | náhodný řetězec (32+ znaků). **Podepisuje i odkazy na PDF voucherů** – s novou hodnotou přestanou fungovat odkazy v už odeslaných e-mailech (PDF v příloze a kódy voucherů platí dál). Vlastní klíč pro odkazy lze dát do `VOUCHER_LINK_SECRET`. |
+| `CRON_SECRET` | ano | náhodný řetězec; chrání automatickou kontrolu plateb |
+| `BANK_ACCOUNT` | ano | `2203320804/2010` (volitelně `BANK_IBAN`, `BANK_RECIPIENT`) |
+| `FIO_API_TOKEN` | ano | Fio internetbanking → Nastavení → API → nový token jen pro čtení |
+| `RESEND_API_KEY` | ano | resend.com → API Keys (doména palazzo-d-este.cz musí být v Resendu ověřená) |
+| `ORDER_FROM_EMAIL`, `ORDER_NOTIFY_EMAIL` | ano | `Palazzo d'Este <info@palazzo-d-este.cz>`, `info@palazzo-d-este.cz` |
+| `SITE_URL` | doporučená | `https://www.palazzo-d-este.cz` |
+| `META_CAPI_TOKEN` | ne | Meta Events Manager → dataset → Nastavení → Conversions API → vygenerovat token |
+| `META_PIXEL_ID`, `META_GRAPH_VERSION`, `META_TEST_EVENT_CODE`, `META_ACCESS_TOKEN` | ne | jen při změně pixelu / testování |
+| `BACKUP_EMAIL` | ne | kam chodí denní záloha (víc adres oddělte čárkou) |
+| `AUTO_REMINDERS` | ne | `off` vypne automatické připomínky platby |
+| `PORT`, `DISABLE_CRON` | ne | jen pro `npm start` mimo Vercel |
+
+Tajné hodnoty uchovávejte ve správci hesel – ve Vercelu se citlivé proměnné zpětně zobrazit nedají.
 
 ## Administrace `/admin`
 
