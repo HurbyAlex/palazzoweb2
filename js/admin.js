@@ -22,7 +22,8 @@
   var STATUS = { pending: 'Čeká na platbu', partial: 'Zaplaceno částečně', paid: 'Zaplaceno', cancelled: 'Stornováno' };
   var badge = function (st) { return '<span class="badge badge--' + esc(st) + '">' + esc(STATUS[st] || st) + '</span>'; };
   var SRC = { facebook: 'Facebook', instagram: 'Instagram', google: 'Google', seznam: 'Seznam', tiktok: 'TikTok', youtube: 'YouTube', email: 'E-mail', direct: 'Přímý přístup', web: 'Jiný web', other: 'Ostatní' };
-  var srcLabel = function (s) { return SRC[s] || s || 'Přímý přístup'; };
+  var SRC_ALIAS = { fb: 'facebook', meta: 'facebook', ig: 'instagram', insta: 'instagram' };
+  var srcLabel = function (s) { var k = String(s || '').toLowerCase(); return SRC[SRC_ALIAS[k] || k] || s || 'Přímý přístup'; };
 
   /* ---------- API ---------- */
   function api(path, opts) {
@@ -90,7 +91,7 @@
   $('#refresh').addEventListener('click', load);
 
   /* ---------- Záložky ---------- */
-  var TITLES = { prehled: 'Přehled', objednavky: 'Objednávky', platby: 'Platby', vouchery: 'Vouchery', marketing: 'Návštěvnost a sítě' };
+  var TITLES = { prehled: 'Přehled', trzby: 'Tržby', objednavky: 'Objednávky', platby: 'Platby', vouchery: 'Vouchery', marketing: 'Návštěvnost a sítě' };
   $$('[data-tab]').forEach(function (b) {
     b.addEventListener('click', function () { setTab(b.getAttribute('data-tab')); });
   });
@@ -109,6 +110,7 @@
     renderKpis(d);
     renderCharts(d);
     renderTypes(d);
+    renderPeriod();
     renderOrders();
     renderPayments(d);
     renderVouchers(d);
@@ -149,6 +151,7 @@
     var active = s.count - s.byStatus.cancelled.count;
     $('[data-kpis]').innerHTML =
       kpi('Zaplaceno', czk(s.byStatus.paid.amount), s.byStatus.paid.count + ' objednávek', true) +
+      kpiToday(d) +
       kpi('Čeká na platbu', czk(s.byStatus.pending.amount + (s.byStatus.partial ? s.byStatus.partial.amount : 0)), (s.byStatus.pending.count + (s.byStatus.partial ? s.byStatus.partial.count : 0)) + ' objednávek') +
       kpi('Objednávky celkem', num(active), s.byStatus.cancelled.count ? s.byStatus.cancelled.count + ' stornováno' : '') +
       kpi('Prodané vouchery', num(s.vouchersSold) + ' ks', 'zaplacené') +
@@ -160,6 +163,7 @@
     var W = 600, H = 190, P = 22;
     var max = 0;
     rows.forEach(function (r) { series.forEach(function (s) { max = Math.max(max, r[s.key] || 0); }); });
+    var top = max;
     max = max || 1;
     var bw = (W - P) / rows.length;
     var out = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="' + esc(opts.label) + '">';
@@ -170,14 +174,12 @@
         var h = (v / max) * (H - P - 10);
         var w = (bw - 3) / series.length;
         var x = i * bw + si * w + 1;
-        out += '<rect x="' + x.toFixed(1) + '" y="' + (H - P - h).toFixed(1) + '" width="' + Math.max(1, w).toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2" fill="' + s.color + '"><title>' + esc(r.day) + ': ' + esc(s.fmt(v)) + '</title></rect>';
+        out += '<rect x="' + x.toFixed(1) + '" y="' + (H - P - h).toFixed(1) + '" width="' + Math.max(1, w).toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2" fill="' + s.color + '"><title>' + esc(r.title || r.day) + ': ' + esc(s.fmt(v)) + '</title></rect>';
       });
-      if (i % 5 === 0) {
-        var p = r.day.split('-');
-        out += '<text x="' + (i * bw + 2).toFixed(1) + '" y="' + (H - 6) + '" font-size="11" fill="#6b6a5e">' + Number(p[2]) + '. ' + Number(p[1]) + '.</text>';
-      }
+      var tick = opts.tick ? opts.tick(r, i) : i % 5 === 0 ? Number(r.day.split('-')[2]) + '. ' + Number(r.day.split('-')[1]) + '.' : '';
+      if (tick) out += '<text x="' + (i * bw + 2).toFixed(1) + '" y="' + (H - 6) + '" font-size="11" fill="#6b6a5e">' + esc(tick) + '</text>';
     });
-    out += '<text x="' + (W - 2) + '" y="12" font-size="11" text-anchor="end" fill="#6b6a5e">max ' + esc(opts.fmt(max)) + '</text>';
+    out += '<text x="' + (W - 2) + '" y="12" font-size="11" text-anchor="end" fill="#6b6a5e">max ' + esc(opts.fmt(top)) + '</text>';
     return out + '</svg>';
   }
   function renderCharts(d) {
@@ -200,6 +202,227 @@
         return '<tr><td>' + esc(t.name) + '</td><td class="num">' + num(t.qty) + '</td><td class="num">' + num(t.qtyPaid) + '</td><td class="num">' + czk(t.revenuePaid) + '</td></tr>';
       }), 'Zatím žádné objednávky.');
   }
+
+  /* ---------- Tržby podle období (vše v českém čase) ---------- */
+  var PRG = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Prague', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  function prg(iso) {
+    var p = {};
+    PRG.formatToParts(iso ? new Date(iso) : new Date()).forEach(function (x) { p[x.type] = x.value; });
+    var hh = p.hour === '24' ? '00' : p.hour;
+    return { day: p.year + '-' + p.month + '-' + p.day, hm: hh + ':' + p.minute, h: Number(hh) };
+  }
+  var MONTHS = ['Leden', 'Únor', 'Březen', 'Duben', 'Květen', 'Červen', 'Červenec', 'Srpen', 'Září', 'Říjen', 'Listopad', 'Prosinec'];
+  var MON = ['led', 'úno', 'bře', 'dub', 'kvě', 'čvn', 'čvc', 'srp', 'zář', 'říj', 'lis', 'pro'];
+  var ymd = function (d) { return d.toISOString().slice(0, 10); };
+  var dparts = function (day) { return day.split('-').map(Number); };
+  var addDays = function (day, n) { var d = new Date(day + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return ymd(d); };
+  var monthStart = function (day) { return day.slice(0, 8) + '01'; };
+  var monthEnd = function (day) { var p = dparts(day); return ymd(new Date(Date.UTC(p[0], p[1], 0, 12))); };
+  var shiftMonth = function (day, n) {
+    var p = dparts(day);
+    var last = new Date(Date.UTC(p[0], p[1] + n, 0, 12));
+    return ymd(new Date(Date.UTC(last.getUTCFullYear(), last.getUTCMonth(), Math.min(p[2], last.getUTCDate()), 12)));
+  };
+  var fmtDay = function (day, noYear) { var p = dparts(day); return p[2] + '. ' + p[1] + '.' + (noYear ? '' : ' ' + p[0]); };
+  var weekday = function (day) { return new Date(day + 'T12:00:00Z').toLocaleDateString('cs-CZ', { weekday: 'long', timeZone: 'UTC' }); };
+  var cap = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); };
+  function plural(n, one, few, many) { return num(n) + ' ' + (n === 1 ? one : n >= 2 && n <= 4 ? few : many); }
+  var objednavek = function (n) { return plural(n, 'objednávka', 'objednávky', 'objednávek'); };
+
+  // období = mode (day | week | month | year) + anchor (den, ke kterému se období vztahuje)
+  var period = { mode: 'day', anchor: null };
+
+  function periodRange(mode, a, today) {
+    if (mode === 'week') return { from: addDays(a, -6), to: a };
+    if (mode === 'month') { var me = monthEnd(a); return { from: monthStart(a), to: me < today ? me : today }; }
+    if (mode === 'year') { var ye = a.slice(0, 4) + '-12-31'; return { from: a.slice(0, 4) + '-01-01', to: ye < today ? ye : today }; }
+    return { from: a, to: a };
+  }
+  // srovnatelné předchozí období (dnešek se porovnává se včerejškem do stejné hodiny)
+  function prevRange(mode, r, today, nowHm) {
+    if (mode === 'day') {
+      var y = addDays(r.from, -1);
+      return r.from === today ? { from: y, to: y, until: nowHm, label: 'Včera do ' + nowHm } : { from: y, to: y, label: 'Předchozí den' };
+    }
+    if (mode === 'week') return { from: addDays(r.from, -7), to: addDays(r.to, -7), label: 'Předchozích 7 dní' };
+    if (mode === 'month') {
+      var pf = shiftMonth(r.from, -1);
+      var pm = MONTHS[dparts(pf)[1] - 1];
+      if (r.to === monthEnd(r.to)) return { from: pf, to: monthEnd(pf), label: pm + ' ' + pf.slice(0, 4) };
+      var pt = shiftMonth(r.to, -1);
+      return { from: pf, to: pt, label: pm + ' do ' + fmtDay(pt, true) };
+    }
+    var py = String(Number(r.from.slice(0, 4)) - 1);
+    var pto = py + r.to.slice(4);
+    return { from: py + '-01-01', to: pto, label: r.to.slice(5) === '12-31' ? 'Rok ' + py : 'Rok ' + py + ' do ' + fmtDay(pto, true) };
+  }
+  var inRange = function (x, r) { return Boolean(x) && x.day >= r.from && x.day <= r.to && (!r.until || x.hm <= r.until); };
+  var sumTotal = function (list) { return list.reduce(function (s, x) { return s + (x.o.total || 0); }, 0); };
+  var sumQty = function (list) { return list.reduce(function (s, x) { return s + x.o.items.reduce(function (t, i) { return t + (i.qty || 0); }, 0); }, 0); };
+  // zaplacené = stav „zaplaceno" a čas spárování platby; stornované se nepočítají
+  function orderRows(d) {
+    return d.orders.map(function (o) {
+      return { o: o, c: prg(o.createdAt), p: o.status === 'paid' && o.paidAt ? prg(o.paidAt) : null };
+    });
+  }
+
+  function kpiToday(d) {
+    var now = prg();
+    var yd = addDays(now.day, -1);
+    var rows = orderRows(d);
+    var t = rows.filter(function (x) { return inRange(x.p, { from: now.day, to: now.day }); });
+    var y = rows.filter(function (x) { return inRange(x.p, { from: yd, to: yd }); });
+    return kpi('Dnes zaplaceno', czk(sumTotal(t)), objednavek(t.length) + ' · včera ' + czk(sumTotal(y)));
+  }
+
+  function renderPeriod() {
+    var d = state.data;
+    if (!d) return;
+    var now = prg();
+    var today = now.day;
+    if (!period.anchor || period.anchor > today) period.anchor = today;
+    var mode = period.mode;
+    var r = periodRange(mode, period.anchor, today);
+    var pr = prevRange(mode, r, today, now.hm);
+
+    // přepínače
+    var preset = mode !== 'day' ? mode : r.from === today ? 'today' : r.from === addDays(today, -1) ? 'yesterday' : '';
+    $$('[data-period]').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-period') === preset); });
+    var dayInput = $('[data-period-day]');
+    dayInput.max = today;
+    dayInput.value = mode === 'day' ? r.from : '';
+    dayInput.classList.toggle('is-active', mode === 'day' && !preset);
+    $('[data-period-step="1"]').disabled = r.to >= today;
+
+    // popisek období
+    var title, detail = '';
+    if (mode === 'day') { title = (preset === 'today' ? 'Dnes' : preset === 'yesterday' ? 'Včera' : cap(weekday(r.from))) + ' ' + fmtDay(r.from); if (preset) detail = weekday(r.from); }
+    else if (mode === 'week') { title = fmtDay(r.from, true) + ' – ' + fmtDay(r.to); detail = '7 dní'; }
+    else if (mode === 'month') { title = MONTHS[dparts(r.from)[1] - 1] + ' ' + r.from.slice(0, 4); detail = fmtDay(r.from, true) + ' – ' + fmtDay(r.to, true); }
+    else { title = 'Rok ' + r.from.slice(0, 4); detail = fmtDay(r.from, true) + ' – ' + fmtDay(r.to); }
+    $('[data-period-range]').innerHTML = esc(title) + (detail ? ' <small>' + esc(detail) + '</small>' : '');
+
+    // čísla
+    var rows = orderRows(d);
+    var paid = rows.filter(function (x) { return inRange(x.p, r); }).sort(function (a, b) { return a.o.paidAt < b.o.paidAt ? 1 : -1; });
+    var prevPaid = rows.filter(function (x) { return inRange(x.p, pr); });
+    var created = rows.filter(function (x) { return x.o.status !== 'cancelled' && inRange(x.c, r); });
+    var cancelled = rows.filter(function (x) { return x.o.status === 'cancelled' && inRange(x.c, r); }).length;
+    var open = created.filter(function (x) { return x.o.status === 'pending' || x.o.status === 'partial'; });
+    var due = open.reduce(function (s, x) { return s + x.o.total - (x.o.paidAmount || 0); }, 0);
+    var paidSum = sumTotal(paid);
+    var prevSum = sumTotal(prevPaid);
+    var diff = prevSum ? Math.round(((paidSum - prevSum) / prevSum) * 100) : null;
+
+    $('[data-period-kpis]').innerHTML =
+      kpi('Zaplaceno', czk(paidSum), objednavek(paid.length) + ' · ' + plural(sumQty(paid), 'voucher', 'vouchery', 'voucherů'), true) +
+      kpi(pr.label, czk(prevSum), objednavek(prevPaid.length) + (diff === null ? '' : ' · <b class="' + (diff >= 0 ? 'up' : 'down') + '">teď ' + (diff >= 0 ? '+' : '−') + num(Math.abs(diff)) + ' %</b>')) +
+      kpi('Nové objednávky', num(created.length), czk(sumTotal(created)) + ' objednáno' + (cancelled ? ' · ' + num(cancelled) + ' storno' : '')) +
+      kpi('Z nich čeká na platbu', czk(due), objednavek(open.length)) +
+      kpi('Průměrná objednávka', paid.length ? czk(paidSum / paid.length) : '—', 'zaplacené');
+
+    // graf
+    var buckets = [];
+    var key;
+    if (mode === 'day') {
+      for (var h = 0; h < 24; h++) buckets.push({ title: h + ':00–' + h + ':59', tick: h % 3 === 0 ? h + ' h' : '', paid: 0, ordered: 0 });
+      key = function (x) { return x.h; };
+      $('[data-period-chart-title]').textContent = 'Průběh po hodinách';
+    } else if (mode === 'year') {
+      for (var m = 0; m < dparts(r.to)[1]; m++) buckets.push({ title: MONTHS[m] + ' ' + r.from.slice(0, 4), tick: MON[m], paid: 0, ordered: 0 });
+      key = function (x) { return dparts(x.day)[1] - 1; };
+      $('[data-period-chart-title]').textContent = 'Průběh po měsících';
+    } else {
+      var idx = {};
+      for (var day = r.from, i = 0; day <= r.to; day = addDays(day, 1), i++) {
+        idx[day] = i;
+        buckets.push({ title: weekday(day) + ' ' + fmtDay(day, true), tick: mode === 'week' || i % 5 === 0 ? fmtDay(day, true) : '', paid: 0, ordered: 0 });
+      }
+      key = function (x) { return idx[x.day]; };
+      $('[data-period-chart-title]').textContent = 'Průběh po dnech';
+    }
+    paid.forEach(function (x) { var b = buckets[key(x.p)]; if (b) b.paid += x.o.total; });
+    created.forEach(function (x) { var b = buckets[key(x.c)]; if (b) b.ordered += x.o.total; });
+    $('[data-period-chart]').innerHTML = bars(buckets, [
+      { key: 'ordered', color: '#d9c79f', fmt: czk },
+      { key: 'paid', color: '#2f6b4f', fmt: czk }
+    ], { label: 'Tržby ve vybraném období', fmt: czk, tick: function (b) { return b.tick; } });
+
+    // podle voucherů a zdrojů
+    var types = {};
+    var sources = {};
+    paid.forEach(function (x) {
+      x.o.items.forEach(function (it) {
+        var t = types[it.name] || (types[it.name] = { name: it.name, qty: 0, sum: 0 });
+        t.qty += it.qty || 0;
+        t.sum += it.total || 0;
+      });
+      var src = srcLabel(x.o.source && x.o.source.src);
+      var s = sources[src] || (sources[src] = { name: src, count: 0, sum: 0 });
+      s.count++;
+      s.sum += x.o.total || 0;
+    });
+    var list = function (o) { return Object.keys(o).map(function (k) { return o[k]; }).sort(function (a, b) { return b.sum - a.sum; }); };
+    table($('[data-period-types]'), [{ t: 'Voucher' }, { t: 'Ks', num: 1 }, { t: 'Tržba', num: 1 }],
+      list(types).map(function (t) {
+        return '<tr><td>' + esc(t.name) + '</td><td class="num">' + num(t.qty) + '</td><td class="num">' + czk(t.sum) + '</td></tr>';
+      }), 'V tomto období nic zaplaceno.');
+    table($('[data-period-sources]'), [{ t: 'Zdroj' }, { t: 'Objednávky', num: 1 }, { t: 'Tržba', num: 1 }],
+      list(sources).map(function (s) {
+        return '<tr><td>' + esc(s.name) + '</td><td class="num">' + num(s.count) + '</td><td class="num">' + czk(s.sum) + '</td></tr>';
+      }), 'V tomto období nic zaplaceno.');
+
+    // zaplacené objednávky
+    table($('[data-period-paid]'), [{ t: 'Zaplaceno' }, { t: 'Číslo / VS' }, { t: 'Zákazník' }, { t: 'Vouchery' }, { t: 'Částka', num: 1 }, { t: 'Spárování' }, { t: 'Zdroj' }],
+      paid.map(function (x) {
+        var o = x.o;
+        var items = o.items.map(function (i) { return i.qty + '× ' + esc(i.name); }).join('<br>');
+        return '<tr data-vs="' + esc(o.number) + '"><td>' + (mode === 'day' ? '' : esc(fmtDay(x.p.day, true)) + ' ') + '<strong>' + esc(x.p.hm) + '</strong></td><td>' + esc(o.number) + '</td><td>' + esc(o.customer.name) + '</td><td>' + items + '</td><td class="num">' + czk(o.total) + '</td><td>' + (o.paidManually ? 'ručně' : 'Fio automaticky') + '</td><td>' + esc(srcLabel(o.source && o.source.src)) + '</td></tr>';
+      }), 'V tomto období zatím žádná zaplacená objednávka.');
+    state.periodPaid = paid;
+    state.periodRange = r;
+  }
+
+  $$('[data-period]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var today = prg().day;
+      var p = b.getAttribute('data-period');
+      period.mode = p === 'today' || p === 'yesterday' ? 'day' : p;
+      period.anchor = p === 'yesterday' ? addDays(today, -1) : today;
+      renderPeriod();
+    });
+  });
+  $$('[data-period-step]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var n = Number(b.getAttribute('data-period-step'));
+      var a = period.anchor || prg().day;
+      period.anchor = period.mode === 'week' ? addDays(a, 7 * n) : period.mode === 'month' ? shiftMonth(a, n)
+        : period.mode === 'year' ? shiftMonth(a, 12 * n) : addDays(a, n);
+      renderPeriod();
+    });
+  });
+  $('[data-period-day]').addEventListener('change', function () {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(this.value)) return;
+    period.mode = 'day';
+    period.anchor = this.value;
+    renderPeriod();
+  });
+  $('[data-period-paid]').addEventListener('click', function (e) {
+    var tr = e.target.closest('tr[data-vs]');
+    if (tr) openOrder(tr.getAttribute('data-vs'));
+  });
+  $('#period-csv').addEventListener('click', function () {
+    var r = state.periodRange;
+    if (!r) return;
+    var rows = [['Zaplaceno (datum)', 'Zaplaceno (čas)', 'Číslo / VS', 'Jméno', 'E-mail', 'Firma', 'IČO', 'Položky', 'Částka', 'Spárování', 'Zdroj', 'Kampaň']];
+    state.periodPaid.forEach(function (x) {
+      var o = x.o;
+      rows.push([fmtDay(x.p.day), x.p.hm, o.number, o.customer.name, o.customer.email, o.company ? o.company.name : '', o.company ? o.company.ico : '',
+        o.items.map(function (i) { return i.qty + '× ' + i.name; }).join('; '), o.total, o.paidManually ? 'ručně' : 'Fio automaticky',
+        srcLabel(o.source && o.source.src), (o.source && o.source.camp) || '']);
+    });
+    downloadCsv(rows, 'trzby-' + r.from + (r.to !== r.from ? '_' + r.to : '') + '.csv');
+  });
 
   /* ---------- Objednávky ---------- */
   function filteredOrders() {
@@ -265,12 +488,15 @@
         o.recipientName || '', o.dedication || '', o.note || '', (o.vouchers || []).map(function (v) { return v.code; }).join(' '),
         srcLabel(o.source && o.source.src), (o.source && o.source.camp) || '']);
     });
+    downloadCsv(rows, 'objednavky-' + new Date().toISOString().slice(0, 10) + '.csv');
+  });
+  function downloadCsv(rows, name) {
     var csv = '﻿' + rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(';'); }).join('\r\n');
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    a.download = 'objednavky-' + new Date().toISOString().slice(0, 10) + '.csv';
+    a.download = name;
     a.click();
-  });
+  }
 
   /* ---------- Detail objednávky ---------- */
   var modal = $('[data-modal]');
