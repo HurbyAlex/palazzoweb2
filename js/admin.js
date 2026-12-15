@@ -504,6 +504,9 @@
   modal.addEventListener('click', function (e) { if (e.target === modal || e.target.closest('[data-close]')) closeModal(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
 
+  /* Jméno na voucheru: vlastní (upravené v administraci), jinak společné z objednávky */
+  function vRecipient(v, o) { return v.recipientName != null ? v.recipientName : (o.recipientName || ''); }
+
   function openOrder(vs) {
     var o = state.data.orders.find(function (x) { return x.number === vs; });
     if (!o) return;
@@ -522,7 +525,10 @@
       (o.dedication ? '<dt>Věnování</dt><dd>' + esc(o.dedication) + '</dd>' : '') +
       (o.note ? '<dt>Poznámka zákazníka</dt><dd>' + esc(o.note) + '</dd>' : '') +
       '<dt>Zdroj</dt><dd>' + esc(srcLabel(o.source && o.source.src)) + (o.source && o.source.camp ? ' · kampaň ' + esc(o.source.camp) : '') + '</dd>' +
-      ((o.vouchers || []).length ? '<dt>Kódy voucherů</dt><dd class="codes">' + o.vouchers.map(function (v) { return '<a class="code" target="_blank" rel="noopener" title="PDF voucheru" href="/api/admin/voucher-pdf?code=' + encodeURIComponent(v.code) + '">' + esc(v.code) + ' ↗</a>'; }).join('') + '</dd>' : '') +
+      ((o.vouchers || []).length ? '<dt>Kódy voucherů</dt><dd class="voucher-list">' + o.vouchers.map(function (v) {
+        return '<div><a class="code" target="_blank" rel="noopener" title="PDF voucheru" href="/api/admin/voucher-pdf?code=' + encodeURIComponent(v.code) + '">' + esc(v.code) + ' ↗</a> ' +
+          '<span class="muted">pro</span> ' + esc(vRecipient(v, o) || '—') + ' <button type="button" class="link-btn" data-vdet="' + esc(v.code) + '">upravit jméno</button></div>';
+      }).join('') + '</dd>' : '') +
       ((o.payments || []).length ? '<dt>Platby</dt><dd>' + o.payments.map(function (p) { return esc(p.date) + ' · ' + czk(p.amount) + ' · ' + esc(p.name || p.account || ''); }).join('<br>') + '</dd>' : '') +
       (o.reminders || o.nextAuto ? '<dt>Připomínky platby</dt><dd>' + (o.reminders ? o.reminders + '× (poslední ' + esc(dt(o.remindedAt)) + ')' : 'zatím žádná') +
         (o.nextAuto ? '<br><span class="muted">' + (o.nextAuto.step === 'hotel' ? 'Pak upozornění hotelu, ať zákazníkovi zavolá: ' : 'Další automatická připomínka: ') + esc(dt(o.nextAuto.at)) + ' (posílá se 8–20 h)</span>' : '') + '</dd>' : '') +
@@ -540,6 +546,22 @@
     }).join('') + '</ul>';
     $('[data-modal-body]').innerHTML = html;
     modal.hidden = false;
+
+    $$('[data-vdet]', modal).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var v = o.vouchers.find(function (x) { return x.code === b.getAttribute('data-vdet'); });
+        var name = prompt('Pro koho je voucher ' + v.code + ' (jméno na voucheru):', vRecipient(v, o));
+        if (name === null || !name.trim()) return;
+        var ded = prompt('Věnování na voucheru ' + v.code + ' (může zůstat prázdné):', v.dedication != null ? v.dedication : (o.dedication || ''));
+        if (ded === null) return;
+        action({ action: 'voucherDetails', code: v.code, recipientName: name, dedication: ded }).then(function (r) {
+          if (!r.ok) { flash(r.error || 'Uložení se nezdařilo.', true); return; }
+          flash('Uloženo. Zákazníkovi se zatím nic neposlalo – opravené vouchery pošlete tlačítkem „Znovu poslat vouchery“.');
+          closeModal();
+          load().then(function () { openOrder(o.number); });
+        });
+      });
+    });
 
     $$('[data-act]', modal).forEach(function (b) {
       b.addEventListener('click', function () {
@@ -653,7 +675,7 @@
     var rows = [];
     d.orders.forEach(function (o) {
       (o.vouchers || []).forEach(function (v) {
-        rows.push('<tr><td><a class="code" target="_blank" rel="noopener" href="/api/admin/voucher-pdf?code=' + encodeURIComponent(v.code) + '">' + esc(v.code) + ' ↗</a></td><td>' + esc(v.name) + '</td><td>' + esc(o.recipientName || o.customer.name) + '</td><td>' + esc(o.number) + '</td><td>' + badge(o.status) + '</td></tr>');
+        rows.push('<tr><td><a class="code" target="_blank" rel="noopener" href="/api/admin/voucher-pdf?code=' + encodeURIComponent(v.code) + '">' + esc(v.code) + ' ↗</a></td><td>' + esc(v.name) + '</td><td>' + esc(vRecipient(v, o) || o.customer.name) + '</td><td>' + esc(o.number) + '</td><td>' + badge(o.status) + '</td></tr>');
       });
     });
     table($('[data-vouchers]'), [{ t: 'Kód' }, { t: 'Voucher' }, { t: 'Pro / zákazník' }, { t: 'Objednávka' }, { t: 'Stav objednávky' }], rows, 'Zatím žádné vystavené vouchery – vystaví se po zaplacení.');
@@ -669,7 +691,7 @@
       var labels = { active: 'Platný – neuplatněný', used: 'Uplatněný', cancelled: 'Zrušený (storno)' };
       out.innerHTML = '<div class="voucher-box"><p><span class="code">' + esc(v.code) + '</span> <span class="badge badge--' + esc(v.status) + '">' + esc(labels[v.status] || v.status) + '</span></p>' +
         '<dl class="dl"><dt>Voucher</dt><dd>' + esc(v.name) + '</dd><dt>Objednávka</dt><dd>' + esc(v.order) + ' – ' + esc(o.customer ? o.customer.name : '') + '</dd>' +
-        (o.recipientName ? '<dt>Obdarovaný</dt><dd>' + esc(o.recipientName) + '</dd>' : '') +
+        (vRecipient(v, o) ? '<dt>Obdarovaný</dt><dd>' + esc(vRecipient(v, o)) + '</dd>' : '') +
         '<dt>Platnost</dt><dd>1. 7. 2027 – 31. 12. 2028</dd>' + (v.usedAt ? '<dt>Uplatněno</dt><dd>' + esc(dt(v.usedAt)) + (v.usedNote ? ' – ' + esc(v.usedNote) : '') + '</dd>' : '') + '</dl>' +
         '<a class="a-btn" target="_blank" rel="noopener" href="/api/admin/voucher-pdf?code=' + encodeURIComponent(v.code) + '">PDF voucheru</a> ' +
         (v.status === 'active' ? '<button class="a-btn a-btn--green" data-vstatus="used">Označit jako uplatněný</button>' : v.status === 'used' ? '<button class="a-btn" data-vstatus="active">Vrátit na neuplatněný</button>' : '') + '</div>';
