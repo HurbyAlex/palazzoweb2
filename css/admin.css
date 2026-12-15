@@ -170,6 +170,8 @@ a { color: var(--green-text); }
 .history li { padding: 6px 0; border-bottom: 1px dashed #efe6d6; }
 .history time { color: var(--muted); margin-right: 8px; font-size: .88rem; }
 .codes { display: flex; flex-wrap: wrap; gap: 6px; }
+.voucher-list > div { margin-bottom: 6px; }
+.link-btn { padding: 0; border: 0; background: none; color: #8a6a2c; font: inherit; font-size: .9rem; text-decoration: underline; cursor: pointer; }
 .code { padding: .15rem .55rem; border-radius: 6px; background: var(--cream); font-family: "Courier New", monospace; font-size: .95rem; }
 .warn { padding: 10px 14px; border-radius: 10px; background: #fff2d6; border: 1px solid #f0d49a; margin: 10px 0; }
 .voucher-box { margin-top: 14px; padding: 16px 18px; border: 1px solid var(--gold); border-radius: 12px; background: #fffaf0; }

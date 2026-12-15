@@ -40,6 +40,16 @@ module.exports = async function handler(req, res) {
       return send(res, 200, { ok: true, voucher: v });
     }
 
+    if (action === 'voucherDetails') {
+      // Vlastní jméno / věnování jednoho voucheru; zákazníkovi se nic neposílá (to dělá „Znovu poslat vouchery“)
+      const recipientName = String(b.recipientName || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+      const dedication = String(b.dedication || '').replace(/\r\n?/g, '\n').trim().slice(0, 200);
+      if (!recipientName) return send(res, 400, { ok: false, error: 'Vyplňte jméno obdarovaného.' });
+      const r = await orders.setVoucherDetails(String(b.code || ''), { recipientName, dedication }, BY);
+      if (!r) return send(res, 404, { ok: false, error: 'Voucher nenalezen' });
+      return send(res, 200, { ok: true, voucher: r.voucher });
+    }
+
     if (action === 'testEmail') {
       if (!email.isConfigured()) return send(res, 200, { ok: false, error: 'Chybí RESEND_API_KEY ve Vercelu.' });
       try {
