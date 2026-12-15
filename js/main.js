@@ -44,4 +44,19 @@
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
   }
+
+  // Velké fotky na pozadí níž na stránce se stáhnou až při přiblížení (rychlejší první načtení)
+  const lazyBg = document.querySelectorAll('[data-lazy-bg]');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('is-near');
+        io.unobserve(e.target);
+      });
+    }, { rootMargin: '900px 0px' });
+    lazyBg.forEach((el) => io.observe(el));
+  } else {
+    lazyBg.forEach((el) => el.classList.add('is-near'));
+  }
 })();

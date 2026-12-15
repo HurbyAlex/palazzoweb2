@@ -1,0 +1,8 @@
+# Palazzo d'Este – vánoční dárkové vouchery
+# Vyhledávače i AI asistenti (Google, Seznam, Bing, ChatGPT, Claude, Perplexity…) mohou web procházet.
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+Sitemap: https://www.palazzo-d-este.cz/sitemap.xml

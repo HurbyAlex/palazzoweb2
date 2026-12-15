@@ -18,7 +18,8 @@
     var timer = null;
     var hovered = false;
     var focused = false;
-    var visible = true;
+    // bez IntersectionObserveru se galerie bere jako viditelná hned
+    var visible = !('IntersectionObserver' in window);
     var firstRun = true;
 
     var dots = slides.map(function (slide, i) {
@@ -41,9 +42,16 @@
       slides[current].removeAttribute('aria-hidden');
       dots[current].classList.add('is-active');
       dots[current].setAttribute('aria-current', 'true');
-      // načíst předem další fotku
-      var next = slides[(current + 1) % slides.length];
-      if (next.loading === 'lazy') next.loading = 'eager';
+      hydrate(slides[current]);
+      // další fotku načíst předem, ale až když je galerie na obrazovce
+      if (visible) hydrate(slides[(current + 1) % slides.length]);
+    }
+    // skryté fotky mají adresu v data-src, aby nebrzdily první načtení stránky
+    function hydrate(img) {
+      var src = img.getAttribute('data-src');
+      if (!src) return;
+      img.src = src;
+      img.removeAttribute('data-src');
     }
 
     function stop() { clearTimeout(timer); timer = null; }
@@ -96,7 +104,7 @@
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (entries) {
         visible = entries[0].isIntersecting;
-        if (visible) { firstRun = true; schedule(); } else stop();
+        if (visible) { hydrate(slides[(current + 1) % slides.length]); firstRun = true; schedule(); } else stop();
       }, { threshold: 0.35 }).observe(root);
     }
     document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else schedule(); });
