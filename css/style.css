@@ -81,6 +81,7 @@ body {
 
 ::selection { background: var(--gold-pale); color: var(--ink); }
 img { max-width: 100%; height: auto; display: block; }
+picture { display: block; }
 a { color: inherit; }
 strong { font-weight: 600; }
 figure { margin: 0; }
@@ -1488,6 +1489,22 @@ html:not(.js) .more-toggle { display: none; }
   background-image:
     linear-gradient(180deg, rgba(8, 26, 19, .82) 0%, rgba(8, 26, 19, .55) 45%, rgba(8, 26, 19, .92) 100%),
     image-set(url("../img/zamek2.avif") type("image/avif"), url("../img/zamek2.jpg") type("image/jpeg"));
+}
+/* Mobil: výřez fotek na šířku telefonu (menší soubor, stejná ostrost) */
+@media (max-width: 600px) {
+  .hero__bg {
+    background-image: url("../img/zamek1-m.jpg");
+    background-image: image-set(url("../img/zamek1-m.avif") type("image/avif"), url("../img/zamek1-m.jpg") type("image/jpeg"));
+    background-position: 50% 40%;
+  }
+  .page-hero__bg {
+    background-image:
+      linear-gradient(180deg, rgba(8, 26, 19, .82) 0%, rgba(8, 26, 19, .55) 45%, rgba(8, 26, 19, .92) 100%),
+      url("../img/zamek2-m.jpg");
+    background-image:
+      linear-gradient(180deg, rgba(8, 26, 19, .82) 0%, rgba(8, 26, 19, .55) 45%, rgba(8, 26, 19, .92) 100%),
+      image-set(url("../img/zamek2-m.avif") type("image/avif"), url("../img/zamek2-m.jpg") type("image/jpeg"));
+  }
 }
 .page-hero__inner { max-width: 860px; }
 .page-hero h1 { color: var(--on-dark); text-shadow: 0 2px 18px rgba(8, 26, 19, .7); }

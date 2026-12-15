@@ -22,7 +22,8 @@
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/ebgaramond-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" as="image" href="img/zamek2.avif" type="image/avif" fetchpriority="high">
+  <link rel="preload" as="image" href="img/zamek2.avif" type="image/avif" fetchpriority="high" media="(min-width: 601px)">
+  <link rel="preload" as="image" href="img/zamek2-m.avif" type="image/avif" fetchpriority="high" media="(max-width: 600px)">
   <link rel="stylesheet" href="css/style.css">
   <script>document.documentElement.classList.add('js');</script>
   <script type="application/ld+json">
@@ -260,8 +261,8 @@
           <a href="#historie" class="btn btn--green">Projít historii zámku <svg class="icon"><use href="#i-arrow"/></svg></a>
         </div>
         <div class="split__media collage collage--tall">
-          <img class="collage__main" src="img/chodba.jpg" alt="Zámecká chodba s lustry" width="1086" height="1448">
-          <img class="collage__small" src="img/pokoj2.jpg" alt="Zámecký pokoj" width="960" height="720" loading="lazy">
+          <picture><source srcset="img/chodba.avif" type="image/avif"><img class="collage__main" src="img/chodba.jpg" alt="Zámecká chodba s lustry" width="1086" height="1448"></picture>
+          <picture><source srcset="img/pokoj2.avif" type="image/avif"><img class="collage__small" src="img/pokoj2.jpg" alt="Zámecký pokoj" width="960" height="720" loading="lazy"></picture>
         </div>
       </div>
     </section>

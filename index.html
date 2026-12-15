@@ -22,7 +22,8 @@
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/ebgaramond-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" as="image" href="img/zamek1.avif" type="image/avif" fetchpriority="high">
+  <link rel="preload" as="image" href="img/zamek1.avif" type="image/avif" fetchpriority="high" media="(min-width: 601px)">
+  <link rel="preload" as="image" href="img/zamek1-m.avif" type="image/avif" fetchpriority="high" media="(max-width: 600px)">
   <link rel="stylesheet" href="css/style.css">
   <script>document.documentElement.classList.add('js');</script>
   <!-- Strukturovaná data pro Google a AI vyhledávače (ceny = js/catalog.js, dotazy = sekce Nejčastější dotazy) -->
@@ -518,7 +519,7 @@
       <img class="deco deco--intro-r" src="img/vetev.svg" alt="" aria-hidden="true">
       <div class="container intro__grid">
         <figure class="intro__photo intro__photo--left">
-          <img src="img/park1.jpg" alt="Zasněžený zámecký park s vánoční výzdobou" loading="lazy" width="700" height="933">
+          <picture><source srcset="img/park1.avif" type="image/avif"><img src="img/park1.jpg" alt="Zasněžený zámecký park s vánoční výzdobou" loading="lazy" width="700" height="933"></picture>
         </figure>
         <div class="intro__text">
           <p class="eyebrow">Místo, kde čas zpomalí</p>
@@ -533,7 +534,7 @@
           </div>
         </div>
         <figure class="intro__photo intro__photo--right">
-          <img src="img/pokoj-chodba.jpg" alt="Zámecký pokoj s průhledem do chodby" loading="lazy" width="720" height="960">
+          <picture><source srcset="img/pokoj-chodba.avif" type="image/avif"><img src="img/pokoj-chodba.jpg" alt="Zámecký pokoj s průhledem do chodby" loading="lazy" width="720" height="960"></picture>
         </figure>
       </div>
     </section>
