@@ -102,6 +102,8 @@ module.exports = async function handler(req, res) {
     }
 
     if (action === 'dismissAllUnmatched') {
+      // Platby Světa obrů se nemažou – nejdřív se odloží stranou (lib/fio.js)
+      await fio.hideSvetObruUnmatched();
       await store.cmd('DEL', 'payments:unmatched');
       return send(res, 200, { ok: true });
     }

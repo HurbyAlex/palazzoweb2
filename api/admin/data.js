@@ -71,19 +71,35 @@ module.exports = async function handler(req, res) {
     backupTo: backup.recipients(),
     backupHour: backup.DAILY_HOUR
   };
-  if (!config.database) return send(res, 200, { ok: true, config, orders: [], stats: stats([]), metrics: null, unmatched: [], fioLast: null });
+  if (!config.database) return send(res, 200, { ok: true, config, orders: [], stats: stats([]), metrics: null, unmatched: [], svetObru: { items: [], total: 0 }, fioLast: null });
   try {
-    const [list, m, unmatchedRaw, fioLast, remindersLast, backupLast, backupLastOk, fioLastOk] = await Promise.all([
+    const [list, m, unmatchedRaw, fioLast, remindersLast, backupLast, backupLastOk, fioLastOk, soRaw, soLen, soSweep] = await Promise.all([
       orders.listOrders(1000),
       metrics.getMetrics(30),
-      store.cmd('LRANGE', 'payments:unmatched', 0, 49),
+      store.cmd('LRANGE', 'payments:unmatched', 0, 999),
       store.getJSON('fio:last'),
       store.getJSON('reminders:last'),
       store.getJSON('backup:last'),
       store.getJSON('backup:lastOk'),
-      store.getJSON('fio:lastOk')
+      store.getJSON('fio:lastOk'),
+      store.cmd('LRANGE', fio.SVETOBRU_KEY, 0, 199),
+      store.cmd('LLEN', fio.SVETOBRU_KEY),
+      store.getJSON('svetobru:lastSweep')
     ]);
-    const unmatched = (unmatchedRaw || []).map((r) => JSON.parse(r));
+    // Platby parku Svět obrů se mezi nespárovanými nezobrazují ani nepočítají – i ty,
+    // které ještě nestihl odložit Cron (hideSvetObruUnmatched). Platba s VS objednávky Palazzo zůstává.
+    const orderNums = new Set(list.map((o) => o.number));
+    const isSO = (p) => fio.isSvetObru(p) && !fio.orderRefs(p).some((v) => orderNums.has(v));
+    const unmatchedAll = (unmatchedRaw || []).map((r) => JSON.parse(r));
+    const unmatched = unmatchedAll.filter((p) => !isSO(p)).slice(0, 50);
+    const soPending = unmatchedAll.filter(isSO).map((p) => Object.assign({}, p, { status: 'ignored', source: 'svet_obru', pending: true }));
+    const svetObru = {
+      items: soPending.concat((soRaw || []).map((r) => JSON.parse(r)))
+        .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.at || '').localeCompare(String(a.at || ''))),
+      total: soPending.length + (Number(soLen) || 0),
+      pending: soPending.length,
+      lastSweep: soSweep
+    };
     return send(res, 200, {
       ok: true,
       config,
@@ -98,6 +114,7 @@ module.exports = async function handler(req, res) {
       stats: stats(list),
       metrics: m,
       unmatched,
+      svetObru,
       fioLast,
       fioLastOk,
       remindersLast,

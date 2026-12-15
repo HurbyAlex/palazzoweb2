@@ -95,6 +95,12 @@ a { color: var(--green-text); }
 .card__pad { padding: 20px 22px 0; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .grid2 > .card { min-width: 0; }
+.so-card > summary { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; }
+.so-card > summary::-webkit-details-marker { display: none; }
+.so-card > summary::before { content: "\25B8"; color: var(--muted); transition: transform .15s; }
+.so-card[open] > summary::before { transform: rotate(90deg); }
+.so-card > summary h2 { display: flex; align-items: center; gap: 10px; margin: 0; }
+.so-card[open] > summary { margin-bottom: 12px; }
 
 .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; margin-bottom: 18px; }
 .kpi { padding: 16px 18px; border: 1px solid var(--border); border-radius: var(--r); background: var(--paper); }

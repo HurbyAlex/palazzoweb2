@@ -579,11 +579,25 @@
     $('[data-fio]').innerHTML = !d.config.fio ? '<div class="warn">Chybí token Fio (FIO_API_TOKEN).</div>' :
       !f ? '<p class="muted">Platby se kontrolují automaticky každých 5 minut. Zatím neproběhla žádná kontrola.</p>' :
       '<p>Platby se kontrolují automaticky každých 5 minut.<br>Poslední kontrola: <strong>' + esc(dt(f.at)) + '</strong> – ' +
-      (f.ok ? 'v pořádku · pohybů ' + num(f.fetched) + ', nových příchozích ' + num(f.new) + ', spárováno ' + num(f.matched) + (f.ignored ? ', jiných plateb ' + num(f.ignored) : '') + (f.partial ? ', částečných ' + num(f.partial) : '') + (f.unmatched ? ', nespárováno ' + num(f.unmatched) : '') : '<span style="color:#a13d3d">chyba: ' + esc(f.error) + '</span>') + '</p>';
+      (f.ok ? 'v pořádku · pohybů ' + num(f.fetched) + ', nových příchozích ' + num(f.new) + ', spárováno ' + num(f.matched) + (f.ignored ? ', jiných plateb ' + num(f.ignored) : '') + (f.svetObru ? ', Svět obrů ' + num(f.svetObru) : '') + (f.partial ? ', částečných ' + num(f.partial) : '') + (f.unmatched ? ', nespárováno ' + num(f.unmatched) : '') : '<span style="color:#a13d3d">chyba: ' + esc(f.error) + '</span>') + '</p>';
     table($('[data-unmatched]'), [{ t: 'Datum' }, { t: 'Částka', num: 1 }, { t: 'Plátce' }, { t: 'VS' }, { t: 'Zpráva' }, { t: 'Důvod' }, { t: '' }],
       d.unmatched.map(function (p) {
         return '<tr><td>' + esc(p.date) + '</td><td class="num">' + czk(p.amount) + '</td><td>' + esc(p.name) + '<br><span class="muted">' + esc(p.account) + '</span></td><td>' + esc(p.vs || '—') + '</td><td>' + esc(p.message || '') + '</td><td>' + esc(p.reason) + '</td><td><button class="a-btn" data-dismiss="' + esc(p.id) + '">Skrýt</button></td></tr>';
       }), 'Žádné nespárované platby.');
+    renderSvetObru(d.svetObru || { items: [], total: 0 });
+  }
+  /* Platby parku Svět obrů – jen k nahlédnutí, bez akcí */
+  function renderSvetObru(so) {
+    var c = $('[data-so-count]'); c.textContent = num(so.total); c.hidden = !so.total;
+    var info = [];
+    if (so.lastSweep && so.lastSweep.moved) info.push('Naposledy přesunuto z nespárovaných: ' + num(so.lastSweep.moved) + ' (' + dt(so.lastSweep.at) + ').');
+    if (so.pending) info.push(num(so.pending) + ' z nich ještě fyzicky leží mezi nespárovanými – při příští automatické kontrole plateb se přesunou sem (už teď se tam nezobrazují).');
+    if (so.items.length < so.total) info.push('Zobrazeno posledních ' + num(so.items.length) + ' z ' + num(so.total) + '.');
+    $('[data-so-info]').innerHTML = info.length ? '<p class="muted">' + info.map(esc).join('<br>') + '</p>' : '';
+    table($('[data-svetobru]'), [{ t: 'Datum' }, { t: 'Částka', num: 1 }, { t: 'Plátce' }, { t: 'VS' }, { t: 'Zpráva' }],
+      so.items.map(function (p) {
+        return '<tr><td>' + esc(p.date) + '</td><td class="num">' + czk(p.amount) + '</td><td>' + esc(p.name) + '<br><span class="muted">' + esc(p.account) + '</span></td><td>' + esc(p.vs || '—') + '</td><td>' + esc(p.message || '') + '</td></tr>';
+      }), 'Žádné platby Světa obrů.');
   }
   $('#dismiss-all').addEventListener('click', function () {
     if (!confirm('Skrýt všechny nespárované platby?')) return;

@@ -1,5 +1,6 @@
 /* GET /api/cron/fio – pravidelná kontrola plateb (Vercel Cron každých 5 minut)
-   Po kontrole plateb: automatické připomínky nezaplaceným (lib/reminders.js)
+   Po kontrole plateb: odložení plateb parku Svět obrů z nespárovaných (lib/fio.js),
+   automatické připomínky nezaplaceným (lib/reminders.js)
    a jednou denně záloha dat e-mailem (lib/backup.js).
    Vercel posílá hlavičku Authorization: Bearer ${CRON_SECRET}. */
 'use strict';
@@ -23,6 +24,13 @@ module.exports = async function handler(req, res) {
   if (!authorized(req)) return send(res, 401, { ok: false });
   if (!store.isConfigured()) return send(res, 200, { ok: false, error: 'Databáze není nastavená' });
   const result = await fio.checkPayments();
+  try {
+    // Platby parku Svět obrů, které visí mezi nespárovanými, odložit stranou (lib/fio.js)
+    const h = await fio.hideSvetObruUnmatched();
+    if (h.moved) result.svetObruHidden = h.moved;
+  } catch (e) {
+    console.error('SVETOBRU_SWEEP_FAILED', e.message);
+  }
   const siteUrl = process.env.SITE_URL || 'https://www.palazzo-d-este.cz';
   try {
     result.reminders = await reminders.run({ siteUrl });
