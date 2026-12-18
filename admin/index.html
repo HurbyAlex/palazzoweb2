@@ -62,7 +62,7 @@
           <div class="card">
             <h2>Objednávky za posledních 30 dní</h2>
             <div class="chart" data-chart-orders></div>
-            <p class="legend"><span class="sw sw--paid"></span> zaplaceno <span class="sw sw--ordered"></span> objednáno (Kč)</p>
+            <p class="legend"><span class="sw sw--paid"></span> z toho už zaplaceno <span class="sw sw--ordered"></span> objednáno ten den (Kč)</p>
           </div>
           <div class="card">
             <h2>Návštěvy webu za posledních 30 dní</h2>
@@ -99,26 +99,26 @@
         <div class="card">
           <h2 data-period-chart-title>Průběh</h2>
           <div class="chart" data-period-chart></div>
-          <p class="legend"><span class="sw sw--paid"></span> zaplaceno <span class="sw sw--ordered"></span> objednáno (Kč)</p>
+          <p class="legend"><span class="sw sw--paid"></span> přijato na účet <span class="sw sw--ordered"></span> nově objednáno (Kč)</p>
         </div>
         <div class="grid2">
           <div class="card">
-            <h2>Zaplaceno podle voucherů</h2>
+            <h2>Zaplacené objednávky podle voucherů</h2>
             <div class="table-wrap"><table class="table" data-period-types></table></div>
           </div>
           <div class="card">
-            <h2>Zaplaceno podle zdroje</h2>
+            <h2>Zaplacené objednávky podle zdroje</h2>
             <div class="table-wrap"><table class="table" data-period-sources></table></div>
           </div>
         </div>
         <div class="card card--flush">
           <div class="card__pad period__head">
-            <h2>Zaplacené objednávky</h2>
+            <h2>Přijaté platby</h2>
             <button type="button" class="a-btn" id="period-csv">Export CSV</button>
           </div>
           <div class="table-wrap"><table class="table table--click" data-period-paid></table></div>
         </div>
-        <p class="muted">Zaplacení se počítá podle okamžiku, kdy systém platbu spároval (kontrola Fio každých 5 minut, u ručního označení okamžik kliknutí), v českém čase. Stornované objednávky se nepočítají.</p>
+        <p class="muted"><strong>Přijato na účet</strong> = skutečně přijaté peníze v daném období (každá platba v okamžiku, kdy ji systém z Fio spároval, kontrola každých 5 minut; částečné platby se počítají, ručně označená objednávka celou cenou v okamžiku kliknutí). Objednávka vytvořená včera a zaplacená dnes se proto počítá do dneška. <strong>Nové objednávky</strong> se počítají podle data vytvoření. Vše v českém čase, stornované objednávky se nepočítají.</p>
       </section>
 
       <!-- Objednávky -->
@@ -132,10 +132,18 @@
             <option value="paid">Zaplaceno</option>
             <option value="cancelled">Stornováno</option>
           </select>
+          <select data-filter-when aria-label="Den">
+            <option value="">Kdykoli</option>
+            <option value="c0">Objednané dnes</option>
+            <option value="c1">Objednané včera</option>
+            <option value="p0">Zaplacené dnes</option>
+            <option value="p1">Zaplacené včera</option>
+          </select>
           <button type="button" class="a-btn" id="export-csv">Export CSV</button>
           <button type="button" class="a-btn" id="backup-now" title="Pošle kompletní zálohu e-mailem">Zálohovat teď</button>
           <button type="button" class="a-btn" id="backup-download" title="Stáhne kompletní zálohu (CSV + JSON) jako ZIP">Stáhnout zálohu</button>
         </div>
+        <p class="orders-sum" data-orders-sum></p>
         <div class="card card--flush">
           <div class="table-wrap"><table class="table table--click" data-orders></table></div>
         </div>
