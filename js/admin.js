@@ -149,10 +149,12 @@
     var s = d.stats;
     var m = d.metrics || { sum: {} };
     var active = s.count - s.byStatus.cancelled.count;
+    var open = d.orders.filter(function (o) { return o.status === 'pending' || o.status === 'partial'; });
+    var openDue = open.reduce(function (t, o) { return t + Math.max(0, o.total - (o.paidAmount || 0)); }, 0);
     $('[data-kpis]').innerHTML =
-      kpi('Zaplaceno', czk(s.byStatus.paid.amount), s.byStatus.paid.count + ' objednávek', true) +
+      kpi('Přijato celkem', czk(sumAmount(moneyRows(d))), num(s.byStatus.paid.count) + ' zaplacených objednávek', true) +
       kpiToday(d) +
-      kpi('Čeká na platbu', czk(s.byStatus.pending.amount + (s.byStatus.partial ? s.byStatus.partial.amount : 0)), (s.byStatus.pending.count + (s.byStatus.partial ? s.byStatus.partial.count : 0)) + ' objednávek') +
+      kpi('Čeká na platbu', czk(openDue), objednavek(open.length)) +
       kpi('Objednávky celkem', num(active), s.byStatus.cancelled.count ? s.byStatus.cancelled.count + ' stornováno' : '') +
       kpi('Prodané vouchery', num(s.vouchersSold) + ' ks', 'zaplacené') +
       kpi('Návštěvy (30 dní)', num(m.sum.visit), num(m.sum.pv) + ' zobrazení stránek') +
@@ -266,13 +268,45 @@
     });
   }
 
+  // Skutečně přijaté peníze: každá platba z Fio (i částečná) v okamžiku, kdy ji systém spároval.
+  // Objednávka označená jako zaplacená ručně (bez platby z Fio) se počítá celou cenou v okamžiku označení.
+  var PAY_RE = /^(Přijata (částečná )?platba|Platba v jiné měně)/;
+  function moneyRows(d) {
+    var out = [];
+    d.orders.forEach(function (o) {
+      if (o.status === 'cancelled') return;
+      var c = prg(o.createdAt);
+      var pays = o.payments || [];
+      var hist = (o.history || []).filter(function (h) { return PAY_RE.test(h.text || ''); });
+      var exact = hist.length === pays.length;
+      var got = 0;
+      pays.forEach(function (p, i) {
+        if (p.currency && p.currency !== 'CZK') return;
+        var at = exact ? hist[i].at : i === pays.length - 1 && o.paidAt ? o.paidAt : null;
+        var amount = Number(p.amount) || 0;
+        got += amount;
+        out.push({ o: o, c: c, p: at ? prg(at) : { day: p.date, hm: '', h: 12 }, amount: amount, part: !(o.status === 'paid' && i === pays.length - 1), manual: false });
+      });
+      if (o.status === 'paid' && o.paidAt && !got) out.push({ o: o, c: c, p: prg(o.paidAt), amount: o.total || 0, part: false, manual: true });
+    });
+    return out;
+  }
+  var sumAmount = function (list) { return list.reduce(function (s, x) { return s + x.amount; }, 0); };
+  var plateb = function (n) { return plural(n, 'platba', 'platby', 'plateb'); };
+  var byPaidDesc = function (a, b) { var ka = a.p.day + ' ' + a.p.hm, kb = b.p.day + ' ' + b.p.hm; return ka < kb ? 1 : ka > kb ? -1 : 0; };
+  function receivedByOrder(d) {
+    var m = {};
+    moneyRows(d).forEach(function (x) { m[x.o.number] = (m[x.o.number] || 0) + x.amount; });
+    return m;
+  }
+
   function kpiToday(d) {
     var now = prg();
     var yd = addDays(now.day, -1);
-    var rows = orderRows(d);
+    var rows = moneyRows(d);
     var t = rows.filter(function (x) { return inRange(x.p, { from: now.day, to: now.day }); });
     var y = rows.filter(function (x) { return inRange(x.p, { from: yd, to: yd }); });
-    return kpi('Dnes zaplaceno', czk(sumTotal(t)), objednavek(t.length) + ' · včera ' + czk(sumTotal(y)));
+    return kpi('Dnes přijato', czk(sumAmount(t)), plateb(t.length) + ' · včera ' + czk(sumAmount(y)));
   }
 
   function renderPeriod() {
@@ -304,22 +338,28 @@
 
     // čísla
     var rows = orderRows(d);
-    var paid = rows.filter(function (x) { return inRange(x.p, r); }).sort(function (a, b) { return a.o.paidAt < b.o.paidAt ? 1 : -1; });
-    var prevPaid = rows.filter(function (x) { return inRange(x.p, pr); });
+    var allMoney = moneyRows(d);
+    var money = allMoney.filter(function (x) { return inRange(x.p, r); }).sort(byPaidDesc);
+    var prevMoney = allMoney.filter(function (x) { return inRange(x.p, pr); });
+    var received = {};
+    allMoney.forEach(function (x) { received[x.o.number] = (received[x.o.number] || 0) + x.amount; });
+    var paid = rows.filter(function (x) { return inRange(x.p, r); });
     var created = rows.filter(function (x) { return x.o.status !== 'cancelled' && inRange(x.c, r); });
     var cancelled = rows.filter(function (x) { return x.o.status === 'cancelled' && inRange(x.c, r); }).length;
     var open = created.filter(function (x) { return x.o.status === 'pending' || x.o.status === 'partial'; });
     var due = open.reduce(function (s, x) { return s + x.o.total - (x.o.paidAmount || 0); }, 0);
-    var paidSum = sumTotal(paid);
-    var prevSum = sumTotal(prevPaid);
+    var paidSum = sumAmount(money);
+    var prevSum = sumAmount(prevMoney);
     var diff = prevSum ? Math.round(((paidSum - prevSum) / prevSum) * 100) : null;
+    var older = money.filter(function (x) { return x.c.day < r.from; });
+    var createdPaid = created.reduce(function (s, x) { return s + (received[x.o.number] || 0); }, 0);
 
     $('[data-period-kpis]').innerHTML =
-      kpi('Zaplaceno', czk(paidSum), objednavek(paid.length) + ' · ' + plural(sumQty(paid), 'voucher', 'vouchery', 'voucherů'), true) +
-      kpi(pr.label, czk(prevSum), objednavek(prevPaid.length) + (diff === null ? '' : ' · <b class="' + (diff >= 0 ? 'up' : 'down') + '">teď ' + (diff >= 0 ? '+' : '−') + num(Math.abs(diff)) + ' %</b>')) +
-      kpi('Nové objednávky', num(created.length), czk(sumTotal(created)) + ' objednáno' + (cancelled ? ' · ' + num(cancelled) + ' storno' : '')) +
+      kpi('Přijato na účet', czk(paidSum), plateb(money.length) + (older.length ? ' · z toho ' + czk(sumAmount(older)) + ' za starší objednávky' : ''), true) +
+      kpi(pr.label, czk(prevSum), plateb(prevMoney.length) + (diff === null ? '' : ' · <b class="' + (diff >= 0 ? 'up' : 'down') + '">teď ' + (diff >= 0 ? '+' : '−') + num(Math.abs(diff)) + ' %</b>')) +
+      kpi('Nové objednávky', num(created.length), 'hodnota ' + czk(sumTotal(created)) + ' · už zaplaceno ' + czk(createdPaid) + (cancelled ? ' · ' + num(cancelled) + ' storno' : '')) +
       kpi('Z nich čeká na platbu', czk(due), objednavek(open.length)) +
-      kpi('Průměrná objednávka', paid.length ? czk(paidSum / paid.length) : '—', 'zaplacené');
+      kpi('Průměrná objednávka', paid.length ? czk(sumTotal(paid) / paid.length) : '—', objednavek(paid.length) + ' zaplaceno · ' + plural(sumQty(paid), 'voucher', 'vouchery', 'voucherů'));
 
     // graf
     var buckets = [];
@@ -341,7 +381,7 @@
       key = function (x) { return idx[x.day]; };
       $('[data-period-chart-title]').textContent = 'Průběh po dnech';
     }
-    paid.forEach(function (x) { var b = buckets[key(x.p)]; if (b) b.paid += x.o.total; });
+    money.forEach(function (x) { var b = buckets[key(x.p)]; if (b) b.paid += x.amount; });
     created.forEach(function (x) { var b = buckets[key(x.c)]; if (b) b.ordered += x.o.total; });
     $('[data-period-chart]').innerHTML = bars(buckets, [
       { key: 'ordered', color: '#d9c79f', fmt: czk },
@@ -372,14 +412,19 @@
         return '<tr><td>' + esc(s.name) + '</td><td class="num">' + num(s.count) + '</td><td class="num">' + czk(s.sum) + '</td></tr>';
       }), 'V tomto období nic zaplaceno.');
 
-    // zaplacené objednávky
-    table($('[data-period-paid]'), [{ t: 'Zaplaceno' }, { t: 'Číslo / VS' }, { t: 'Zákazník' }, { t: 'Vouchery' }, { t: 'Částka', num: 1 }, { t: 'Spárování' }, { t: 'Zdroj' }],
-      paid.map(function (x) {
-        var o = x.o;
-        var items = o.items.map(function (i) { return i.qty + '× ' + esc(i.name); }).join('<br>');
-        return '<tr data-vs="' + esc(o.number) + '"><td>' + (mode === 'day' ? '' : esc(fmtDay(x.p.day, true)) + ' ') + '<strong>' + esc(x.p.hm) + '</strong></td><td>' + esc(o.number) + '</td><td>' + esc(o.customer.name) + '</td><td>' + items + '</td><td class="num">' + czk(o.total) + '</td><td>' + (o.paidManually ? 'ručně' : 'Fio automaticky') + '</td><td>' + esc(srcLabel(o.source && o.source.src)) + '</td></tr>';
-      }), 'V tomto období zatím žádná zaplacená objednávka.');
-    state.periodPaid = paid;
+    // přijaté platby (součet sloupce Přijato = dlaždice Přijato na účet)
+    var payRows = money.map(function (x) {
+      var o = x.o;
+      var items = o.items.map(function (i) { return i.qty + '× ' + esc(i.name); }).join('<br>');
+      var note = x.part ? 'částečná platba z ' + czk(o.total) : x.amount !== o.total ? 'cena ' + czk(o.total) : '';
+      return '<tr data-vs="' + esc(o.number) + '"><td>' + (mode === 'day' ? '' : esc(fmtDay(x.p.day, true)) + ' ') + '<strong>' + esc(x.p.hm || '—') + '</strong></td><td>' + esc(o.number) + '</td><td>' + esc(o.customer.name) + '</td>' +
+        '<td' + (x.c.day < r.from ? ' class="older"' : '') + '>' + esc(fmtDay(x.c.day, x.c.day.slice(0, 4) === x.p.day.slice(0, 4))) + ' ' + esc(x.c.hm) + '</td><td>' + items + '</td>' +
+        '<td class="num"><strong>' + czk(x.amount) + '</strong>' + (note ? '<br><span class="muted">' + note + '</span>' : '') + '</td><td>' + (x.manual ? 'ručně' : 'Fio automaticky') + '</td><td>' + esc(srcLabel(o.source && o.source.src)) + '</td></tr>';
+    });
+    if (payRows.length) payRows.push('<tr class="sum-row"><td colspan="5">Celkem přijato</td><td class="num">' + czk(paidSum) + '</td><td colspan="2"></td></tr>');
+    table($('[data-period-paid]'), [{ t: 'Přijato' }, { t: 'Číslo / VS' }, { t: 'Zákazník' }, { t: 'Objednáno' }, { t: 'Vouchery' }, { t: 'Přijato Kč', num: 1 }, { t: 'Spárování' }, { t: 'Zdroj' }],
+      payRows, 'V tomto období zatím nepřišla žádná platba.');
+    state.periodPaid = money;
     state.periodRange = r;
   }
 
@@ -414,37 +459,62 @@
   $('#period-csv').addEventListener('click', function () {
     var r = state.periodRange;
     if (!r) return;
-    var rows = [['Zaplaceno (datum)', 'Zaplaceno (čas)', 'Číslo / VS', 'Jméno', 'E-mail', 'Firma', 'IČO', 'Položky', 'Částka', 'Spárování', 'Zdroj', 'Kampaň']];
+    var rows = [['Přijato (datum)', 'Přijato (čas)', 'Číslo / VS', 'Jméno', 'E-mail', 'Firma', 'IČO', 'Objednáno (datum)', 'Položky', 'Cena objednávky', 'Přijatá částka', 'Platba', 'Spárování', 'Zdroj', 'Kampaň']];
     state.periodPaid.forEach(function (x) {
       var o = x.o;
       rows.push([fmtDay(x.p.day), x.p.hm, o.number, o.customer.name, o.customer.email, o.company ? o.company.name : '', o.company ? o.company.ico : '',
-        o.items.map(function (i) { return i.qty + '× ' + i.name; }).join('; '), o.total, o.paidManually ? 'ručně' : 'Fio automaticky',
-        srcLabel(o.source && o.source.src), (o.source && o.source.camp) || '']);
+        fmtDay(x.c.day) + ' ' + x.c.hm, o.items.map(function (i) { return i.qty + '× ' + i.name; }).join('; '), o.total, x.amount,
+        x.part ? 'částečná' : 'doplacení / celá', x.manual ? 'ručně' : 'Fio automaticky', srcLabel(o.source && o.source.src), (o.source && o.source.camp) || '']);
     });
     downloadCsv(rows, 'trzby-' + r.from + (r.to !== r.from ? '_' + r.to : '') + '.csv');
   });
 
   /* ---------- Objednávky ---------- */
-  function filteredOrders() {
+  function whenFilter() {
+    var v = ($('[data-filter-when]') || {}).value || '';
+    if (!v) return null;
+    var w = { kind: v.charAt(0), day: addDays(prg().day, -Number(v.slice(1))), paidOn: {} };
+    if (w.kind === 'p') moneyRows(state.data).forEach(function (x) { if (x.p.day === w.day) w.paidOn[x.o.number] = (w.paidOn[x.o.number] || 0) + x.amount; });
+    return w;
+  }
+  function filteredOrders(w) {
     var q = ($('[data-search]').value || '').toLowerCase().trim();
     var st = $('[data-filter-status]').value;
+    if (w === undefined) w = whenFilter();
     return state.data.orders.filter(function (o) {
       if (st && o.status !== st) return false;
+      if (w && w.kind === 'c' && prg(o.createdAt).day !== w.day) return false;
+      if (w && w.kind === 'p' && !w.paidOn[o.number]) return false;
       if (!q) return true;
       var hay = [o.number, o.customer.name, o.customer.email, o.customer.phone, o.company && o.company.name, o.recipientName].join(' ').toLowerCase();
       return hay.indexOf(q) !== -1;
     });
   }
   function renderOrders() {
-    var list = filteredOrders();
-    table($('[data-orders]'), [{ t: 'Číslo / VS' }, { t: 'Datum' }, { t: 'Zákazník' }, { t: 'Vouchery' }, { t: 'Částka', num: 1 }, { t: 'Stav' }, { t: 'Zdroj' }],
+    var w = whenFilter();
+    var list = filteredOrders(w);
+    var received = receivedByOrder(state.data);
+    var live = list.filter(function (o) { return o.status !== 'cancelled'; });
+    var value = live.reduce(function (s, o) { return s + (o.total || 0); }, 0);
+    var got = live.reduce(function (s, o) { return s + (received[o.number] || 0); }, 0);
+    var due = live.reduce(function (s, o) { return s + (o.status === 'pending' || o.status === 'partial' ? Math.max(0, o.total - (o.paidAmount || 0)) : 0); }, 0);
+    var dayWord = w ? (w.day === prg().day ? 'dnes' : 'včera') : '';
+    var sumEl = $('[data-orders-sum]');
+    if (sumEl) {
+      sumEl.innerHTML = '<strong>' + esc(objednavek(list.length)) + '</strong> · hodnota <strong>' + czk(value) + '</strong> · zaplaceno <strong>' + czk(got) + '</strong> · čeká <strong>' + czk(due) + '</strong>' +
+        (w && w.kind === 'p' ? ' · přijato ' + dayWord + ' <strong>' + czk(Object.keys(w.paidOn).reduce(function (s, k) { return s + w.paidOn[k]; }, 0)) + '</strong>' : '');
+    }
+    table($('[data-orders]'), [{ t: 'Číslo / VS' }, { t: 'Objednáno' }, { t: 'Zákazník' }, { t: 'Vouchery' }, { t: 'Částka', num: 1 }, { t: 'Stav' }, { t: 'Zaplaceno' }, { t: 'Zdroj' }],
       list.map(function (o) {
         var items = o.items.map(function (i) { return i.qty + '× ' + esc(i.name); }).join('<br>');
-        return '<tr data-vs="' + esc(o.number) + '"><td><strong>' + esc(o.number) + '</strong></td><td>' + esc(dt(o.createdAt)) + '</td><td>' + esc(o.customer.name) + '<br><span class="muted">' + esc(o.customer.email) + '</span></td><td>' + items + '</td><td class="num">' + czk(o.total) + '</td><td>' + badge(o.status) + '</td><td>' + esc(srcLabel(o.source && o.source.src)) + (o.source && o.source.camp ? '<br><span class="muted">' + esc(o.source.camp) + '</span>' : '') + '</td></tr>';
+        var paidCell = o.status === 'paid' ? esc(dt(o.paidAt)) + (o.paidManually ? '<br><span class="muted">ručně</span>' : '')
+          : o.paidAmount ? czk(o.paidAmount) + '<br><span class="muted">z ' + czk(o.total) + '</span>' : '—';
+        return '<tr data-vs="' + esc(o.number) + '"><td><strong>' + esc(o.number) + '</strong></td><td>' + esc(dt(o.createdAt)) + '</td><td>' + esc(o.customer.name) + '<br><span class="muted">' + esc(o.customer.email) + '</span></td><td>' + items + '</td><td class="num">' + czk(o.total) + '</td><td>' + badge(o.status) + '</td><td>' + paidCell + '</td><td>' + esc(srcLabel(o.source && o.source.src)) + (o.source && o.source.camp ? '<br><span class="muted">' + esc(o.source.camp) + '</span>' : '') + '</td></tr>';
       }), 'Žádné objednávky.');
   }
   $('[data-search]').addEventListener('input', renderOrders);
   $('[data-filter-status]').addEventListener('change', renderOrders);
+  $('[data-filter-when]').addEventListener('change', renderOrders);
   $('[data-orders]').addEventListener('click', function (e) {
     var tr = e.target.closest('tr[data-vs]');
     if (tr) openOrder(tr.getAttribute('data-vs'));

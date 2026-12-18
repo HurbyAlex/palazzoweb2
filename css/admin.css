@@ -127,6 +127,10 @@ a { color: var(--green-text); }
 .table tr:last-child td { border-bottom: 0; }
 .table .num { text-align: right; white-space: nowrap; }
 .table--click tbody tr { cursor: pointer; }
+.table .sum-row td { font-weight: 700; border-top: 2px solid var(--border); border-bottom: 0; background: #fbf6ec; cursor: default; }
+.table .older { color: #8a5a12; }
+.orders-sum { margin: 0 0 12px; color: var(--muted); }
+.orders-sum strong { color: var(--ink, inherit); }
 .table--click tbody tr:hover td { background: #fffaf0; }
 .table .empty { padding: 24px; text-align: center; color: var(--muted); }
 .badge { display: inline-block; padding: .1rem .6rem; border-radius: 999px; font-size: .85rem; white-space: nowrap; }
