@@ -125,6 +125,11 @@ module.exports = async function handler(req, res) {
       return send(res, 200, { ok: true });
     }
 
+    if (action === 'pairPayment') {
+      const r = await fio.pairUnmatched(String(b.id || ''), String(b.vs || ''), BY);
+      return send(res, 200, r);
+    }
+
     const o = await orders.getOrder(String(b.vs || ''));
     if (!o) return send(res, 404, { ok: false, error: 'Objednávka nenalezena' });
 
@@ -145,6 +150,11 @@ module.exports = async function handler(req, res) {
     } else if (action === 'cancel') {
       if (o.status === 'cancelled') return send(res, 400, { ok: false, error: 'Objednávka už je stornovaná' });
       await orders.cancelOrder(o, { by: BY, reason: String(b.reason || '').slice(0, 200) });
+    } else if (action === 'issueResolved') {
+      // přeplatek apod. vyřešen (vráceno / domluveno) – zmizí z Chyb v platbách
+      o.issueResolvedAt = new Date().toISOString();
+      orders.addHistory(o, 'Chyba v platbě vyřešena' + (b.text ? ': ' + String(b.text).trim().slice(0, 200) : ''), BY);
+      await orders.saveOrder(o);
     } else if (action === 'note') {
       const text = String(b.text || '').trim().slice(0, 500);
       if (!text) return send(res, 400, { ok: false, error: 'Prázdná poznámka' });

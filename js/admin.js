@@ -108,6 +108,7 @@
     var d = state.data;
     renderStatus(d);
     renderKpis(d);
+    renderIssues(d);
     renderCharts(d);
     renderTypes(d);
     renderPeriod();
@@ -123,6 +124,167 @@
   function chip(label, ok, warn) {
     return '<span class="chip' + (ok ? '' : warn ? ' chip--warn' : ' chip--off') + '">' + esc(label) + '</span>';
   }
+  /* ---------- Chyby v platbách (nedoplatky, přeplatky, nespárované platby) ---------- */
+  var plainLow = function (s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); };
+  function nameMatch(a, b) {
+    var words = function (s) { return plainLow(s).split(/[^a-z]+/).filter(function (w) { return w.length >= 3; }); };
+    var tb = words(b);
+    return words(a).some(function (w) { return tb.indexOf(w) !== -1; });
+  }
+  function vsClose(a, b) {
+    a = String(a || '').replace(/\D/g, '');
+    b = String(b || '');
+    if (a.length !== 10 || b.length !== 10 || a === b) return false;
+    var n = 0;
+    for (var i = 0; i < 10; i++) if (a.charAt(i) !== b.charAt(i)) n++;
+    return n <= 2;
+  }
+  function pairCandidates(p, d) {
+    // objednávka vytvořená až po příchodu platby k ní patřit nemůže
+    return d.orders.filter(function (o) { return (o.status === 'pending' || o.status === 'partial') && !(p.at && o.createdAt > p.at); }).map(function (o) {
+      var why = [];
+      var s = 0;
+      if (Math.abs(o.total - (o.paidAmount || 0) - p.amount) < 0.01) { s += 2; why.push('sedí částka'); }
+      if (vsClose(p.vs, o.number)) { s += 3; why.push('skoro stejný VS'); }
+      if (nameMatch(p.name, o.customer.name) || (o.company && nameMatch(p.name, o.company.name))) { s += 2; why.push('sedí jméno'); }
+      return { o: o, s: s, why: why };
+    }).filter(function (c) { return c.s >= 2 && c.why[0] !== 'sedí jméno'; })
+      .sort(function (a, b) { return b.s - a.s || (a.o.createdAt < b.o.createdAt ? 1 : -1); }).slice(0, 3);
+  }
+  function paymentIssues(d) {
+    var byNum = {};
+    d.orders.forEach(function (o) { byNum[o.number] = o; });
+    var list = [];
+    d.orders.forEach(function (o) {
+      var pays = o.payments || [];
+      var last = pays.length ? pays[pays.length - 1] : null;
+      if (o.status === 'partial') list.push({ kind: 'under', o: o, amount: o.total - (o.paidAmount || 0), at: (last && last.at) || o.paidAt || (last ? last.date : o.createdAt) });
+      else if (o.status === 'paid' && (o.paidAmount || 0) > o.total + 0.5 && !o.issueResolvedAt) list.push({ kind: 'over', o: o, amount: o.paidAmount - o.total, at: o.paidAt });
+    });
+    (d.unmatched || []).forEach(function (p) {
+      var m = /Objednávka (\d+) už je (zaplacená|stornovaná)/.exec(p.reason || '');
+      if (m) list.push({ kind: m[2] === 'zaplacená' ? 'double' : 'cancelled', p: p, o: byNum[m[1]], amount: p.amount, at: p.at || p.date });
+      else if (/Jiná měna/.test(p.reason || '')) list.push({ kind: 'currency', p: p, o: byNum[String(p.vs || '').replace(/\D/g, '')], amount: p.amount, at: p.at || p.date });
+      else list.push({ kind: 'unpaired', p: p, amount: p.amount, at: p.at || p.date, cands: pairCandidates(p, d) });
+    });
+    return list.sort(function (a, b) { return String(a.at) < String(b.at) ? 1 : -1; });
+  }
+  var ISSUE = {
+    under: ['Nedoplatek', 'under'], over: ['Přeplatek', 'over'], double: ['Zaplaceno dvakrát', 'over'], cancelled: ['Platba za storno', 'over'],
+    currency: ['Jiná měna', 'under'], unpaired: ['Nespárovaná platba', 'unpaired']
+  };
+  function contactCell(o) {
+    if (!o) return '—';
+    var c = o.customer || {};
+    return esc(c.name) + (c.email ? '<br><a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>' : '') + (c.phone ? '<br><a href="tel:' + esc(String(c.phone).replace(/\s/g, '')) + '">' + esc(c.phone) + '</a>' : '');
+  }
+  function pairButtons(x) {
+    var p = x.p;
+    return (x.cands || []).map(function (c) {
+      return '<button class="a-btn a-btn--gold" data-iss="pair" data-id="' + esc(p.id) + '" data-vs="' + esc(c.o.number) + '" title="' + esc(c.why.join(', ')) + '">Spárovat s ' + esc(c.o.number) + ' · ' + esc((c.o.customer.name || '').split(' ').slice(-1)[0]) + '</button>' +
+        '<small class="muted iss-why">' + esc(c.why.join(', ')) + ' · ' + czk(c.o.total) + '</small>';
+    }).join('') + '<button class="a-btn" data-iss="pairAsk" data-id="' + esc(p.id) + '">Spárovat s jinou objednávkou…</button>' +
+      '<button class="a-btn" data-iss="dismiss" data-id="' + esc(p.id) + '">Skrýt</button>';
+  }
+  function issueRow(x) {
+    var o = x.o;
+    var p = x.p;
+    var tag = ISSUE[x.kind];
+    var when = x.at ? (String(x.at).length > 10 ? dt(x.at) : fmtDay(x.at)) : '';
+    var what = '';
+    var notice = '—';
+    var acts = '';
+    if (x.kind === 'under') {
+      what = 'Přišlo ' + czk(o.paidAmount) + ' z ' + czk(o.total) + ' – chybí <strong>' + czk(x.amount) + '</strong>';
+      notice = (o.reminders ? 'Výzva k doplacení odeslána ' + o.reminders + '× (naposledy ' + esc(dt(o.remindedAt)) + ')' : 'Výzva zatím neodeslána') +
+        (o.nextAuto ? '<br><span class="muted">' + (o.nextAuto.step === 'hotel' ? 'Pak upozornění hotelu: ' : 'Další automaticky: ') + esc(dt(o.nextAuto.at)) + '</span>' : '');
+      acts = '<button class="a-btn a-btn--gold" data-iss="remind" data-vs="' + esc(o.number) + '">Poslat výzvu k doplacení</button>' +
+        '<button class="a-btn" data-iss="paid" data-vs="' + esc(o.number) + '">Uznat jako zaplacené</button>';
+    } else if (x.kind === 'over') {
+      what = 'Přišlo ' + czk(o.paidAmount) + ', cena ' + czk(o.total) + ' – přeplatek <strong>' + czk(x.amount) + '</strong> (vrátit nebo domluvit)';
+      acts = '<button class="a-btn" data-iss="resolved" data-vs="' + esc(o.number) + '">Vyřešeno</button>';
+    } else if (x.kind === 'double' || x.kind === 'cancelled') {
+      what = (x.kind === 'double' ? 'Objednávka už byla zaplacená a přišla další platba ' : 'Platba za stornovanou objednávku ') + '<strong>' + czk(p.amount) + '</strong> – vrátit nebo domluvit další voucher';
+      acts = '<button class="a-btn" data-iss="dismiss" data-id="' + esc(p.id) + '">Vyřešeno</button>';
+    } else if (x.kind === 'currency') {
+      what = 'Platba v jiné měně: <strong>' + esc(p.amount + ' ' + (p.currency || '')) + '</strong> – zkontrolujte ručně';
+      acts = '<button class="a-btn" data-iss="dismiss" data-id="' + esc(p.id) + '">Vyřešeno</button>';
+    } else {
+      what = 'Platba <strong>' + czk(p.amount) + '</strong> od ' + esc(p.name || 'neznámého plátce') + ', VS ' + esc(p.vs || '—') + (p.message ? '<br><span class="muted">' + esc(p.message) + '</span>' : '') +
+        '<br><span class="muted">' + esc(p.reason || '') + '</span>';
+      acts = pairButtons(x);
+    }
+    var orderCell = o ? '<a href="#" data-open="' + esc(o.number) + '">' + esc(o.number) + '</a><br><span class="muted">objednáno ' + esc(dt(o.createdAt)) + '</span>' : '<span class="muted">nepřiřazeno</span>';
+    var who = x.kind === 'unpaired' ? esc(p.name || '—') + '<br><span class="muted">účet ' + esc(p.account || '—') + '</span>' : contactCell(o);
+    return '<tr><td><span class="iss-tag iss-tag--' + tag[1] + '">' + tag[0] + '</span><br><span class="muted">' + esc(when) + '</span></td><td>' + who + '</td><td>' + orderCell + '</td><td>' + what + '</td><td>' + notice + '</td><td class="iss-acts">' + acts + '</td></tr>';
+  }
+  function renderIssues(d) {
+    var list = paymentIssues(d);
+    var wrap = $('[data-issues-wrap]');
+    wrap.hidden = !list.length;
+    $('[data-issues-count]').textContent = list.length;
+    var unpaired = list.filter(function (x) { return x.kind === 'unpaired'; });
+    var under = list.filter(function (x) { return x.kind === 'under'; });
+    var info = [];
+    if (under.length) info.push('Nedoplatky: ' + objednavek(under.length) + ', chybí ' + czk(sumAmount(under)) + '.');
+    if (unpaired.length) info.push('Nespárované platby: ' + czk(sumAmount(unpaired)) + ' – po spárování se započítají do tržeb a zákazníkovi odejdou vouchery.');
+    $('[data-issues-info]').textContent = info.join(' ');
+    table($('[data-issues]'), [{ t: 'Co' }, { t: 'Klient' }, { t: 'Objednávka' }, { t: 'Co je špatně' }, { t: 'Upozornění' }, { t: '' }], list.map(issueRow), 'Žádné chyby v platbách.');
+  }
+  function onIssueClick(e) {
+    var link = e.target.closest('[data-open]');
+    if (link) { e.preventDefault(); return openOrder(link.getAttribute('data-open')); }
+    var b = e.target.closest('[data-iss]');
+    if (!b) return;
+    var kind = b.getAttribute('data-iss');
+    var vs = b.getAttribute('data-vs');
+    var id = b.getAttribute('data-id');
+    var d = state.data;
+    if (kind === 'pairAsk') {
+      vs = String(prompt('Číslo objednávky (VS), ke které platba patří:', '') || '').replace(/\D/g, '');
+      if (!vs) return;
+      kind = 'pair';
+    }
+    var o = vs ? d.orders.filter(function (x) { return x.number === vs; })[0] : null;
+    var p = id ? (d.unmatched || []).filter(function (x) { return String(x.id) === id; })[0] : null;
+    if (kind === 'pair' && !o) return flash('Objednávka ' + vs + ' neexistuje.', true);
+    if (kind === 'pair' && o.status !== 'pending' && o.status !== 'partial') return flash('Objednávka ' + vs + ' už je zaplacená nebo stornovaná.', true);
+    if ((kind !== 'dismiss' && !o) || ((kind === 'pair' || kind === 'dismiss') && !p)) return flash('Údaje se mezitím změnily – klikněte na Obnovit.', true);
+    var body;
+    var done;
+    if (kind === 'pair') {
+      var rest = o.total - (o.paidAmount || 0);
+      if (!confirm('Spárovat platbu ' + czk(p.amount) + ' od ' + (p.name || 'neznámého plátce') + ' s objednávkou ' + o.number + ' (' + o.customer.name + ', ' + czk(o.total) + ')?\n\n' +
+        (p.amount + 0.001 >= rest ? 'Objednávka tím bude zaplacená – zákazníkovi (' + o.customer.email + ') se hned vystaví a pošlou vouchery.' : 'Pořád bude chybět ' + czk(rest - p.amount) + ' – objednávka zůstane částečně zaplacená.'))) return;
+      body = { action: 'pairPayment', id: id, vs: vs };
+      done = 'Platba spárována s objednávkou ' + vs + '.';
+    } else if (kind === 'dismiss') {
+      if (!confirm('Skrýt platbu ' + czk(p.amount) + ' od ' + (p.name || 'neznámého plátce') + ' z chyb? Do tržeb se nezapočítá.')) return;
+      body = { action: 'dismissUnmatched', id: id };
+      done = 'Hotovo.';
+    } else if (kind === 'remind') {
+      if (!confirm('Poslat zákazníkovi (' + o.customer.email + ') výzvu k doplacení ' + czk(o.total - (o.paidAmount || 0)) + ' s QR kódem?' + (o.remindedAt ? '\nPoslední výzva: ' + dt(o.remindedAt) : ''))) return;
+      body = { action: 'paymentReminder', vs: vs };
+      done = 'Výzva k doplacení odeslána.';
+    } else if (kind === 'paid') {
+      if (!confirm('Uznat objednávku ' + vs + ' jako zaplacenou, i když chybí ' + czk(o.total - (o.paidAmount || 0)) + '? Zákazníkovi se hned vystaví a pošlou vouchery.')) return;
+      body = { action: 'markPaid', vs: vs };
+      done = 'Objednávka označena jako zaplacená, vouchery odeslány.';
+    } else if (kind === 'resolved') {
+      var text = prompt('Jak se to vyřešilo? (např. vráceno na účet 18. 12.)', '');
+      if (text === null) return;
+      body = { action: 'issueResolved', vs: vs, text: text };
+      done = 'Označeno jako vyřešené.';
+    } else return;
+    b.disabled = true;
+    action(body).then(function (r) {
+      if (!r.ok) { b.disabled = false; return flash(r.error || 'Nepodařilo se.', true); }
+      flash(done);
+      load();
+    }).catch(function () { b.disabled = false; flash('Nepodařilo se.', true); });
+  }
+  $('[data-issues]').addEventListener('click', onIssueClick);
+
   function renderStatus(d) {
     var c = d.config;
     var f = d.fioLast;
@@ -282,7 +444,7 @@
       var got = 0;
       pays.forEach(function (p, i) {
         if (p.currency && p.currency !== 'CZK') return;
-        var at = exact ? hist[i].at : i === pays.length - 1 && o.paidAt ? o.paidAt : null;
+        var at = p.at || (exact ? hist[i].at : i === pays.length - 1 && o.paidAt ? o.paidAt : null);
         var amount = Number(p.amount) || 0;
         got += amount;
         out.push({ o: o, c: c, p: at ? prg(at) : { day: p.date, hm: '', h: 12 }, amount: amount, part: !(o.status === 'paid' && i === pays.length - 1), manual: false });
@@ -674,7 +836,9 @@
       (f.ok ? 'v pořádku · pohybů ' + num(f.fetched) + ', nových příchozích ' + num(f.new) + ', spárováno ' + num(f.matched) + (f.ignored ? ', jiných plateb ' + num(f.ignored) : '') + (f.svetObru ? ', Svět obrů ' + num(f.svetObru) : '') + (f.partial ? ', částečných ' + num(f.partial) : '') + (f.unmatched ? ', nespárováno ' + num(f.unmatched) : '') : '<span style="color:#a13d3d">chyba: ' + esc(f.error) + '</span>') + '</p>';
     table($('[data-unmatched]'), [{ t: 'Datum' }, { t: 'Částka', num: 1 }, { t: 'Plátce' }, { t: 'VS' }, { t: 'Zpráva' }, { t: 'Důvod' }, { t: '' }],
       d.unmatched.map(function (p) {
-        return '<tr><td>' + esc(p.date) + '</td><td class="num">' + czk(p.amount) + '</td><td>' + esc(p.name) + '<br><span class="muted">' + esc(p.account) + '</span></td><td>' + esc(p.vs || '—') + '</td><td>' + esc(p.message || '') + '</td><td>' + esc(p.reason) + '</td><td><button class="a-btn" data-dismiss="' + esc(p.id) + '">Skrýt</button></td></tr>';
+        var pairable = !/už je (zaplacená|stornovaná)|Jiná měna/.test(p.reason || '');
+        return '<tr><td>' + esc(p.date) + '</td><td class="num">' + czk(p.amount) + '</td><td>' + esc(p.name) + '<br><span class="muted">' + esc(p.account) + '</span></td><td>' + esc(p.vs || '—') + '</td><td>' + esc(p.message || '') + '</td><td>' + esc(p.reason) + '</td><td class="iss-acts">' +
+          (pairable ? pairButtons({ p: p, cands: pairCandidates(p, d) }) : '<button class="a-btn" data-iss="dismiss" data-id="' + esc(p.id) + '">Skrýt</button>') + '</td></tr>';
       }), 'Žádné nespárované platby.');
     renderSvetObru(d.svetObru || { items: [], total: 0 });
   }
@@ -695,6 +859,7 @@
     if (!confirm('Skrýt všechny nespárované platby?')) return;
     action({ action: 'dismissAllUnmatched' }).then(load);
   });
+  $('[data-unmatched]').addEventListener('click', onIssueClick);
   $('[data-unmatched]').addEventListener('click', function (e) {
     var b = e.target.closest('[data-dismiss]');
     if (!b) return;

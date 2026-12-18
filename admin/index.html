@@ -58,6 +58,14 @@
       <!-- Přehled -->
       <section data-panel="prehled">
         <div class="kpis" data-kpis></div>
+        <div class="card card--flush issues" data-issues-wrap hidden>
+          <div class="card__pad">
+            <h2>Chyby v platbách <span class="pill pill--warn" data-issues-count></span></h2>
+            <p class="muted">Nedoplatky, přeplatky a platby, které se nepodařilo přiřadit k objednávce. Klienta upozorněte tlačítkem (pošle e-mail s QR kódem na zbývající částku) nebo zavolejte. Po vyřešení položka zmizí.</p>
+            <p data-issues-info></p>
+          </div>
+          <div class="table-wrap"><table class="table" data-issues></table></div>
+        </div>
         <div class="grid2">
           <div class="card">
             <h2>Objednávky za posledních 30 dní</h2>
@@ -163,13 +171,13 @@
         </div>
         <div class="card">
           <h2>Nespárované platby</h2>
-          <p class="muted">Příchozí platby, které vypadají jako platba za voucher, ale nepodařilo se je přiřadit k objednávce (chybí nebo nesedí variabilní symbol, objednávka už byla zaplacená apod.). Ostatní platby na účet se ignorují. Pokud platba patří k objednávce, otevřete objednávku a označte ji jako zaplacenou.</p>
+          <p class="muted">Příchozí platby, které vypadají jako platba za voucher, ale nepodařilo se je přiřadit k objednávce (chybí nebo nesedí variabilní symbol, objednávka už byla zaplacená apod.). Ostatní platby na účet se ignorují. Pokud platba patří k objednávce, spárujte ji tlačítkem – systém navrhne objednávky podle částky, jména a podobného VS. Platba se pak započítá do tržeb a zákazníkovi odejdou vouchery.</p>
           <div class="table-wrap"><table class="table" data-unmatched></table></div>
           <p><button type="button" class="a-btn" id="dismiss-all" hidden>Skrýt všechny</button></p>
         </div>
         <details class="card so-card" data-so-wrap>
           <summary><h2>Svět obrů (skryté) <span class="pill" data-so-count></span></h2></summary>
-          <p class="muted">Platby za vstupenky a poukazy do parku Svět obrů (svetobru.cz). Chodí na stejný účet, ale páruje je a vstupenky vydává web Světa obrů – tady se s nimi nic nedělá: nejsou mezi nespárovanými, neposílá se k nim e-mail a nikam se nepárují. Poznají se podle zprávy pro příjemce („SVET OBRU…“, „VSTUPENKY SO-…“, „POUKAZ SO-…“). Platba s variabilním symbolem objednávky Palazzo sem nikdy nepatří.</p>
+          <p class="muted">Platby za vstupenky a poukazy do parku Svět obrů (svetobru.cz). Chodí na stejný účet, ale páruje je a vstupenky vydává web Světa obrů – tady se s nimi nic nedělá: nejsou mezi nespárovanými, neposílá se k nim e-mail a nikam se nepárují. Poznají se podle zprávy pro příjemce („SVET OBRU…“, „VSTUPENKY SO-…“, „POUKAZ SO-…“) nebo podle variabilního symbolu ve tvaru RRMMDD + 4 číslice, kde datum je den platby nebo až 7 dní před ním (tak čísluje objednávky Svět obrů). Platba s variabilním symbolem objednávky Palazzo sem nikdy nepatří.</p>
           <div data-so-info></div>
           <div class="table-wrap"><table class="table" data-svetobru></table></div>
         </details>

@@ -130,6 +130,16 @@ a { color: var(--green-text); }
 .table .sum-row td { font-weight: 700; border-top: 2px solid var(--border); border-bottom: 0; background: #fbf6ec; cursor: default; }
 .table .older { color: #8a5a12; }
 .orders-sum { margin: 0 0 12px; color: var(--muted); }
+.issues { border-color: #e8a33d; }
+.issues h2 { display: flex; align-items: center; gap: 8px; }
+.issues [data-issues-info]:empty { display: none; }
+.iss-tag { display: inline-block; padding: .15rem .55rem; border-radius: 999px; font-size: .8rem; font-weight: 600; white-space: nowrap; }
+.iss-tag--under { background: #ffe3c4; color: #8a4a10; }
+.iss-tag--over { background: #f9d9d6; color: #8a2a1f; }
+.iss-tag--unpaired { background: #fff2d6; color: #7a5410; }
+.iss-acts { min-width: 190px; }
+.iss-acts .a-btn { display: block; width: 100%; margin: 0 0 4px; white-space: normal; text-align: left; }
+.iss-why { display: block; margin: -2px 0 8px; font-size: .8rem; }
 .orders-sum strong { color: var(--ink, inherit); }
 .table--click tbody tr:hover td { background: #fffaf0; }
 .table .empty { padding: 24px; text-align: center; color: var(--muted); }
