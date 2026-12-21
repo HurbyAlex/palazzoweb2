@@ -14,6 +14,25 @@ const meta = require('../../lib/meta');
 const reminders = require('../../lib/reminders');
 const backup = require('../../lib/backup');
 
+/* AI asistent: zapnuto/vypnuto a počty dotazů za posledních 7 dní (bez obsahu konverzací) */
+async function assistantInfo() {
+  const days = [];
+  for (let i = 0; i < 7; i++) days.push(pragueDay(new Date(Date.now() - i * 86400000)));
+  const r = await store.pipeline([['GET', 'assistant:off']].concat(days.map((d) => ['HGETALL', 'assistant:stats:' + d])));
+  const sum = {};
+  r.slice(1).forEach((arr) => {
+    const o = store.toObject(arr);
+    Object.keys(o).forEach((k) => { sum[k] = (sum[k] || 0) + (Number(o[k]) || 0); });
+  });
+  return {
+    configured: Boolean(process.env.ANTHROPIC_API_KEY),
+    model: process.env.ASSISTANT_MODEL || 'claude-opus-5-5',
+    off: r[0] === '1',
+    today: store.toObject(r[1]),
+    week: sum
+  };
+}
+
 function stats(list) {
   const s = {
     count: list.length,
@@ -73,7 +92,7 @@ module.exports = async function handler(req, res) {
   };
   if (!config.database) return send(res, 200, { ok: true, config, orders: [], stats: stats([]), metrics: null, unmatched: [], svetObru: { items: [], total: 0 }, fioLast: null });
   try {
-    const [list, m, unmatchedRaw, fioLast, remindersLast, backupLast, backupLastOk, fioLastOk, soRaw, soLen, soSweep] = await Promise.all([
+    const [list, m, unmatchedRaw, fioLast, remindersLast, backupLast, backupLastOk, fioLastOk, soRaw, soLen, soSweep, assistant] = await Promise.all([
       orders.listOrders(1000),
       metrics.getMetrics(30),
       store.cmd('LRANGE', 'payments:unmatched', 0, 999),
@@ -84,7 +103,8 @@ module.exports = async function handler(req, res) {
       store.getJSON('fio:lastOk'),
       store.cmd('LRANGE', fio.SVETOBRU_KEY, 0, 199),
       store.cmd('LLEN', fio.SVETOBRU_KEY),
-      store.getJSON('svetobru:lastSweep')
+      store.getJSON('svetobru:lastSweep'),
+      assistantInfo().catch(() => null)
     ]);
     // Platby parku Svět obrů se mezi nespárovanými nezobrazují ani nepočítají – i ty,
     // které ještě nestihl odložit Cron (hideSvetObruUnmatched). Platba s VS objednávky Palazzo zůstává.
@@ -119,7 +139,8 @@ module.exports = async function handler(req, res) {
       fioLastOk,
       remindersLast,
       backupLast,
-      backupLastOk
+      backupLastOk,
+      assistant
     });
   } catch (e) {
     console.error('ADMIN_DATA_FAILED', e.message);

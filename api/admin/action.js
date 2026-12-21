@@ -111,6 +111,12 @@ module.exports = async function handler(req, res) {
       return send(res, 200, { ok: true, to: r.to, summary: r.summary });
     }
 
+    if (action === 'assistantToggle') {
+      const off = Boolean(b.off);
+      if (off) await store.cmd('SET', 'assistant:off', '1'); else await store.cmd('DEL', 'assistant:off');
+      return send(res, 200, { ok: true, off });
+    }
+
     if (action === 'dismissAllUnmatched') {
       // Platby Světa obrů se nemažou – nejdřív se odloží stranou (lib/fio.js)
       await fio.hideSvetObruUnmatched();

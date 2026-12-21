@@ -127,6 +127,18 @@ V administraci (Vouchery) lze zobrazit ukázkové PDF a poslat si ukázkový e-m
 - Proměnné: `META_CAPI_TOKEN` (povinné pro CAPI, Sensitive), volitelně `META_PIXEL_ID`, `META_GRAPH_VERSION` (výchozí v23.0),
   `META_TEST_EVENT_CODE`. V administraci (Návštěvnost a sítě) je tlačítko „Poslat testovací událost“.
 
+## AI asistent na webu
+
+- Tlačítko „Zeptejte se“ (vpravo dole, na mobilu vlevo dole) otevře chat. Odpovídá model Claude od Anthropicu
+  přes `api/assistant.js`; pokyny a fakta jsou v `lib/assistant-prompt.js`, ceny a obsah balíčků se berou
+  z `js/catalog.js`. Při změně podmínek, platnosti nebo kontaktů upravte i `lib/assistant-prompt.js`.
+- Asistent smí odpovídat jen o cenách, obsahu voucherů, platnosti, termínech, platbě, doručení a stornu.
+  Co ve faktech není, nevymýšlí a odkazuje na telefon +420 777 268 888 / rezervace@palazzo-d-este.cz.
+- Zapíná se proměnnou `ANTHROPIC_API_KEY` (po přidání nové nasazení). V administraci (Návštěvnost a sítě →
+  AI asistent) jde okamžitě vypnout/zapnout a jsou tam denní počty dotazů. Obsah konverzací se neukládá.
+- Ochrana: jen dotazy z tohoto webu, 15 dotazů / 10 min a 60 / den z jedné IP, celkový denní strop
+  `ASSISTANT_DAILY_LIMIT`. Při výpadku nebo odmítnutí dostane návštěvník odkaz na telefon.
+
 ## Odpočet slevy
 
 `js/countdown.js` – banner „Vánoční sleva až 70 % končí za HH:MM:SS“ nad nabídkou balíčků a hodnotového voucheru
@@ -195,6 +207,8 @@ Když by cokoliv vypadlo (Vercel, databáze, účet), web jde spustit jinde ze t
 | `META_PIXEL_ID`, `META_GRAPH_VERSION`, `META_TEST_EVENT_CODE`, `META_ACCESS_TOKEN` | ne | jen při změně pixelu / testování |
 | `BACKUP_EMAIL` | ne | kam chodí denní záloha (víc adres oddělte čárkou) |
 | `AUTO_REMINDERS` | ne | `off` vypne automatické připomínky platby |
+| `ANTHROPIC_API_KEY` | ne | AI asistent na webu – Claude Console (platform.claude.com) → API Keys; ve Vercelu jako Sensitive. Bez něj se asistent nezobrazí. |
+| `ASSISTANT_MODEL`, `ASSISTANT_DAILY_LIMIT` | ne | model asistenta (výchozí `claude-opus-5-5`, levnější `claude-haiku-5-5`) a strop dotazů za den (výchozí 2000) |
 | `PORT`, `DISABLE_CRON` | ne | jen pro `npm start` mimo Vercel |
 
 Tajné hodnoty uchovávejte ve správci hesel – ve Vercelu se citlivé proměnné zpětně zobrazit nedají.

@@ -116,6 +116,7 @@
     renderPayments(d);
     renderVouchers(d);
     renderMarketing(d);
+    renderAssistant(d);
     var pending = d.stats.byStatus.pending.count + (d.stats.byStatus.partial ? d.stats.byStatus.partial.count : 0);
     var pc = $('[data-count-pending]'); pc.textContent = pending; pc.hidden = !pending;
     var uc = $('[data-count-unmatched]'); uc.textContent = d.unmatched.length; uc.hidden = !d.unmatched.length;
@@ -977,6 +978,42 @@
       ? '<p class="muted">Napojení na Meta je nastavené.</p>'
       : '<p class="muted">Statistiky samotných účtů (sledující, dosah příspěvků) lze doplnit napojením na Meta Graph API – je potřeba přístupový token stránky Facebook a propojený Instagram Business účet.</p>';
   }
+
+  /* AI asistent na webu */
+  function renderAssistant(d) {
+    var a = d.assistant;
+    var box = $('[data-assistant-info]');
+    var btn = $('[data-assistant-toggle]');
+    if (!a) { box.innerHTML = '<p class="muted">Údaje o asistentovi se nepodařilo načíst.</p>'; btn.hidden = true; return; }
+    var t = a.today || {}, w = a.week || {};
+    var n = function (v) { return num(Number(v) || 0); };
+    var errs = function (o) { return (Number(o.errors) || 0) + (Number(o.err_api) || 0) + (Number(o.err_auth) || 0) + (Number(o.err_ratelimit) || 0); };
+    var state = !a.configured
+      ? '<div class="warn">Asistent je vypnutý – ve Vercelu chybí proměnná ANTHROPIC_API_KEY. Po jejím přidání a novém nasazení se na webu objeví tlačítko „Zeptejte se“.</div>'
+      : a.off
+        ? '<div class="warn">Asistent je <strong>vypnutý</strong> – na webu se nezobrazuje.</div>'
+        : '<p>Asistent je <strong>zapnutý</strong> – na webu je tlačítko „Zeptejte se“ (model ' + esc(a.model) + ').</p>';
+    box.innerHTML = state +
+      '<p>Dnes: <strong>' + n(t.answers) + '</strong> odpovědí' + (errs(t) ? ', chyby: ' + n(errs(t)) : '') + (Number(t.refusals) ? ', odmítnuto: ' + n(t.refusals) : '') +
+      ' · 7 dní: <strong>' + n(w.answers) + '</strong> odpovědí' + (errs(w) ? ', chyby: ' + n(errs(w)) : '') + '.</p>' +
+      (Number(t.err_auth) ? '<div class="warn">Anthropic odmítl API klíč – zkontrolujte ANTHROPIC_API_KEY ve Vercelu.</div>' : '') +
+      '<p class="muted">Asistent odpovídá jen o cenách, obsahu voucherů, platnosti a termínech; co neví, odkazuje na telefon +420 777 268 888. Obsah konverzací se neukládá, počítají se jen dotazy.</p>';
+    btn.hidden = !a.configured;
+    btn.textContent = a.off ? 'Zapnout asistenta' : 'Vypnout asistenta';
+    btn.dataset.off = a.off ? '0' : '1';
+  }
+
+  $('[data-assistant-toggle]').addEventListener('click', function () {
+    var btn = this;
+    var off = btn.dataset.off === '1';
+    if (off && !confirm('Vypnout AI asistenta na webu? Tlačítko zmizí do minuty.')) return;
+    btn.disabled = true;
+    action({ action: 'assistantToggle', off: off }).then(function (r) {
+      if (!r.ok) { flash(r.error || 'Změna se nezdařila.', true); return; }
+      flash(off ? 'Asistent je vypnutý.' : 'Asistent je zapnutý.');
+      if (state.data && state.data.assistant) { state.data.assistant.off = r.off; renderAssistant(state.data); }
+    }).finally(function () { btn.disabled = false; });
+  });
 
   $('#meta-test-form').addEventListener('submit', function (e) {
     e.preventDefault();

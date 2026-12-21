@@ -166,7 +166,8 @@
   ],
   "functions": {
     "api/**/*.js": {
-      "includeFiles": "assets/**"
+      "includeFiles": "assets/**",
+      "maxDuration": 60
     }
   }
 }
