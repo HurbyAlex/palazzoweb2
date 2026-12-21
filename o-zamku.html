@@ -38,11 +38,22 @@
    "logo": "https://www.palazzo-d-este.cz/img/erb-zlaty.png",
    "email": "rezervace@palazzo-d-este.cz",
    "telephone": "+420 777 268 888",
+   "legalName": "Palazzo d'Este Group s.r.o.",
    "identifier": {
     "@type": "PropertyValue",
     "propertyID": "IČO",
     "value": "23966386"
-   }
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Chlum u Třeboně 1",
+    "postalCode": "378 04",
+    "addressLocality": "Chlum u Třeboně",
+    "addressCountry": "CZ"
+   },
+   "sameAs": [
+    "https://ares.gov.cz/ekonomicke-subjekty?ico=23966386"
+   ]
   },
   {
    "@type": "Hotel",
@@ -199,7 +210,7 @@
   <header class="header">
     <div class="container header__inner">
       <a href="index.html" class="logo" aria-label="Palazzo d'Este – hlavní stránka">
-        <img class="logo__erb" src="img/erb-svetly.png" alt="" width="34" height="40">
+        <img class="logo__erb" src="img/erb-svetly-sm.png" alt="" width="34" height="40">
         <span class="logo__text">
           <span class="logo__name">Palazzo d'Este</span>
           <span class="logo__tag">Zámecký hotel &amp; Wellness</span>
@@ -261,8 +272,8 @@
           <a href="#historie" class="btn btn--green">Projít historii zámku <svg class="icon"><use href="#i-arrow"/></svg></a>
         </div>
         <div class="split__media collage collage--tall">
-          <picture><source srcset="img/chodba.avif" type="image/avif"><img class="collage__main" src="img/chodba.jpg" alt="Zámecká chodba s lustry" width="1086" height="1448"></picture>
-          <picture><source srcset="img/pokoj2.avif" type="image/avif"><img class="collage__small" src="img/pokoj2.jpg" alt="Zámecký pokoj" width="960" height="720" loading="lazy"></picture>
+          <picture><source srcset="img/chodba-560.avif 560w, img/chodba-760.avif 760w, img/chodba.avif 1086w" sizes="(max-width: 860px) 94vw, 560px" type="image/avif"><img class="collage__main" src="img/chodba.jpg" alt="Zámecká chodba s lustry" width="1086" height="1448" loading="lazy" decoding="async"></picture>
+          <picture><source srcset="img/pokoj2-420.avif 420w, img/pokoj2.avif 960w" sizes="(max-width: 860px) 36vw, 280px" type="image/avif"><img class="collage__small" src="img/pokoj2.jpg" alt="Zámecký pokoj" width="960" height="720" loading="lazy"></picture>
         </div>
       </div>
     </section>
@@ -450,7 +461,7 @@
   <footer class="footer" id="kontakt">
     <div class="container footer__grid">
       <div class="footer__brand">
-        <img src="img/erb-zlaty.png" alt="" width="50" height="60">
+        <img src="img/erb-zlaty-sm.png" alt="" width="50" height="60">
         <p class="logo__name">Palazzo d'Este</p>
         <p class="logo__tag">Zámecký hotel &amp; Wellness</p>
         <address>Chlum u Třeboně 1<br>378&nbsp;04 Chlum u&nbsp;Třeboně<br>Česká republika</address>

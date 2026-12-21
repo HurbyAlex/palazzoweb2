@@ -56,7 +56,7 @@
     bar.innerHTML =
       '<div class="cookie-bar__inner">' +
         '<div class="cookie-bar__text">' +
-          (modal ? '<img class="cookie-bar__erb" src="img/erb-zlaty.png" alt="" width="46" height="54">' : '') +
+          (modal ? '<img class="cookie-bar__erb" src="img/erb-zlaty-sm.png" alt="" width="46" height="54">' : '') +
           '<p class="cookie-bar__title" id="cookie-title">' + (modal ? 'Vítejte v Palazzo d’Este' : 'Cookies na našem webu') + '</p>' +
           '<p>Nezbytné cookies potřebujeme, aby fungoval košík a objednávka. ' +
           'S vaším souhlasem použijeme i marketingové cookies Mety (Facebook, Instagram) – díky nim vám můžeme ukazovat nabídky, které vás opravdu zajímají, a víme, které reklamy fungují. ' +
