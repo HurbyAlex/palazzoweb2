@@ -1105,7 +1105,7 @@
     var paid = all.filter(function (x) { return x.paidOrders; }).length;
     var repeat = all.filter(function (x) { return x.orders >= 2; }).length;
     var consent = all.filter(hasConsent).length;
-    $('[data-cust-sum]').innerHTML = '<strong>' + num(all.length) + '</strong> zákazníků · zaplatilo <strong>' + num(paid) + '</strong> · nakoupili víckrát <strong>' + num(repeat) + '</strong> · souhlas s novinkami <strong>' + num(consent) + '</strong>' +
+    $('[data-cust-sum]').innerHTML = '<strong>' + num(all.length) + '</strong> zákazníků · zaplatilo <strong>' + num(paid) + '</strong> · objednali víckrát <strong>' + num(repeat) + '</strong> · souhlas s novinkami <strong>' + num(consent) + '</strong>' +
       (list.length !== all.length ? ' · zobrazeno ' + num(list.length) : '');
     table($('[data-customers]'), [{ t: 'Zákazník' }, { t: 'Objednávky', num: 1 }, { t: 'Co kupuje' }, { t: 'Zaplaceno', num: 1 }, { t: 'Poslední objednávka' }, { t: 'Zdroj' }, { t: 'Novinky e-mailem' }],
       list.map(function (x) {
