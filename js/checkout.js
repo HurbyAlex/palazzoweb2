@@ -157,10 +157,22 @@
       '&body=' + encodeURIComponent(lines.join('\n'));
   }
 
+  // Anonymní měření pokladny: začal vyplňovat / zkusil odeslat s chybou (jen počty, nic z formuláře)
+  var sent = {};
+  function trackOnce(name) {
+    if (sent[name] || !window.PDE_TRACK) return;
+    sent[name] = true;
+    window.PDE_TRACK.event(name);
+  }
+  form.addEventListener('focusin', function (e) {
+    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) trackOnce('cform');
+  });
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     form.classList.add('was-validated');
     if (!form.checkValidity()) {
+      trackOnce('cfail');
       form.reportValidity();
       var firstInvalid = form.querySelector(':invalid');
       if (firstInvalid) firstInvalid.focus();

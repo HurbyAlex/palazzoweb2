@@ -441,6 +441,9 @@ p { margin: 0 0 1em; }
   color: var(--gold-light);
 }
 .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.hero__price { margin: -.6rem 0 1.2rem; font-size: 1.12rem; color: var(--on-dark); text-shadow: 0 1px 12px rgba(8, 26, 19, .9); }
+.hero__price strong { font-family: var(--display); font-size: 1.55rem; font-weight: 400; color: var(--gold-light); white-space: nowrap; }
+.hero__price s { margin-left: .25em; font-size: .95rem; color: var(--on-dark-muted); white-space: nowrap; }
 
 .hero__visual { position: relative; z-index: 2; align-self: end; display: grid; place-items: center; padding-top: 190px; }
 .hero__pill {
@@ -1762,3 +1765,23 @@ html.cookie-lock { overflow: hidden; }
 /* Pokladna – kdo prodává (důvěryhodnost) */
 .summary__seller { margin: 10px 2px 0; font-size: .9rem; line-height: 1.45; color: var(--muted); }
 .summary__seller a { color: var(--green-text); }
+
+/* ---------- Mobil: cena a košík hned pod názvem balíčku ---------- */
+.card__quick { display: none; }
+@media (max-width: 640px) {
+  .card__quick { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 14px; padding: 8px 8px 8px 16px; border: 1px solid var(--border); border-radius: 999px; background: var(--cream); }
+  .card__quick-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0; }
+  .card__quick-price strong { font-family: var(--display); font-size: 1.45rem; font-weight: 400; line-height: 1.1; color: var(--ink); white-space: nowrap; }
+  .card__quick-price s { font-size: .9rem; color: var(--muted); white-space: nowrap; }
+  .card__quick .btn { flex: none; padding: .55rem 1rem; font-size: .95rem; }
+}
+
+/* ---------- Mobil: hero kompaktněji, aby cena i tlačítko byly na první obrazovce ---------- */
+@media (max-width: 640px) {
+  .hero { padding-top: calc(var(--header-h) + 12px); }
+  .hero h1 { margin-bottom: .3em; }
+  .hero .flourish { margin: 0 0 .9rem; }
+  .hero__lead { margin-bottom: .8rem; }
+  .hero__quote { margin: .8rem 0 1.3rem; font-size: 1.18rem; }
+  .hero__price { margin: -.4rem 0 .9rem; }
+}

@@ -2,7 +2,8 @@
    Katalog voucherů – jediné místo s cenami.
    Používá ho web (košík, pokladna) i serverová funkce api/order.js,
    která ceny při objednávce přepočítává. Při změně ceny upravte i texty
-   v kartách v index.html, otázku „Jaké vouchery nabízíte a kolik stojí?“
+   v kartách v index.html (včetně mobilního řádku .card__quick a ceny
+   „od …“ v úvodu .hero__price), otázku „Jaké vouchery nabízíte a kolik stojí?“
    v sekci dotazů, strukturovaná data (application/ld+json v hlavičce
    index.html) a soubor llms.txt.
    ========================================================================== */

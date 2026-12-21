@@ -10,6 +10,7 @@
   var ENDPOINT = '/api/t';
 
   function classifyHost(h) {
+    if (/(^|\.)(chatgpt\.com|chat\.openai\.com|perplexity\.ai|claude\.ai|gemini\.google\.com|copilot\.microsoft\.com)$/.test(h)) return 'ai';
     if (/(^|\.)(facebook\.com|fb\.com|fb\.me|messenger\.com)$/.test(h)) return 'facebook';
     if (/(^|\.)instagram\.com$/.test(h)) return 'instagram';
     if (/(^|\.)google\./.test(h)) return 'google';

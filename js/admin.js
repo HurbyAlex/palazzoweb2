@@ -21,9 +21,13 @@
   var pct = function (a, b) { return b ? (Math.round((a / b) * 1000) / 10).toLocaleString('cs-CZ') + ' %' : '—'; };
   var STATUS = { pending: 'Čeká na platbu', partial: 'Zaplaceno částečně', paid: 'Zaplaceno', cancelled: 'Stornováno' };
   var badge = function (st) { return '<span class="badge badge--' + esc(st) + '">' + esc(STATUS[st] || st) + '</span>'; };
-  var SRC = { facebook: 'Facebook', instagram: 'Instagram', google: 'Google', seznam: 'Seznam', tiktok: 'TikTok', youtube: 'YouTube', email: 'E-mail', direct: 'Přímý přístup', web: 'Jiný web', other: 'Ostatní' };
-  var SRC_ALIAS = { fb: 'facebook', meta: 'facebook', ig: 'instagram', insta: 'instagram' };
-  var srcLabel = function (s) { var k = String(s || '').toLowerCase(); return SRC[SRC_ALIAS[k] || k] || s || 'Přímý přístup'; };
+  var SRC = { facebook: 'Facebook', instagram: 'Instagram', audience: 'Meta Audience Network', messenger: 'Messenger', google: 'Google', seznam: 'Seznam', ai: 'AI asistenti (ChatGPT…)', tiktok: 'TikTok', youtube: 'YouTube', email: 'E-mail', direct: 'Přímý přístup', web: 'Jiný web', other: 'Ostatní' };
+  var SRC_ALIAS = { fb: 'facebook', meta: 'facebook', ig: 'instagram', insta: 'instagram', an: 'audience', msg: 'messenger' };
+  var srcLabel = function (s) {
+    var k = String(s || '').toLowerCase();
+    if (/chatgpt|openai|perplexity|claude|gemini|copilot/.test(k)) k = 'ai';
+    return SRC[SRC_ALIAS[k] || k] || s || 'Přímý přístup';
+  };
 
   /* ---------- API ---------- */
   function api(path, opts) {
@@ -955,6 +959,8 @@
       kpi('Návštěvy', num(s.visit), num(s.pv) + ' zobrazení stránek', true) +
       kpi('Vložení do košíku', num(s.add), pct(s.add, s.visit) + ' z návštěv') +
       kpi('Otevřená pokladna', num(s.checkout), pct(s.checkout, s.visit) + ' z návštěv') +
+      kpi('Začali vyplňovat pokladnu', num(s.cform), pct(s.cform, s.checkout) + ' z otevřených pokladen (měříme od 21. 12.)') +
+      kpi('Odeslání s chybou', num(s.cfail), 'nevyplněné povinné pole (měříme od 21. 12.)') +
       kpi('Objednávky', num(s.order), pct(s.order, s.visit) + ' konverze') +
       kpi('Objednáno', czk(s.revenue), 'za 30 dní') +
       kpi('Zaplacené objednávky', num(paidWeb), 'celkem') +
