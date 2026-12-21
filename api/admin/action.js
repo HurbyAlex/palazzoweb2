@@ -117,6 +117,15 @@ module.exports = async function handler(req, res) {
       return send(res, 200, { ok: true, off });
     }
 
+    if (action === 'marketingOptOut') {
+      // Odvolání souhlasu se zasíláním novinek (zákazník napsal, že nechce) – nebo jeho vrácení
+      const addr = String(b.email || '').trim().toLowerCase().slice(0, 200);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(addr)) return send(res, 400, { ok: false, error: 'Neplatný e-mail.' });
+      if (b.optOut === false) await store.cmd('SREM', 'marketing:optout', addr);
+      else await store.cmd('SADD', 'marketing:optout', addr);
+      return send(res, 200, { ok: true, optOut: b.optOut !== false });
+    }
+
     if (action === 'dismissAllUnmatched') {
       // Platby Světa obrů se nemažou – nejdřív se odloží stranou (lib/fio.js)
       await fio.hideSvetObruUnmatched();

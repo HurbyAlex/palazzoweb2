@@ -34,9 +34,11 @@
         <button type="button" data-tab="prehled" class="is-active">Přehled</button>
         <button type="button" data-tab="trzby">Tržby</button>
         <button type="button" data-tab="objednavky">Objednávky <span class="pill" data-count-pending hidden></span></button>
+        <button type="button" data-tab="zakaznici">Zákazníci</button>
         <button type="button" data-tab="platby">Platby <span class="pill pill--warn" data-count-unmatched hidden></span></button>
         <button type="button" data-tab="vouchery">Vouchery</button>
         <button type="button" data-tab="marketing">Návštěvnost a sítě</button>
+        <button type="button" data-tab="dotazy">Dotazy AI</button>
       </nav>
       <div class="side__foot">
         <a href="/" target="_blank" rel="noopener">Otevřít web ↗</a>
@@ -154,6 +156,28 @@
         <p class="orders-sum" data-orders-sum></p>
         <div class="card card--flush">
           <div class="table-wrap"><table class="table table--click" data-orders></table></div>
+        </div>
+      </section>
+
+      <!-- Zákazníci -->
+      <section data-panel="zakaznici" hidden>
+        <div class="toolbar">
+          <input type="search" placeholder="Hledat jméno, e-mail, telefon, firmu…" data-cust-search>
+          <select data-cust-filter aria-label="Filtr zákazníků">
+            <option value="">Všichni zákazníci</option>
+            <option value="paid">Zaplatili</option>
+            <option value="unpaid">Zatím nezaplatili</option>
+            <option value="repeat">Nakoupili víckrát</option>
+            <option value="consent">Souhlas s novinkami</option>
+            <option value="company">Nákup na firmu</option>
+          </select>
+          <button type="button" class="a-btn" id="cust-csv">Export CSV</button>
+          <button type="button" class="a-btn" id="cust-emails" title="Zkopíruje e-maily zákazníků se souhlasem s novinkami">Kopírovat e-maily se souhlasem</button>
+        </div>
+        <p class="orders-sum" data-cust-sum></p>
+        <p class="muted">Zákazníci jsou sloučení podle e-mailu ze všech objednávek. Obchodní sdělení (newsletter, nabídky) posílejte jen těm se souhlasem s novinkami – souhlas je v pokladně od 21. 12. 2026. Kliknutím na řádek otevřete poslední objednávku.</p>
+        <div class="card card--flush">
+          <div class="table-wrap"><table class="table table--click" data-customers></table></div>
         </div>
       </section>
 
@@ -276,6 +300,36 @@
           <h2>AI asistent na webu</h2>
           <div data-assistant-info></div>
           <div class="toolbar"><button type="button" class="a-btn" data-assistant-toggle hidden></button></div>
+        </div>
+      </section>
+      <!-- Dotazy AI -->
+      <section data-panel="dotazy" hidden>
+        <div class="kpis" data-q-kpis></div>
+        <div class="grid2">
+          <div class="card">
+            <h2>Na co se lidé ptají (podle témat)</h2>
+            <div class="table-wrap"><table class="table" data-q-topics></table></div>
+          </div>
+          <div class="card">
+            <h2>Jak dotazy čteme</h2>
+            <p class="muted">Ukládá se každý dotaz napsaný do AI asistenta na webu a začátek odpovědi – bez IP adresy a bez vazby na konkrétního člověka. E-maily, telefonní čísla a kódy voucherů asistent před uložením skryje. Záznamy se mažou po 90 dnech.</p>
+            <p class="muted">Téma se určuje automaticky podle slov v dotazu, takže může občas ujet. „Odkázal na telefon“ znamená, že odpověď obsahovala číslo hotelu – často proto, že asistent odpověď neznal. Takové dotazy jsou nejlepší námět na doplnění webu nebo častých dotazů.</p>
+          </div>
+        </div>
+        <div class="toolbar">
+          <input type="search" placeholder="Hledat v dotazech…" data-q-search>
+          <select data-q-topic aria-label="Téma"><option value="">Všechna témata</option></select>
+          <select data-q-only aria-label="Výběr">
+            <option value="">Všechny dotazy</option>
+            <option value="phone">Jen odkázané na telefon</option>
+            <option value="first">Jen první dotaz konverzace</option>
+            <option value="fail">Jen bez odpovědi (chyba)</option>
+          </select>
+          <button type="button" class="a-btn" id="q-csv">Export CSV</button>
+        </div>
+        <p class="orders-sum" data-q-sum></p>
+        <div class="card card--flush">
+          <div class="table-wrap"><table class="table" data-q-list></table></div>
         </div>
       </section>
     </main>

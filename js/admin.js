@@ -95,7 +95,7 @@
   $('#refresh').addEventListener('click', load);
 
   /* ---------- Záložky ---------- */
-  var TITLES = { prehled: 'Přehled', trzby: 'Tržby', objednavky: 'Objednávky', platby: 'Platby', vouchery: 'Vouchery', marketing: 'Návštěvnost a sítě' };
+  var TITLES = { prehled: 'Přehled', trzby: 'Tržby', objednavky: 'Objednávky', zakaznici: 'Zákazníci', platby: 'Platby', vouchery: 'Vouchery', marketing: 'Návštěvnost a sítě', dotazy: 'Dotazy AI' };
   $$('[data-tab]').forEach(function (b) {
     b.addEventListener('click', function () { setTab(b.getAttribute('data-tab')); });
   });
@@ -121,6 +121,8 @@
     renderVouchers(d);
     renderMarketing(d);
     renderAssistant(d);
+    renderCustomers();
+    renderQuestions();
     var pending = d.stats.byStatus.pending.count + (d.stats.byStatus.partial ? d.stats.byStatus.partial.count : 0);
     var pc = $('[data-count-pending]'); pc.textContent = pending; pc.hidden = !pending;
     var uc = $('[data-count-unmatched]'); uc.textContent = d.unmatched.length; uc.hidden = !d.unmatched.length;
@@ -755,6 +757,7 @@
       '<dt>Vytvořeno</dt><dd>' + esc(dt(o.createdAt)) + '</dd>' +
       '<dt>Zákazník</dt><dd>' + esc(c.name) + '<br><a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>' + (c.phone ? '<br><a href="tel:' + esc(c.phone.replace(/\s/g, '')) + '">' + esc(c.phone) + '</a>' : '') + '</dd>' +
       (f ? '<dt>Firma</dt><dd>' + esc(f.name) + '<br>IČO ' + esc(f.ico) + (f.dic ? ', DIČ ' + esc(f.dic) : '') + '<br>' + esc([f.street, [f.zip, f.city].filter(Boolean).join(' ')].filter(Boolean).join(', ')) + '</dd>' : '') +
+      '<dt>Novinky e-mailem</dt><dd>' + (o.marketing && o.marketing.consent ? 'souhlas ' + esc(dt(o.marketing.at)) + ((state.data.marketingOptOut || []).indexOf(String(c.email || '').toLowerCase()) !== -1 ? ' · <strong>později odvolán</strong>' : '') : '<span class="muted">bez souhlasu</span>') + '</dd>' +
       '<dt>Vouchery</dt><dd>' + o.items.map(function (i) { return i.qty + '× ' + esc(i.name) + ' – ' + czk(i.total); }).join('<br>') + '</dd>' +
       '<dt>Celkem</dt><dd><strong>' + czk(o.total) + '</strong>' + (o.paidAmount ? ' · zaplaceno ' + czk(o.paidAmount) : '') + '</dd>' +
       '<dt>Variabilní symbol</dt><dd>' + esc(o.number) + '</dd>' +
@@ -1046,6 +1049,180 @@
   $('#utm-copy').addEventListener('click', function () {
     var v = utmForm.elements.out.value;
     (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { flash('Odkaz zkopírován.'); }).catch(function () { utmForm.elements.out.select(); });
+  });
+
+  /* ---------- Zákazníci (sloučení objednávek podle e-mailu) ---------- */
+  function customerList() {
+    var d = state.data, map = {}, opt = {};
+    (d.marketingOptOut || []).forEach(function (e) { opt[String(e).toLowerCase()] = true; });
+    d.orders.forEach(function (o) {
+      var c = o.customer || {};
+      var key = String(c.email || '').trim().toLowerCase();
+      if (!key) return;
+      var x = map[key] || (map[key] = { email: key, name: '', phone: '', company: '', ico: '', orders: 0, cancelled: 0, paidOrders: 0, paidSum: 0, ordered: 0, vouchers: 0,
+        first: o.createdAt, last: '', lastVs: '', src: '', camp: '', consent: false, consentAt: '', optOut: !!opt[key], products: {} });
+      if (!x.first || o.createdAt < x.first) x.first = o.createdAt;
+      if (o.createdAt >= x.last) {
+        x.last = o.createdAt; x.lastVs = o.number; x.name = c.name || x.name;
+        if (c.phone) x.phone = c.phone;
+        if (o.company) { x.company = o.company.name || ''; x.ico = o.company.ico || ''; }
+        if (o.source && o.source.src) { x.src = o.source.src; x.camp = o.source.camp || ''; }
+      }
+      if (!x.phone && c.phone) x.phone = c.phone;
+      if (!x.company && o.company) { x.company = o.company.name || ''; x.ico = o.company.ico || ''; }
+      if (o.marketing && o.marketing.consent) { x.consent = true; if (String(o.marketing.at || '') > x.consentAt) x.consentAt = o.marketing.at; }
+      if (o.status === 'cancelled') { x.cancelled++; return; }
+      x.orders++;
+      x.ordered += o.total || 0;
+      (o.items || []).forEach(function (i) { x.products[i.name] = (x.products[i.name] || 0) + (i.qty || 0); });
+      if (o.status === 'paid') {
+        x.paidOrders++;
+        x.paidSum += o.total || 0;
+        (o.items || []).forEach(function (i) { x.vouchers += i.qty || 0; });
+      }
+    });
+    return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return String(b.last).localeCompare(String(a.last)); });
+  }
+  var hasConsent = function (x) { return x.consent && !x.optOut; };
+  function filteredCustomers() {
+    var q = plainLow(($('[data-cust-search]').value || '').trim());
+    var f = $('[data-cust-filter]').value;
+    return customerList().filter(function (x) {
+      if (f === 'paid' && !x.paidOrders) return false;
+      if (f === 'unpaid' && (x.paidOrders || !x.orders)) return false;
+      if (f === 'repeat' && x.orders < 2) return false;
+      if (f === 'consent' && !hasConsent(x)) return false;
+      if (f === 'company' && !x.company) return false;
+      if (!q) return true;
+      return plainLow([x.name, x.email, x.phone, x.company, x.ico].join(' ')).indexOf(q) !== -1;
+    });
+  }
+  var productText = function (x) { return Object.keys(x.products).map(function (n) { return x.products[n] + '× ' + n; }).join(', '); };
+  function renderCustomers() {
+    if (!state.data) return;
+    var all = customerList();
+    var list = filteredCustomers();
+    var paid = all.filter(function (x) { return x.paidOrders; }).length;
+    var repeat = all.filter(function (x) { return x.orders >= 2; }).length;
+    var consent = all.filter(hasConsent).length;
+    $('[data-cust-sum]').innerHTML = '<strong>' + num(all.length) + '</strong> zákazníků · zaplatilo <strong>' + num(paid) + '</strong> · nakoupili víckrát <strong>' + num(repeat) + '</strong> · souhlas s novinkami <strong>' + num(consent) + '</strong>' +
+      (list.length !== all.length ? ' · zobrazeno ' + num(list.length) : '');
+    table($('[data-customers]'), [{ t: 'Zákazník' }, { t: 'Objednávky', num: 1 }, { t: 'Co kupuje' }, { t: 'Zaplaceno', num: 1 }, { t: 'Poslední objednávka' }, { t: 'Zdroj' }, { t: 'Novinky e-mailem' }],
+      list.map(function (x) {
+        var news = x.optOut ? 'odvolal' + (x.consent ? ' <button type="button" class="link" data-optout="' + esc(x.email) + '" data-v="0">vrátit</button>' : '')
+          : x.consent ? '<strong>ano</strong><br><span class="muted">od ' + esc(dt(x.consentAt)) + '</span><br><button type="button" class="link" data-optout="' + esc(x.email) + '" data-v="1">odvolat</button>'
+          : '<span class="muted">ne</span>';
+        return '<tr data-vs="' + esc(x.lastVs) + '"><td><strong>' + esc(x.name) + '</strong><br><span class="muted">' + esc(x.email) + (x.phone ? ' · ' + esc(x.phone) : '') + (x.company ? '<br>' + esc(x.company) + ' (IČO ' + esc(x.ico) + ')' : '') + '</span></td>' +
+          '<td class="num">' + num(x.orders) + (x.orders ? '<br><span class="muted">zapl. ' + num(x.paidOrders) + '</span>' : '') + (x.cancelled ? '<br><span class="muted">storno ' + num(x.cancelled) + '</span>' : '') + '</td>' +
+          '<td>' + esc(productText(x)) + '</td>' +
+          '<td class="num">' + czk(x.paidSum) + (x.ordered > x.paidSum ? '<br><span class="muted">objednáno ' + czk(x.ordered) + '</span>' : '') + '</td>' +
+          '<td>' + esc(dt(x.last)) + '<br><span class="muted">' + esc(x.lastVs) + '</span></td>' +
+          '<td>' + esc(srcLabel(x.src)) + (x.camp ? '<br><span class="muted">' + esc(x.camp) + '</span>' : '') + '</td>' +
+          '<td>' + news + '</td></tr>';
+      }), 'Žádní zákazníci.');
+  }
+  $('[data-cust-search]').addEventListener('input', renderCustomers);
+  $('[data-cust-filter]').addEventListener('change', renderCustomers);
+  $('[data-customers]').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-optout]');
+    if (b) {
+      var addr = b.getAttribute('data-optout'), out = b.getAttribute('data-v') === '1';
+      if (out && !confirm('Označit, že ' + addr + ' nechce dostávat novinky? E-mail se pak nebude kopírovat ani exportovat jako souhlas.')) return;
+      b.disabled = true;
+      action({ action: 'marketingOptOut', email: addr, optOut: out }).then(function (r) {
+        if (!r.ok) { flash(r.error || 'Změna se nezdařila.', true); b.disabled = false; return; }
+        var set = state.data.marketingOptOut = (state.data.marketingOptOut || []).filter(function (e) { return e !== addr; });
+        if (out) set.push(addr);
+        flash(out ? 'Souhlas odvolán – ' + addr : 'Souhlas vrácen – ' + addr);
+        renderCustomers();
+      }).catch(function () { b.disabled = false; flash('Změna se nezdařila.', true); });
+      return;
+    }
+    var tr = e.target.closest('tr[data-vs]');
+    if (tr) openOrder(tr.getAttribute('data-vs'));
+  });
+  $('#cust-csv').addEventListener('click', function () {
+    var rows = [['Jméno', 'E-mail', 'Telefon', 'Firma', 'IČO', 'Objednávky', 'Zaplacené objednávky', 'Stornované', 'Zaplacené vouchery (ks)', 'Zaplaceno Kč', 'Objednáno Kč', 'Co kupuje', 'První objednávka', 'Poslední objednávka', 'Poslední VS', 'Zdroj', 'Kampaň', 'Souhlas s novinkami', 'Souhlas od']];
+    filteredCustomers().forEach(function (x) {
+      rows.push([x.name, x.email, x.phone, x.company, x.ico, x.orders, x.paidOrders, x.cancelled, x.vouchers, x.paidSum, x.ordered, productText(x),
+        x.first, x.last, x.lastVs, srcLabel(x.src), x.camp, hasConsent(x) ? 'ano' : x.optOut ? 'odvolal' : 'ne', hasConsent(x) ? x.consentAt : '']);
+    });
+    downloadCsv(rows, 'zakaznici-' + new Date().toISOString().slice(0, 10) + '.csv');
+  });
+  $('#cust-emails').addEventListener('click', function () {
+    var emails = customerList().filter(hasConsent).map(function (x) { return x.email; });
+    if (!emails.length) return flash('Zatím nikdo nedal souhlas s novinkami – souhlas je v pokladně od 21. 12. 2026.', true);
+    var v = emails.join(', ');
+    (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { flash('Zkopírováno ' + emails.length + ' e-mailů se souhlasem.'); })
+      .catch(function () { window.prompt('E-maily se souhlasem:', v); });
+  });
+
+  /* ---------- Dotazy z AI asistenta ---------- */
+  var Q_OUT = { ok: 'odpověděl', refusal: 'odmítl', empty: 'bez odpovědi', error: 'chyba' };
+  var qTopicsFilled = false;
+  function filteredQuestions() {
+    var L = state.data.assistantLog;
+    if (!L) return [];
+    var q = plainLow(($('[data-q-search]').value || '').trim());
+    var t = $('[data-q-topic]').value, only = $('[data-q-only]').value;
+    return L.items.filter(function (x) {
+      if (t && x.topic !== t) return false;
+      if (only === 'phone' && !x.phone) return false;
+      if (only === 'first' && x.turn !== 1) return false;
+      if (only === 'fail' && x.outcome === 'ok') return false;
+      return !q || plainLow(x.q + ' ' + x.a).indexOf(q) !== -1;
+    });
+  }
+  function renderQuestions() {
+    var L = state.data && state.data.assistantLog;
+    if (!L) {
+      $('[data-q-kpis]').innerHTML = '';
+      table($('[data-q-topics]'), [{ t: 'Téma' }], [], 'Záznam dotazů není k dispozici.');
+      table($('[data-q-list]'), [{ t: 'Dotaz' }], [], 'Záznam dotazů není k dispozici.');
+      return;
+    }
+    if (!qTopicsFilled && L.labels) {
+      $('[data-q-topic]').innerHTML = '<option value="">Všechna témata</option>' + Object.keys(L.labels).map(function (k) { return '<option value="' + esc(k) + '">' + esc(L.labels[k]) + '</option>'; }).join('');
+      qTopicsFilled = true;
+    }
+    var items = L.items;
+    var convs = {};
+    items.forEach(function (x) { if (x.cid) convs[x.cid] = 1; });
+    var phone = items.filter(function (x) { return x.phone; }).length;
+    var fail = items.filter(function (x) { return x.outcome !== 'ok'; }).length;
+    var week = L.topics.reduce(function (s, t) { return s + t.week; }, 0);
+    $('[data-q-kpis]').innerHTML =
+      kpi('Dotazy za 30 dní', num(L.total), num(week) + ' za posledních 7 dní', true) +
+      kpi('Konverzace', num(Object.keys(convs).length), 'z načtených ' + num(items.length) + ' dotazů') +
+      kpi('Odkázal na telefon', pct(phone, items.length), num(phone) + ' dotazů') +
+      kpi('Bez odpovědi', num(fail), 'chyba nebo odmítnutí');
+    table($('[data-q-topics]'), [{ t: 'Téma' }, { t: '7 dní', num: 1 }, { t: '30 dní', num: 1 }, { t: 'Podíl', num: 1 }],
+      L.topics.filter(function (t) { return t.count; }).map(function (t) {
+        return '<tr><td>' + esc(t.label) + '</td><td class="num">' + num(t.week) + '</td><td class="num">' + num(t.count) + '</td><td class="num">' + pct(t.count, L.total) + '</td></tr>';
+      }), 'Zatím žádné dotazy – ukládají se od 21. 12. 2026.');
+    var list = filteredQuestions();
+    $('[data-q-sum]').innerHTML = 'Zobrazeno <strong>' + num(list.length) + '</strong> z ' + num(items.length) + ' posledních dotazů (30 dní).';
+    var PAGE = { '/': 'Úvod', '/o-zamku': 'O zámku', '/pokladna': 'Pokladna', '/obchodni-podminky': 'Obch. podmínky', '/ochrana-osobnich-udaju': 'Ochrana údajů', '/reklamace': 'Reklamace', jine: 'Jiná' };
+    table($('[data-q-list]'), [{ t: 'Kdy' }, { t: 'Téma' }, { t: 'Dotaz' }, { t: 'Odpověď asistenta' }, { t: 'Stránka' }],
+      list.map(function (x) {
+        var a = String(x.a || '');
+        var flags = (x.turn > 1 ? '<span class="muted">' + x.turn + '. dotaz v konverzaci</span>' : '') + (x.phone ? (x.turn > 1 ? ' · ' : '') + '<span class="muted">odkázal na telefon</span>' : '');
+        return '<tr><td>' + esc(dt(x.at)) + '</td><td>' + esc((L.labels && L.labels[x.topic]) || x.topic) + '</td><td><strong>' + esc(x.q) + '</strong>' + (flags ? '<br>' + flags : '') + '</td>' +
+          '<td>' + (x.outcome !== 'ok' ? '<span class="badge badge--cancelled">' + esc(Q_OUT[x.outcome] || x.outcome) + '</span> ' : '') +
+          (a.length > 240 ? '<details><summary>' + esc(a.slice(0, 200)) + '…</summary>' + esc(a) + '</details>' : esc(a)) + '</td>' +
+          '<td>' + esc(PAGE[x.page] || x.page || '') + '</td></tr>';
+      }), 'Žádné dotazy.');
+  }
+  $('[data-q-search]').addEventListener('input', renderQuestions);
+  $('[data-q-topic]').addEventListener('change', renderQuestions);
+  $('[data-q-only]').addEventListener('change', renderQuestions);
+  $('#q-csv').addEventListener('click', function () {
+    var L = state.data && state.data.assistantLog;
+    var rows = [['Kdy', 'Téma', 'Dotaz', 'Odpověď', 'Výsledek', 'Pořadí v konverzaci', 'Konverzace', 'Odkázal na telefon', 'Stránka']];
+    filteredQuestions().forEach(function (x) {
+      rows.push([x.at, (L.labels && L.labels[x.topic]) || x.topic, x.q, x.a, Q_OUT[x.outcome] || x.outcome, x.turn, x.cid || '', x.phone ? 'ano' : 'ne', x.page]);
+    });
+    downloadCsv(rows, 'dotazy-ai-' + new Date().toISOString().slice(0, 10) + '.csv');
   });
 
   /* ---------- Start ---------- */

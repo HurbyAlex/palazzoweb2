@@ -6,7 +6,8 @@
    Bez ní je asistent vypnutý a tlačítko se na webu nezobrazí.
    Volitelně ASSISTANT_MODEL (výchozí claude-opus-5-5).
    Vypnout se dá i v administraci (Redis klíč assistant:off).
-   Obsah konverzací se neukládá – jen denní počty dotazů a chyb.
+   Poslední dotaz z každé zprávy se ukládá bez IP a s ukrytými kontakty
+   (lib/assistant-log.js, 90 dní) – v administraci „Dotazy AI“.
    ========================================================================== */
 'use strict';
 
@@ -15,6 +16,7 @@ const Anthropic = require('@anthropic-ai/sdk');
 const store = require('../lib/store');
 const { send, readBody, sameOrigin, clientIp, pragueDay } = require('../lib/http');
 const { SYSTEM_PROMPT, PHONE } = require('../lib/assistant-prompt');
+const qlog = require('../lib/assistant-log');
 
 const MODEL = process.env.ASSISTANT_MODEL || 'claude-opus-5-5';
 const MAX_TURNS = 12;          // kolik posledních zpráv posíláme modelu
@@ -119,6 +121,10 @@ module.exports = async function handler(req, res) {
     });
   }
 
+  const question = messages[messages.length - 1].content;
+  const turn = messages.filter((m) => m.role === 'user').length;
+  const log = (reply, outcome) => qlog.logQuestion({ question, reply, outcome, turn, cid: body.cid, page: body.page });
+
   try {
     const msg = await getClient().beta.messages.create({
       model: MODEL,
@@ -135,24 +141,25 @@ module.exports = async function handler(req, res) {
       cacheRead: u.cache_read_input_tokens, cacheWrite: u.cache_creation_input_tokens
     };
     if (msg.stop_reason === 'refusal') {
-      await stat({ ...usage, refusals: 1 });
+      await Promise.all([stat({ ...usage, refusals: 1 }), log(FALLBACK, 'refusal')]);
       return send(res, 200, { ok: true, reply: FALLBACK });
     }
     let text = replyText(msg);
     if (msg.stop_reason === 'max_tokens' && text) text += ' …';
     if (!text) {
-      await stat({ ...usage, empty: 1 });
+      await Promise.all([stat({ ...usage, empty: 1 }), log(FALLBACK, 'empty')]);
       return send(res, 200, { ok: true, reply: FALLBACK });
     }
-    await stat({ ...usage, answers: 1 });
-    return send(res, 200, { ok: true, reply: text.slice(0, 3000) });
+    text = text.slice(0, 3000);
+    await Promise.all([stat({ ...usage, answers: 1 }), log(text, 'ok')]);
+    return send(res, 200, { ok: true, reply: text });
   } catch (e) {
     let kind = 'errors';
     if (e instanceof Anthropic.RateLimitError) kind = 'err_ratelimit';
     else if (e instanceof Anthropic.AuthenticationError) kind = 'err_auth';
     else if (e instanceof Anthropic.APIError) kind = 'err_api';
     console.error('Asistent – chyba API:', e && e.status, e && e.message);
-    await stat({ [kind]: 1 });
+    await Promise.all([stat({ [kind]: 1 }), log(FALLBACK, 'error')]);
     return send(res, 503, { ok: false, reply: FALLBACK });
   }
 };

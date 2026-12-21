@@ -5,6 +5,7 @@ const { send, pragueDay } = require('../../lib/http');
 const auth = require('../../lib/auth');
 const store = require('../../lib/store');
 const orders = require('../../lib/orders');
+const qlog = require('../../lib/assistant-log');
 const metrics = require('../../lib/metrics');
 const fio = require('../../lib/fio');
 const email = require('../../lib/email');
@@ -90,9 +91,9 @@ module.exports = async function handler(req, res) {
     backupTo: backup.recipients(),
     backupHour: backup.DAILY_HOUR
   };
-  if (!config.database) return send(res, 200, { ok: true, config, orders: [], stats: stats([]), metrics: null, unmatched: [], svetObru: { items: [], total: 0 }, fioLast: null });
+  if (!config.database) return send(res, 200, { ok: true, config, orders: [], stats: stats([]), metrics: null, unmatched: [], svetObru: { items: [], total: 0 }, fioLast: null, assistantLog: null, marketingOptOut: [] });
   try {
-    const [list, m, unmatchedRaw, fioLast, remindersLast, backupLast, backupLastOk, fioLastOk, soRaw, soLen, soSweep, assistant] = await Promise.all([
+    const [list, m, unmatchedRaw, fioLast, remindersLast, backupLast, backupLastOk, fioLastOk, soRaw, soLen, soSweep, assistant, assistantLog, optOut] = await Promise.all([
       orders.listOrders(1000),
       metrics.getMetrics(30),
       store.cmd('LRANGE', 'payments:unmatched', 0, 999),
@@ -104,7 +105,9 @@ module.exports = async function handler(req, res) {
       store.cmd('LRANGE', fio.SVETOBRU_KEY, 0, 199),
       store.cmd('LLEN', fio.SVETOBRU_KEY),
       store.getJSON('svetobru:lastSweep'),
-      assistantInfo().catch(() => null)
+      assistantInfo().catch(() => null),
+      qlog.getLog(30, 400).catch(() => null),
+      store.cmd('SMEMBERS', 'marketing:optout').catch(() => [])
     ]);
     // Platby parku Svět obrů se mezi nespárovanými nezobrazují ani nepočítají – i ty,
     // které ještě nestihl odložit Cron (hideSvetObruUnmatched). Platba s VS objednávky Palazzo zůstává.
@@ -140,7 +143,9 @@ module.exports = async function handler(req, res) {
       remindersLast,
       backupLast,
       backupLastOk,
-      assistant
+      assistant,
+      assistantLog,
+      marketingOptOut: optOut || []
     });
   } catch (e) {
     console.error('ADMIN_DATA_FAILED', e.message);

@@ -220,3 +220,8 @@ a { color: var(--green-text); }
 
 a.code { color: var(--ink); text-decoration: none; }
 a.code:hover { background: #efe3c8; }
+
+/* Zákazníci a dotazy AI */
+.table .link { color: var(--green-text); font-size: .9rem; }
+.table details summary { cursor: pointer; }
+.table details[open] summary { margin-bottom: 6px; color: var(--muted); }

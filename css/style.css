@@ -1785,3 +1785,4 @@ html.cookie-lock { overflow: hidden; }
   .hero__quote { margin: .8rem 0 1.3rem; font-size: 1.18rem; }
   .hero__price { margin: -.4rem 0 .9rem; }
 }
+.check--optional { margin: 16px 0 14px; }

@@ -135,9 +135,22 @@ V administraci (Vouchery) lze zobrazit ukázkové PDF a poslat si ukázkový e-m
 - Asistent smí odpovídat jen o cenách, obsahu voucherů, platnosti, termínech, platbě, doručení a stornu.
   Co ve faktech není, nevymýšlí a odkazuje na telefon +420 777 268 888 / rezervace@palazzo-d-este.cz.
 - Zapíná se proměnnou `ANTHROPIC_API_KEY` (po přidání nové nasazení). V administraci (Návštěvnost a sítě →
-  AI asistent) jde okamžitě vypnout/zapnout a jsou tam denní počty dotazů. Obsah konverzací se neukládá.
+  AI asistent) jde okamžitě vypnout/zapnout a jsou tam denní počty dotazů.
+- Záznam dotazů (`lib/assistant-log.js`): ukládá se každý dotaz a začátek odpovědi, téma (podle slov v dotazu),
+  stránka a náhodné číslo konverzace – bez IP adresy; e-maily, telefony a kódy voucherů se před uložením skryjí.
+  Klíče `assistant:log:{den}` (max. 1000 za den, smažou se po 90 dnech) a `assistant:topics:{den}`.
+  V administraci záložka **Dotazy AI** – témata, filtr „odkázal na telefon“ (náměty na doplnění webu), export CSV.
 - Ochrana: jen dotazy z tohoto webu, 15 dotazů / 10 min a 60 / den z jedné IP, celkový denní strop
   `ASSISTANT_DAILY_LIMIT`. Při výpadku nebo odmítnutí dostane návštěvník odkaz na telefon.
+
+## Zákazníci a souhlas s novinkami
+
+- Záložka **Zákazníci** v administraci slučuje objednávky podle e-mailu: kontakty, počet objednávek, co kupují,
+  kolik zaplatili, zdroj a souhlas s novinkami. Filtry, export CSV a kopírování e-mailů se souhlasem.
+- V pokladně je nepovinné, nezaškrtnuté políčko „Chci e-mailem dostávat nabídky a novinky“ (od 21. 12. 2026).
+  Ukládá se do objednávky jako `marketing: { consent, at, text }`. Obchodní sdělení posílejte jen lidem se souhlasem.
+- Odvolání souhlasu (zákazník napíše, že nechce): v Zákaznících tlačítko „odvolat“ – e-mail se uloží do Redis
+  množiny `marketing:optout` a už se nebude exportovat ani kopírovat jako souhlas.
 
 ## Odpočet slevy
 

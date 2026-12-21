@@ -127,6 +127,7 @@
       note: f.note.value.trim(),
       payment: 'prevod',
       consent: f.consent.checked,
+      marketing: !!(f.marketing && f.marketing.checked),
       website: f.website.value
     };
     var source = window.PDE_TRACK ? window.PDE_TRACK.source() : null;

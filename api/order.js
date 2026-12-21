@@ -20,6 +20,8 @@ const meta = require('../lib/meta');
 const link = require('../lib/voucher-link');
 const { clientIp } = require('../lib/http');
 
+const MARKETING_CONSENT_TEXT = 'Chci e-mailem dostávat nabídky a novinky z Palazzo d\u2019Este. Souhlas mohu kdykoli odvolat.';
+
 const oneLine = (v, max) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '').slice(0, max);
 const multiLine = (v, max) => (typeof v === 'string' ? v.replace(/\r\n?/g, '\n').trim() : '').slice(0, max);
 
@@ -112,7 +114,12 @@ function validate(body) {
     url: oneLine(m.url, 500)
   } : { consent: false };
 
-  return { errors, order: { items, total, saving, customer, company, recipients, recipientName, dedication, note, payment: 'prevod', source, meta: metaInfo } };
+  // Dobrovolný souhlas se zasíláním novinek (nezaškrtnuté políčko v pokladně) – uložíme i znění a čas
+  const marketing = body.marketing === true
+    ? { consent: true, at: new Date().toISOString(), text: MARKETING_CONSENT_TEXT }
+    : { consent: false };
+
+  return { errors, order: { items, total, saving, customer, company, recipients, recipientName, dedication, note, payment: 'prevod', source, meta: metaInfo, marketing } };
 }
 
 /* ---------- Handler ---------- */

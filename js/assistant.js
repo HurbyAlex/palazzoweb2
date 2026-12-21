@@ -15,7 +15,9 @@
   var GREETING = 'Dobrý den, jsem virtuální asistent Palazzo d\u2019Este. Poradím vám s cenami voucherů, s tím, co obsahují, a jak si domluvit termín pobytu. S čímkoli dalším vám rádi pomohou kolegové na telefonu ' + PHONE + '.';
   var CHIPS = ['Kolik stojí vouchery?', 'Od kdy můžu voucher uplatnit?', 'Jak si domluvím termín pobytu?'];
 
-  var state = { messages: [], busy: false, open: false };
+  var state = { messages: [], busy: false, open: false, cid: '' };
+  // náhodné číslo konverzace – jen aby šly dotazy jedné konverzace zobrazit pohromadě
+  function newCid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
   var el = {};
 
   function load() {
@@ -23,10 +25,11 @@
       var raw = sessionStorage.getItem(STORE_KEY);
       var data = raw ? JSON.parse(raw) : null;
       if (data && Array.isArray(data.messages)) state.messages = data.messages.slice(-30);
+      if (data && /^[a-z0-9]{6,20}$/.test(data.cid || '')) state.cid = data.cid;
     } catch (e) { /* bez úložiště to funguje taky */ }
   }
   function save() {
-    try { sessionStorage.setItem(STORE_KEY, JSON.stringify({ messages: state.messages.slice(-30) })); } catch (e) { /* nic */ }
+    try { sessionStorage.setItem(STORE_KEY, JSON.stringify({ messages: state.messages.slice(-30), cid: state.cid })); } catch (e) { /* nic */ }
   }
 
   function h(tag, attrs, children) {
@@ -106,7 +109,8 @@
     autosize();
     setBusy(true);
 
-    var payload = { messages: state.messages.slice(-12) };
+    if (!state.cid) state.cid = newCid();
+    var payload = { messages: state.messages.slice(-12), cid: state.cid, page: location.pathname };
     fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
       .then(function (r) { return r.json().catch(function () { return {}; }); })
       .then(function (d) {
@@ -174,7 +178,9 @@
     var note = h('p', { class: 'pa-note' });
     note.appendChild(document.createTextNode('Odpovídá umělá inteligence a může se splést – závazné jsou '));
     note.appendChild(h('a', { href: '/obchodni-podminky.html', text: 'obchodní podmínky' }));
-    note.appendChild(document.createTextNode('. Neuvádějte prosím osobní údaje.'));
+    note.appendChild(document.createTextNode('. Dotazy ukládáme bez vazby na vás, abychom zlepšovali odpovědi ('));
+    note.appendChild(h('a', { href: '/ochrana-osobnich-udaju.html', text: 'více' }));
+    note.appendChild(document.createTextNode('). Neuvádějte prosím osobní údaje.'));
 
     el.panel = h('section', { id: 'pa-panel', class: 'pa-panel', role: 'dialog', 'aria-modal': 'false', 'aria-labelledby': 'pa-title', hidden: '' }, [
       h('header', { class: 'pa-head' }, [
@@ -205,8 +211,10 @@
     /* Na mobilu by tlačítko na první obrazovce zakrylo „Vybrat dárkový voucher“ –
        ukáže se až po odscrollování (nebo hned, když už konverzace běží) */
     var small = window.matchMedia ? window.matchMedia('(max-width: 640px)') : null;
+    // V pokladně by na mobilu zakrylo políčka souhlasu a tlačítko objednávky – tam se neukazuje
+    var checkout = /pokladna/.test(location.pathname);
     function reveal() {
-      var show = !small || !small.matches || state.messages.length > 0 || window.scrollY > 420;
+      var show = !small || !small.matches || (!checkout && (state.messages.length > 0 || window.scrollY > 420));
       el.fab.classList.toggle('is-ready', show);
     }
     window.addEventListener('scroll', reveal, { passive: true });
