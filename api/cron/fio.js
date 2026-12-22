@@ -23,6 +23,7 @@ function authorized(req) {
 module.exports = async function handler(req, res) {
   if (!authorized(req)) return send(res, 401, { ok: false });
   if (!store.isConfigured()) return send(res, 200, { ok: false, error: 'Databáze není nastavená' });
+  if (!(await store.isReady())) return send(res, 200, { ok: true, skipped: true, message: 'Nová databáze čeká na načtení původních dat' });
   const result = await fio.checkPayments();
   try {
     // Platby parku Svět obrů, které visí mezi nespárovanými, odložit stranou (lib/fio.js)

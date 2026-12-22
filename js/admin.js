@@ -126,6 +126,9 @@
       network: 'Zkontrolujte stav na status.upstash.com a v konzoli Upstash, zda databáze existuje.',
       other: 'Zkontrolujte databázi v konzoli Upstash.'
     }[err.kind] || '';
+    if (err.backend === 'supabase' || err.kind === 'config') {
+      todo = 'Ve Vercelu zkontrolujte Settings → Environment Variables → <b>PALAZZO_DB</b> (hodnota je v Supabase v tabulce palazzo.access, sloupec klic) a že projekt Supabase běží. Po změně proměnné udělejte Redeploy.';
+    }
     box.innerHTML = '<strong>Databáze teď neodpovídá – objednávky a platby se nedají načíst.</strong>' +
       '<p>' + esc(err.text) + ' ' + todo + '</p>' +
       '<p>Objednávky z webu se dál přijímají: zákazník dostane QR platbu e-mailem a hotel kopii objednávky. ' +
