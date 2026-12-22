@@ -89,7 +89,7 @@
       state.data = d;
       showApp();
       render();
-      renderDbError(d.dbError);
+      renderDbError(d.dbError, d.config);
       maybeRestore(d);
       $('[data-updated]').textContent = 'Aktualizováno ' + new Date().toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' });
     }).catch(function () { /* přesměrováno na přihlášení */ });
@@ -113,10 +113,73 @@
     }).catch(function () { restoring = false; });
   }
 
+  /* Nová databáze bez dat: načtení poslední zálohy a novějších objednávek z odeslaných e-mailů (api/admin/recover.js) */
+  var recovering = false;
+  function renderRecover(box) {
+    box.innerHTML = '<strong>Nová databáze je připojená, chybí v ní ještě původní data.</strong>' +
+      '<p>Nové objednávky se už ukládají. Kontrola plateb a rozesílání voucherů začne, až se načtou původní objednávky a platby.</p>' +
+      '<p><button type="button" class="btn btn--green btn--sm" data-recover>Načíst objednávky, platby a vouchery</button> ' +
+      '<label class="muted" style="margin-left:10px">nebo ze souboru zaloha-….json: <input type="file" accept=".json" data-recover-file></label></p>' +
+      '<p data-recover-log class="muted"></p>';
+    box.hidden = false;
+    $('[data-recover]', box).addEventListener('click', function () { recover(box, null); });
+    $('[data-recover-file]', box).addEventListener('change', function () {
+      var f = this.files[0];
+      if (f) f.text().then(function (t) { recover(box, JSON.parse(t)); }).catch(function () { flash('Soubor se nepodařilo přečíst.', true); });
+    });
+  }
+  function recover(box, file) {
+    var log = $('[data-recover-log]', box);
+    var say = function (t) { log.textContent = t; };
+    var step = function (body) {
+      return api('/api/admin/recover', { body: body }).then(function (r) {
+        if (!r.ok) throw new Error(r.error || 'Krok se nezdařil');
+        return r;
+      });
+    };
+    var scan, problems = [], added = {};
+    recovering = true;
+    $('[data-recover]', box).disabled = true;
+    say('Hledám zálohu a novější objednávky v odeslaných e-mailech…');
+    step({ step: 'scan' }).then(function (r) {
+      scan = r;
+      if (!file && !r.backup) throw new Error('V odeslaných e-mailech není denní záloha – nahrajte ji ze souboru.');
+      say('Načítám zálohu…');
+      return step(file ? { step: 'upload', backup: file } : { step: 'backup', id: r.backup.id });
+    }).then(function (r) {
+      var list = scan.emails.slice();
+      var total = list.length;
+      var next = function () {
+        if (!list.length) return null;
+        var part = list.splice(0, 12);
+        say('Záloha: ' + r.result.inBackup.orders + ' objednávek. Doplňuji novější z e-mailů: ' + (total - list.length) + ' z ' + total + '…');
+        return step({ step: 'emails', list: part }).then(function (x) {
+          x.results.forEach(function (i) { if (i.problem) problems.push(i); if (i.state === 'doplněno') added[i.type] = (added[i.type] || 0) + 1; });
+          return next();
+        });
+      };
+      return next();
+    }).then(function () {
+      if (problems.length) {
+        throw new Error('Nepodařilo se doplnit: ' + problems.map(function (i) { return i.type + ' ' + (i.vs || '') + ' (' + i.state + ')'; }).join(', ') + '. Kontrola plateb zůstává vypnutá.');
+      }
+      return step({ step: 'finish' });
+    }).then(function (r) {
+      recovering = false;
+      flash('Hotovo: v databázi je ' + r.orders + ' objednávek a ' + r.vouchers + ' voucherů. Kontrola plateb běží.');
+      return load();
+    }).catch(function (e) {
+      recovering = false;
+      $('[data-recover]', box).disabled = false;
+      say(e.message);
+    });
+  }
+
   /* Databáze neodpovídá – jasné upozornění místo prázdné administrace */
-  function renderDbError(err) {
+  function renderDbError(err, config) {
     var box = $('[data-dberror]');
-    if (!box) return;
+    if (!box || recovering) return;
+    if (!err && config && config.dbReady === false) { renderRecover(box); return; }
     if (!err) { box.hidden = true; box.innerHTML = ''; return; }
     var todo = {
       limit: 'Ve Vercelu otevřete Storage → databázi Upstash → <b>Open in Upstash</b> (nebo console.upstash.com) a zvyšte tarif / limit (Pay as you go nebo Fixed). Po navýšení se vše načte samo.',

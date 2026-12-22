@@ -93,6 +93,8 @@ module.exports = async function handler(req, res) {
   };
   if (!config.database) return send(res, 200, { ok: true, config, orders: [], stats: stats([]), metrics: null, unmatched: [], svetObru: { items: [], total: 0 }, fioLast: null, assistantLog: null, marketingOptOut: [] });
   try {
+    // Nová databáze čeká na načtení původních dat (lib/recover.js) – administrace nabídne tlačítko
+    config.dbReady = await store.isReady();
     const [list, m, unmatchedRaw, fioLast, remindersLast, backupLast, backupLastOk, fioLastOk, soRaw, soLen, soSweep, assistant, assistantLog, optOut] = await Promise.all([
       orders.listOrders(1000),
       metrics.getMetrics(30),
