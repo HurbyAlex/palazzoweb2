@@ -87,7 +87,7 @@ Bez `RESEND_API_KEY` se e-maily neodesílají a objednávky jsou jen v logech �
 
 ## Automatické párování plateb (Fio)
 
-- Objednávky se ukládají do databáze **Upstash Redis** (integrace ve Vercelu, proměnné `KV_REST_API_URL`, `KV_REST_API_TOKEN`).
+- Objednávky se ukládají do **Supabase** (projekt „svět obrů“, oddělené schéma `palazzo`, bez limitu dotazů; proměnná `PALAZZO_DB`). Bez ní web použije původní Upstash Redis (`KV_REST_API_URL`, `KV_REST_API_TOKEN`).
 - **Vercel Cron** každých 5 minut volá `/api/cron/fio` (nastavení ve `vercel.json`). Funkce stáhne pohyby
   na účtu za posledních 14 dní přes Fio API (`FIO_API_TOKEN`, token jen pro čtení) a spáruje příchozí platby
   podle variabilního symbolu (= číslo objednávky).
@@ -185,12 +185,12 @@ Když by cokoliv vypadlo (Vercel, databáze, účet), web jde spustit jinde ze t
 
 ### Postup
 
-1. **Nová databáze**: na [upstash.com](https://upstash.com) založte Redis (stačí free) a opište
-   `REST URL` a `REST TOKEN` (= `KV_REST_API_URL`, `KV_REST_API_TOKEN`).
+1. **Nová databáze**: do proměnné `PALAZZO_DB` patří hodnota „adresa|veřejný klíč|tajný klíč“ (v Supabase tabulka
+   `palazzo.access`, sloupec `klic`). Po nasazení prázdné databáze nabídne administrace tlačítko **Načíst objednávky, platby a vouchery**: vezme poslední denní zálohu a novější e-maily z Resendu (nebo soubor zálohy). Do té doby se nekontrolují platby a nic se neposílá.
 2. **Nahrání dat** (na počítači s Node.js 18+, ve složce s kódem):
    ```bash
    npm install
-   KV_REST_API_URL=https://… KV_REST_API_TOKEN=… node scripts/restore-backup.js zaloha-RRRR-MM-DD.json
+   PALAZZO_DB='…' node scripts/restore-backup.js zaloha-RRRR-MM-DD.json
    ```
    Nahraje objednávky, zákazníky, vouchery (i se stavem uplatnění), nespárované platby a seznam
    už zpracovaných plateb z Fio (aby se nic nespárovalo podruhé). Do neprázdné databáze zapisuje jen s `--force`.
@@ -207,7 +207,8 @@ Když by cokoliv vypadlo (Vercel, databáze, účet), web jde spustit jinde ze t
 
 | Proměnná | Povinná | Odkud ji vzít |
 |---|---|---|
-| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | ano | Upstash (databáze); jde i `UPSTASH_REDIS_REST_URL` / `_TOKEN` |
+| `PALAZZO_DB` | ano | Supabase (databáze): „adresa\|veřejný klíč\|tajný klíč“ v jedné hodnotě, Sensitive |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | ne | Upstash (původní databáze); použije se jen bez `PALAZZO_DB` |
 | `ADMIN_PASSWORD` | ano | heslo do administrace – zvolte nové |
 | `ADMIN_SESSION_SECRET` | ano | náhodný řetězec (32+ znaků). **Podepisuje i odkazy na PDF voucherů** – s novou hodnotou přestanou fungovat odkazy v už odeslaných e-mailech (PDF v příloze a kódy voucherů platí dál). Vlastní klíč pro odkazy lze dát do `VOUCHER_LINK_SECRET`. |
 | `CRON_SECRET` | ano | náhodný řetězec; chrání automatickou kontrolu plateb |
