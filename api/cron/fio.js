@@ -11,6 +11,7 @@ const fio = require('../../lib/fio');
 const store = require('../../lib/store');
 const reminders = require('../../lib/reminders');
 const backup = require('../../lib/backup');
+const migrateStats = require('../../lib/migrate-stats');
 
 function authorized(req) {
   const secret = process.env.CRON_SECRET;
@@ -45,6 +46,13 @@ module.exports = async function handler(req, res) {
   } catch (e) {
     console.error('BACKUP_FAILED', e.message);
     result.backup = { ok: false, error: e.message.slice(0, 160) };
+  }
+  try {
+    // Od 1. 1. 2027 jednorázově převést starou statistiku z Upstash (lib/migrate-stats.js)
+    const m = await migrateStats.run();
+    if (m) result.stats = m;
+  } catch (e) {
+    console.error('STATS_MIGRATION_FAILED', e.message);
   }
   return send(res, 200, result);
 };
