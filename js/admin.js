@@ -90,10 +90,28 @@
       showApp();
       render();
       renderDbError(d.dbError);
+      maybeRestore(d);
       $('[data-updated]').textContent = 'Aktualizováno ' + new Date().toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' });
     }).catch(function () { /* přesměrováno na přihlášení */ });
   }
   $('#refresh').addEventListener('click', load);
+
+  /* Doplnění objednávky z výpadku databáze: odkaz z e-mailu hotelu vede na /admin#obnovit=… */
+  var restoring = false;
+  function maybeRestore(d) {
+    var m = /^#obnovit=(.+)$/.exec(location.hash || '');
+    if (!m || restoring) return;
+    if (d.dbError) { flash('Databáze zatím neodpovídá – odkaz z e-mailu otevřete znovu, až bude v pořádku.', true); return; }
+    restoring = true;
+    api('/api/admin/action', { body: { action: 'restoreOrder', token: m[1] } }).then(function (r) {
+      restoring = false;
+      if (!r.ok) { flash(r.error || 'Objednávku se nepodařilo doplnit.', true); return; }
+      try { history.replaceState(null, '', location.pathname); } catch (e) { location.hash = ''; }
+      flash(r.already ? 'Objednávka č. ' + r.number + ' už v administraci je.'
+        : 'Objednávka č. ' + r.number + ' doplněna do administrace' + (r.paired ? ' a platba spárována.' : '. Platbu spáruje automatická kontrola Fio.'));
+      if (!r.already) load();
+    }).catch(function () { restoring = false; });
+  }
 
   /* Databáze neodpovídá – jasné upozornění místo prázdné administrace */
   function renderDbError(err) {

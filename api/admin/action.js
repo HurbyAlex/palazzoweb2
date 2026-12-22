@@ -7,6 +7,7 @@ const store = require('../../lib/store');
 const orders = require('../../lib/orders');
 const fio = require('../../lib/fio');
 const email = require('../../lib/email');
+const outage = require('../../lib/outage');
 
 const BY = 'administrace';
 
@@ -17,7 +18,7 @@ module.exports = async function handler(req, res) {
   if (!store.isConfigured()) return send(res, 503, { ok: false, error: 'Databáze není nastavená' });
 
   let b;
-  try { b = await readBody(req, 8192); } catch (e) { return send(res, 400, { ok: false, error: 'Neplatná data' }); }
+  try { b = await readBody(req, 64 * 1024); } catch (e) { return send(res, 400, { ok: false, error: 'Neplatná data' }); }
   const action = String(b.action || '');
 
   try {
@@ -138,6 +139,12 @@ module.exports = async function handler(req, res) {
       const item = (raw || []).find((r) => JSON.parse(r).id === String(b.id));
       if (item) await store.cmd('LREM', 'payments:unmatched', 1, item);
       return send(res, 200, { ok: true });
+    }
+
+    if (action === 'restoreOrder') {
+      // objednávka z výpadku databáze – odkaz z e-mailu hotelu (lib/outage.js)
+      const r = await outage.restoreOrder(String(b.token || ''), BY);
+      return send(res, 200, r);
     }
 
     if (action === 'pairPayment') {

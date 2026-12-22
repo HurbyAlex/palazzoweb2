@@ -18,6 +18,7 @@ const email = require('../lib/email');
 const metrics = require('../lib/metrics');
 const meta = require('../lib/meta');
 const link = require('../lib/voucher-link');
+const outage = require('../lib/outage');
 const { clientIp } = require('../lib/http');
 
 const MARKETING_CONSENT_TEXT = 'Chci e-mailem dostávat nabídky a novinky z Palazzo d\u2019Este. Souhlas mohu kdykoli odvolat.';
@@ -186,6 +187,9 @@ module.exports = async function handler(req, res) {
   // Záloha objednávky do logů Vercelu (Project → Logs)
   console.log('ORDER ' + JSON.stringify(Object.assign({ saved }, record)));
 
+  // Databáze neodpověděla: objednávku přijmeme i tak a hotel dostane odkaz, kterým ji později doplní
+  const restore = !saved && store.isConfigured() ? outage.restoreUrl(siteUrl, record) : null;
+
   let emailSent = false;
   let customerEmailSent = false;
   if (email.isConfigured()) {
@@ -200,9 +204,10 @@ module.exports = async function handler(req, res) {
     try {
       await email.sendEmail({
         to: email.notifyAddress(),
-        subject: `Nová objednávka voucherů č. ${vs} – ${formatCZK(order.total).replace(/\u00a0/g, ' ')}`,
-        html: email.hotelOrderEmail(record),
-        replyTo: order.customer.email
+        subject: (saved ? '' : '⚠ NEULOŽENO (výpadek databáze) – ') + `Nová objednávka voucherů č. ${vs} – ${formatCZK(order.total).replace(/\u00a0/g, ' ')}`,
+        html: email.hotelOrderEmail(record, { unsaved: !saved, restoreUrl: restore }),
+        replyTo: order.customer.email,
+        attachments: saved ? undefined : [{ filename: `objednavka-${vs}.json`, content: Buffer.from(JSON.stringify(record, null, 1), 'utf8').toString('base64') }]
       });
       emailSent = true;
     } catch (e) {
