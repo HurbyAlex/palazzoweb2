@@ -225,3 +225,9 @@ a.code:hover { background: #efe3c8; }
 .table .link { color: var(--green-text); font-size: .9rem; }
 .table details summary { cursor: pointer; }
 .table details[open] summary { margin-bottom: 6px; color: var(--muted); }
+
+/* Výpadek databáze */
+.dbdown { margin: 0 0 18px; padding: 14px 18px; border-radius: 12px; background: #fbe9e9; border: 1px solid #e3a5a5; color: #5c1f1f; }
+.dbdown strong { display: block; font-size: 1.05rem; margin-bottom: 4px; }
+.dbdown p { margin: 6px 0; }
+.dbdown code { display: block; white-space: pre-wrap; word-break: break-word; font-size: .82rem; margin-top: 6px; }

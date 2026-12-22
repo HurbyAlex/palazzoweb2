@@ -89,10 +89,32 @@
       state.data = d;
       showApp();
       render();
+      renderDbError(d.dbError);
       $('[data-updated]').textContent = 'Aktualizováno ' + new Date().toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' });
     }).catch(function () { /* přesměrováno na přihlášení */ });
   }
   $('#refresh').addEventListener('click', load);
+
+  /* Databáze neodpovídá – jasné upozornění místo prázdné administrace */
+  function renderDbError(err) {
+    var box = $('[data-dberror]');
+    if (!box) return;
+    if (!err) { box.hidden = true; box.innerHTML = ''; return; }
+    var todo = {
+      limit: 'Ve Vercelu otevřete Storage → databázi Upstash → <b>Open in Upstash</b> (nebo console.upstash.com) a zvyšte tarif / limit (Pay as you go nebo Fixed). Po navýšení se vše načte samo.',
+      auth: 'Ve Vercelu zkontrolujte Storage → Upstash, že je databáze připojená k projektu palazzoweb2 (proměnné KV_REST_API_URL a KV_REST_API_TOKEN), a udělejte Redeploy.',
+      config: 'Ve Vercelu připojte databázi Upstash k projektu (Storage → Connect) a udělejte Redeploy.',
+      size: 'V Upstash zvyšte tarif (limit velikosti dat).',
+      network: 'Zkontrolujte stav na status.upstash.com a v konzoli Upstash, zda databáze existuje.',
+      other: 'Zkontrolujte databázi v konzoli Upstash.'
+    }[err.kind] || '';
+    box.innerHTML = '<strong>Databáze teď neodpovídá – objednávky a platby se nedají načíst.</strong>' +
+      '<p>' + esc(err.text) + ' ' + todo + '</p>' +
+      '<p>Objednávky z webu se dál přijímají: zákazník dostane QR platbu e-mailem a hotel kopii objednávky. ' +
+      'Uložené objednávky nejsou smazané, po obnovení databáze se zase zobrazí.</p>' +
+      '<details><summary>Technický detail</summary><code>' + esc(err.detail || '') + '</code></details>';
+    box.hidden = false;
+  }
 
   /* ---------- Záložky ---------- */
   var TITLES = { prehled: 'Přehled', trzby: 'Tržby', objednavky: 'Objednávky', zakaznici: 'Zákazníci', platby: 'Platby', vouchery: 'Vouchery', marketing: 'Návštěvnost a sítě', dotazy: 'Dotazy AI' };

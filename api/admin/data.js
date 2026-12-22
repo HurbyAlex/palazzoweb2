@@ -148,7 +148,8 @@ module.exports = async function handler(req, res) {
       marketingOptOut: optOut || []
     });
   } catch (e) {
+    // Databáze neodpovídá: administrace se přesto otevře a ukáže proč (objednávky v databázi zůstávají)
     console.error('ADMIN_DATA_FAILED', e.message);
-    return send(res, 500, { ok: false, error: 'Data se nepodařilo načíst: ' + e.message.slice(0, 120) });
+    return send(res, 200, { ok: true, config, orders: [], stats: stats([]), metrics: null, unmatched: [], svetObru: { items: [], total: 0 }, fioLast: null, assistantLog: null, marketingOptOut: [], dbError: store.describeError(e) });
   }
 };
