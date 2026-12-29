@@ -8,6 +8,7 @@ Jednoduchý jednostránkový web pro prodej vánočních pobytových voucherů z
 ```
 index.html                    hlavní stránka (sekce 01–10, vouchery s tlačítky „Vložit do košíku“, výsuvný košík)
 pokladna.html                 pokladna: shrnutí košíku, údaje zákazníka, platba, potvrzení s QR platbou
+uplatneni-voucheru.html       uplatnění voucheru: kód → termín → kontakt (js/stay.js, css/stay.css, api/stay.js)
 o-zamku.html                  stránka O zámku: historie od roku 1710, historické fotografie, praktické informace
 obchodni-podminky.html        podstránka – text doplnit
 ochrana-osobnich-udaju.html   podstránka – text doplnit
@@ -174,6 +175,24 @@ Umístění = prvky s atributem `data-countdown` (`data-countdown-variant="banne
   a „Stáhnout zálohu“ (ZIP). Obnova a přesun webu: kapitola „Přesun webu jinam a obnova ze zálohy“.
   Navíc každá objednávka i platba chodí hotelu e-mailem hned a všechny platby jsou i ve výpisu Fio.
 
+## Uplatnění voucherů a rozdělení na pokoje
+
+Host na stránce `/uplatneni-voucheru` zadá kód, vybere den a nechá kontakt. Vznikne **žádost o termín**,
+kterou hotel potvrdí v administraci (záložka **Pobyty**).
+
+- **Které vouchery:** jen kódy vystavené tímto e-shopem k zaplacené objednávce. Jeden voucher = jedna rezervace.
+- **Které dny:** 1. 7. 2027 – 31. 12. 2028 kromě státních svátků a 24.–26. 12. (`js/stay-rules.js`), kromě dnů
+  a pokojů blokovaných v administraci a jen dokud je volný pokoj určený pro daný typ voucheru.
+- **Zapnutí:** dokud se v Pobyty → Nastavení nestiskne „Spustit pro zákazníky“, vidí zákazníci jen telefon a e-mail.
+  Přihlášená administrace vidí celou stránku a může ji projít se zkušebními kódy `PDE-TEST-0001` až `0004`.
+  Po spuštění přidejte na stránku odkaz z webu, odstraňte z ní `noindex` a upravte texty (FAQ, e-mail s voucherem, asistent).
+- **Administrace → Pobyty:** kalendář pokojů (přetažení hosta do pokoje, automatické rozdělení), seznam rezervací,
+  „Kdo má jaký voucher“ a nastavení (41 pokojů, pro které vouchery jsou, zavřené dny, předstih, denní limit).
+- **E-maily:** přijetí žádosti (host), nová žádost (hotel), potvrzení a zrušení termínu (host, s volitelnou zprávou).
+- „Pobyt proběhl“ označí voucher jako uplatněný; storno objednávky zruší i rezervaci jejího voucheru.
+
+Data a zámky proti dvojímu obsazení popisuje začátek `lib/stays.js`. Rezervace i pokoje jsou součástí denní zálohy.
+
 ## Přesun webu jinam a obnova ze zálohy
 
 Když by cokoliv vypadlo (Vercel, databáze, účet), web jde spustit jinde ze tří věcí:
@@ -192,7 +211,7 @@ Když by cokoliv vypadlo (Vercel, databáze, účet), web jde spustit jinde ze t
    npm install
    PALAZZO_DB='…' node scripts/restore-backup.js zaloha-RRRR-MM-DD.json
    ```
-   Nahraje objednávky, zákazníky, vouchery (i se stavem uplatnění), nespárované platby a seznam
+   Nahraje objednávky, zákazníky, vouchery (i se stavem uplatnění), rezervace pobytů a pokoje, nespárované platby a seznam
    už zpracovaných plateb z Fio (aby se nic nespárovalo podruhé). Do neprázdné databáze zapisuje jen s `--force`.
 3. **Spuštění webu** – jedna z možností:
    - **Vercel** (nový účet/projekt): Import z GitHubu → nastavit proměnné → Deploy. Cron i funkce fungují samy.
@@ -239,6 +258,7 @@ Po 8 chybných pokusech se přihlášení z dané IP na 15 minut zablokuje.
   storno, poznámky, export CSV (pro Excel).
 - **Platby** – poslední kontrola Fio, tlačítko „Zkontrolovat platby teď“, nespárované platby.
 - **Vouchery** – ověření kódu na recepci a označení „uplatněno“.
+- **Pobyty** – termíny na vouchery, rozdělení hostů na pokoje, kdo má jaký voucher.
 - **Návštěvnost a sítě** – návštěvy, košík, pokladna, objednávky a tržby podle zdroje (Facebook, Instagram, Google…)
   a kampaní; generátor odkazů s UTM parametry pro příspěvky. Měření je anonymní, bez cookies (`/api/t`, `js/track.js`).
   Statistiky samotných účtů na sítích (sledující, dosah) lze doplnit přes Meta Graph API (`META_ACCESS_TOKEN`).

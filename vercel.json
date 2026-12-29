@@ -159,6 +159,11 @@
       "permanent": false
     },
     {
+      "source": "/uplatneni-voucheru",
+      "destination": "/uplatneni-voucheru.html",
+      "permanent": false
+    },
+    {
       "source": "/pokladna",
       "destination": "/pokladna.html",
       "permanent": false

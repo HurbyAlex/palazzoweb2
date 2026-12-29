@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uplatnění voucheru – výběr termínu | Palazzo d'Este</title>
+  <meta name="description" content="Zadejte kód dárkového voucheru a vyberte si termín pobytu v zámeckém hotelu Palazzo d'Este. Vouchery platí od 1. 7. 2027 do 31. 12. 2028.">
+  <!-- Dokud nejsou online rezervace spuštěné, stránka se nemá objevit ve vyhledávačích -->
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0c2219">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/stay.css">
+</head>
+<body class="page-checkout page-stay">
+  <header class="header header--solid">
+    <div class="container header__inner">
+      <a href="index.html" class="logo" aria-label="Palazzo d'Este – úvodní stránka">
+        <img class="logo__erb" src="img/erb-svetly-sm.png" alt="" width="34" height="40">
+        <span class="logo__text">
+          <span class="logo__name">Palazzo d'Este</span>
+          <span class="logo__tag">Zámecký hotel &amp; Wellness</span>
+        </span>
+      </a>
+      <a href="index.html" class="back-link">← Zpět na web</a>
+    </div>
+  </header>
+
+  <main class="checkout section section--cream" id="obsah">
+    <div class="container">
+      <div class="stay-preview" data-stay-preview hidden>
+        <strong data-stay-preview-title></strong>
+        <p>Vyzkoušejte si celý průchod se zkušebním kódem. Skutečné vouchery tím neuplatníte, rezervace se v administraci označí jako zkušební.</p>
+        <div class="stay-preview__codes" data-stay-test></div>
+      </div>
+
+      <div class="stay-head" data-stay-head>
+        <p class="eyebrow">Dárkové vouchery</p>
+        <h1>Uplatnění voucheru</h1>
+        <p class="stay-head__lead">Zadejte kód z voucheru a vyberte si termín. Vouchery platí od 1.&nbsp;7.&nbsp;2027 do 31.&nbsp;12.&nbsp;2028, mimo státní svátky a&nbsp;Vánoce.</p>
+      </div>
+
+      <noscript><div class="checkout-empty"><h2>Termín si domluvte s námi</h2><p>Zavolejte na +420 777 268 888 nebo napište na rezervace@palazzo-d-este.cz.</p></div></noscript>
+
+      <!-- Rezervace ještě nejsou spuštěné / výpadek -->
+      <div class="checkout-empty stay-closed" data-stay-closed hidden>
+        <h2 data-stay-closed-title>Online rezervace zatím nejsou spuštěné</h2>
+        <p data-stay-closed-text>Vouchery lze uplatnit od 1.&nbsp;7.&nbsp;2027 do 31.&nbsp;12.&nbsp;2028. S&nbsp;termínem pobytu vám rádi pomůžeme po telefonu nebo e-mailem. Připravte si prosím kód voucheru.</p>
+        <p class="stay-closed__contact"><a href="tel:+420777268888">+420 777 268 888</a><a href="mailto:rezervace@palazzo-d-este.cz">rezervace@palazzo-d-este.cz</a></p>
+      </div>
+
+      <div data-stay-app hidden>
+        <ol class="progress" aria-label="Průběh" data-stay-progress>
+          <li class="is-current"><span>1</span> Voucher</li>
+          <li><span>2</span> Termín</li>
+          <li><span>3</span> Kontakt</li>
+        </ol>
+
+        <div class="checkout-grid">
+          <div class="checkout-form">
+            <!-- 1. Kód -->
+            <form class="panel" id="stay-code" novalidate>
+              <h2 class="panel__title"><span class="panel__num">1</span> Kód voucheru</h2>
+              <div data-code-entry>
+                <div class="stay-code">
+                  <div class="field">
+                    <label for="s-code">Kód z&nbsp;voucheru</label>
+                    <input id="s-code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="PDE-XXXX-XXXX" required>
+                  </div>
+                  <button type="submit" class="btn btn--gold" data-code-submit>Ověřit voucher</button>
+                </div>
+                <p class="hint">Kód najdete na voucheru i v&nbsp;e-mailu, se kterým voucher přišel. Uplatnit lze jen vouchery zakoupené na tomto webu.</p>
+                <p class="form__status" data-code-status role="alert"></p>
+              </div>
+              <div class="stay-voucher" data-code-done hidden>
+                <div>
+                  <p class="stay-voucher__name" data-voucher-name></p>
+                  <p class="stay-voucher__short" data-voucher-short></p>
+                  <p class="stay-voucher__code" data-voucher-code></p>
+                </div>
+                <button type="button" class="btn-link" data-code-change>Zadat jiný kód</button>
+              </div>
+            </form>
+
+            <!-- 2. Termín -->
+            <section class="panel" data-step-date hidden aria-labelledby="stay-date-title">
+              <h2 class="panel__title" id="stay-date-title"><span class="panel__num">2</span> <span data-date-title>Den příjezdu</span></h2>
+              <div class="cal" data-cal>
+                <div class="cal__bar">
+                  <button type="button" class="cal__nav" data-cal-prev aria-label="Předchozí měsíc">‹</button>
+                  <select data-cal-month aria-label="Měsíc"></select>
+                  <button type="button" class="cal__nav" data-cal-next aria-label="Další měsíc">›</button>
+                </div>
+                <div class="cal__week" aria-hidden="true"><span>po</span><span>út</span><span>st</span><span>čt</span><span>pá</span><span>so</span><span>ne</span></div>
+                <div class="cal__grid" data-cal-grid></div>
+              </div>
+              <ul class="cal-legend">
+                <li><i class="cal-legend__free"></i> volné</li>
+                <li><i class="cal-legend__off"></i> nelze uplatnit</li>
+                <li><i class="cal-legend__pick"></i> váš výběr</li>
+              </ul>
+              <p class="stay-picked" data-date-info aria-live="polite">Vyberte v&nbsp;kalendáři den.</p>
+            </section>
+
+            <!-- 3. Kontakt -->
+            <form class="panel" id="stay-form" data-step-contact hidden novalidate>
+              <h2 class="panel__title"><span class="panel__num">3</span> Kontaktní údaje</h2>
+              <div class="form__grid">
+                <div class="field field--full">
+                  <label for="s-name">Jméno a příjmení hosta</label>
+                  <input id="s-name" name="name" type="text" autocomplete="name" required minlength="3" maxlength="120">
+                </div>
+                <div class="field">
+                  <label for="s-email">E-mail</label>
+                  <input id="s-email" name="email" type="email" autocomplete="email" required maxlength="200">
+                  <small class="hint">Sem vám pošleme potvrzení termínu.</small>
+                </div>
+                <div class="field">
+                  <label for="s-phone">Telefon <span class="optional">(nepovinné)</span></label>
+                  <input id="s-phone" name="phone" type="tel" autocomplete="tel" maxlength="30" pattern="\+?[0-9 \(\)\/\-]{9,20}">
+                  <small class="hint">Kdybychom potřebovali termín doladit.</small>
+                </div>
+                <div class="field field--full">
+                  <label for="s-note"><span data-note-label>Poznámka</span> <span class="optional" data-note-optional>(nepovinné)</span></label>
+                  <textarea id="s-note" name="note" rows="2" maxlength="1000" placeholder="Např. náhradní termín nebo čas příjezdu"></textarea>
+                </div>
+              </div>
+              <div class="hp" aria-hidden="true">
+                <label for="s-website">Nevyplňujte</label>
+                <input id="s-website" name="website" type="text" tabindex="-1" autocomplete="off">
+              </div>
+              <label class="check stay-consent">
+                <input type="checkbox" name="consent" required>
+                <span>Beru na vědomí, že termín platí až po potvrzení hotelem, a&nbsp;souhlasím s&nbsp;<a href="obchodni-podminky.html" target="_blank">obchodními podmínkami</a>. Údaje zpracujeme podle <a href="ochrana-osobnich-udaju.html" target="_blank">zásad ochrany osobních údajů</a>.</span>
+              </label>
+              <button type="submit" class="btn btn--gold btn--block btn--lg" data-submit>Odeslat žádost o termín</button>
+              <p class="form__status" data-form-status role="alert"></p>
+            </form>
+          </div>
+
+          <aside class="summary" aria-labelledby="stay-summary-title">
+            <div class="summary__card" data-stay-summary hidden>
+              <h2 id="stay-summary-title" class="summary__title">Vaše rezervace</h2>
+              <dl class="summary__totals stay-sum">
+                <div><dt>Voucher</dt><dd data-sum-voucher>—</dd></div>
+                <div data-sum-in-row><dt data-sum-in-label>Příjezd</dt><dd data-sum-in>—</dd></div>
+                <div data-sum-out-row><dt>Odjezd</dt><dd data-sum-out>—</dd></div>
+              </dl>
+              <div data-sum-includes-wrap hidden>
+                <p class="stay-sum__title">Váš voucher zahrnuje</p>
+                <ul class="stay-sum__list" data-sum-includes></ul>
+              </div>
+            </div>
+            <div class="summary__help">
+              <p>Raději po telefonu?</p>
+              <a href="tel:+420777268888">+420 777 268 888</a>
+              <a href="mailto:rezervace@palazzo-d-este.cz">rezervace@palazzo-d-este.cz</a>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- Odesláno -->
+      <div class="checkout-done" data-stay-done hidden tabindex="-1">
+        <div class="done-card">
+          <div class="done-card__icon" aria-hidden="true">✓</div>
+          <p class="eyebrow">Žádost odeslána</p>
+          <h1>Děkujeme, ozveme se vám</h1>
+          <p class="done-card__lead"><strong data-done-date></strong></p>
+          <p data-done-voucher></p>
+          <p class="done-card__email" data-done-mail></p>
+          <ol class="done-steps">
+            <li>Ověříme volnou kapacitu hotelu na vybraný den.</li>
+            <li>Potvrzení termínu vám pošleme e-mailem. Do té doby termín ještě neplatí.</li>
+            <li>Kód voucheru si uschovejte, budete ho potřebovat při příjezdu.</li>
+          </ol>
+          <button type="button" class="btn btn--gold" data-stay-again>Uplatnit další voucher</button>
+          <a href="index.html" class="btn btn--outline">Zpět na web</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__bottom">
+      <div class="container footer__bottom-inner">
+        <nav class="footer__legal" aria-label="Právní informace">
+          <a href="obchodni-podminky.html">Obchodní podmínky</a>
+          <a href="ochrana-osobnich-udaju.html">Ochrana osobních údajů</a>
+          <a href="reklamace.html">Reklamace</a>
+          <a href="#" data-cookie-settings>Nastavení cookies</a>
+          <a href="index.html#kontakt">Kontakt</a>
+        </nav>
+        <p>© 2026 Palazzo d'Este Group s.r.o. · IČO 23966386</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/track.js" defer></script>
+  <script src="js/consent.js" defer></script>
+  <script src="js/catalog.js" defer></script>
+  <script src="js/stay-rules.js" defer></script>
+  <script src="js/stay.js" defer></script>
+  <script src="js/assistant.js" defer></script>
+</body>
+</html>

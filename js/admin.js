@@ -91,6 +91,7 @@
       render();
       renderDbError(d.dbError, d.config);
       maybeRestore(d);
+      document.dispatchEvent(new CustomEvent('pde:data'));
       $('[data-updated]').textContent = 'Aktualizováno ' + new Date().toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' });
     }).catch(function () { /* přesměrováno na přihlášení */ });
   }
@@ -201,7 +202,7 @@
   }
 
   /* ---------- Záložky ---------- */
-  var TITLES = { prehled: 'Přehled', trzby: 'Tržby', objednavky: 'Objednávky', zakaznici: 'Zákazníci', platby: 'Platby', vouchery: 'Vouchery', marketing: 'Návštěvnost a sítě', dotazy: 'Dotazy AI' };
+  var TITLES = { prehled: 'Přehled', trzby: 'Tržby', objednavky: 'Objednávky', zakaznici: 'Zákazníci', platby: 'Platby', vouchery: 'Vouchery', pobyty: 'Pobyty na vouchery', marketing: 'Návštěvnost a sítě', dotazy: 'Dotazy AI' };
   $$('[data-tab]').forEach(function (b) {
     b.addEventListener('click', function () { setTab(b.getAttribute('data-tab')); });
   });
@@ -211,6 +212,7 @@
     $$('[data-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== t; });
     $('[data-title]').textContent = TITLES[t];
     try { history.replaceState(null, '', '#' + t); } catch (e) { /* nevadí */ }
+    document.dispatchEvent(new CustomEvent('pde:tab', { detail: t }));
   }
 
   /* ---------- Vykreslení ---------- */
@@ -1041,7 +1043,8 @@
       out.innerHTML = '<div class="voucher-box"><p><span class="code">' + esc(v.code) + '</span> <span class="badge badge--' + esc(v.status) + '">' + esc(labels[v.status] || v.status) + '</span></p>' +
         '<dl class="dl"><dt>Voucher</dt><dd>' + esc(v.name) + '</dd><dt>Objednávka</dt><dd>' + esc(v.order) + ' – ' + esc(o.customer ? o.customer.name : '') + '</dd>' +
         (vRecipient(v, o) ? '<dt>Obdarovaný</dt><dd>' + esc(vRecipient(v, o)) + '</dd>' : '') +
-        '<dt>Platnost</dt><dd>1. 7. 2027 – 31. 12. 2028</dd>' + (v.usedAt ? '<dt>Uplatněno</dt><dd>' + esc(dt(v.usedAt)) + (v.usedNote ? ' – ' + esc(v.usedNote) : '') + '</dd>' : '') + '</dl>' +
+        '<dt>Platnost</dt><dd>1. 7. 2027 – 31. 12. 2028</dd>' +
+        (r.stay ? '<dt>Termín</dt><dd><a href="#pobyty" data-stay-open="' + esc(r.stay.id) + '">' + esc(r.stay.date.split('-').reverse().map(Number).join('. ')) + '</a> – ' + esc(r.stay.guest) + ' (' + esc({ new: 'čeká na potvrzení', confirmed: 'potvrzeno', done: 'pobyt proběhl' }[r.stay.status] || r.stay.status) + ')</dd>' : '') + (v.usedAt ? '<dt>Uplatněno</dt><dd>' + esc(dt(v.usedAt)) + (v.usedNote ? ' – ' + esc(v.usedNote) : '') + '</dd>' : '') + '</dl>' +
         '<a class="a-btn" target="_blank" rel="noopener" href="/api/admin/voucher-pdf?code=' + encodeURIComponent(v.code) + '">PDF voucheru</a> ' +
         (v.status === 'active' ? '<button class="a-btn a-btn--green" data-vstatus="used">Označit jako uplatněný</button>' : v.status === 'used' ? '<button class="a-btn" data-vstatus="active">Vrátit na neuplatněný</button>' : '') + '</div>';
       var btn = $('[data-vstatus]', out);
@@ -1083,7 +1086,7 @@
       m.campaigns.map(function (r) {
         return '<tr><td>' + esc(r.campaign) + '</td><td class="num">' + num(r.visit) + '</td><td class="num">' + num(r.order) + '</td><td class="num">' + czk(r.rev) + '</td></tr>';
       }), 'Zatím žádné kampaně – použijte odkaz s označením kampaně.');
-    var PAGE = { '/': 'Úvod / vouchery', '/o-zamku': 'O zámku', '/pokladna': 'Pokladna', '/obchodni-podminky': 'Obchodní podmínky', '/ochrana-osobnich-udaju': 'Ochrana osobních údajů', '/reklamace': 'Reklamace', jine: 'Ostatní' };
+    var PAGE = { '/': 'Úvod / vouchery', '/o-zamku': 'O zámku', '/pokladna': 'Pokladna', '/obchodni-podminky': 'Obchodní podmínky', '/ochrana-osobnich-udaju': 'Ochrana osobních údajů', '/reklamace': 'Reklamace', '/uplatneni-voucheru': 'Uplatnění voucheru', jine: 'Ostatní' };
     table($('[data-pages]'), [{ t: 'Stránka' }, { t: 'Zobrazení', num: 1 }],
       m.pages.map(function (r) { return '<tr><td>' + esc(PAGE[r.page] || r.page) + '</td><td class="num">' + num(r.pv) + '</td></tr>'; }));
     var mi = d.config.meta || {};
@@ -1308,7 +1311,7 @@
       }), 'Zatím žádné dotazy – ukládají se od 21. 12. 2026.');
     var list = filteredQuestions();
     $('[data-q-sum]').innerHTML = 'Zobrazeno <strong>' + num(list.length) + '</strong> z ' + num(items.length) + ' posledních dotazů (30 dní).';
-    var PAGE = { '/': 'Úvod', '/o-zamku': 'O zámku', '/pokladna': 'Pokladna', '/obchodni-podminky': 'Obch. podmínky', '/ochrana-osobnich-udaju': 'Ochrana údajů', '/reklamace': 'Reklamace', jine: 'Jiná' };
+    var PAGE = { '/': 'Úvod', '/o-zamku': 'O zámku', '/pokladna': 'Pokladna', '/obchodni-podminky': 'Obch. podmínky', '/ochrana-osobnich-udaju': 'Ochrana údajů', '/reklamace': 'Reklamace', '/uplatneni-voucheru': 'Uplatnění voucheru', jine: 'Jiná' };
     table($('[data-q-list]'), [{ t: 'Kdy' }, { t: 'Téma' }, { t: 'Dotaz' }, { t: 'Odpověď asistenta' }, { t: 'Stránka' }],
       list.map(function (x) {
         var a = String(x.a || '');
@@ -1330,6 +1333,12 @@
     });
     downloadCsv(rows, 'dotazy-ai-' + new Date().toISOString().slice(0, 10) + '.csv');
   });
+
+  /* Pomocníci pro záložku Pobyty (js/admin-stays.js) */
+  window.PDE_ADMIN = {
+    $: $, $$: $$, esc: esc, num: num, dt: dt, czk: czk, api: api, flash: flash, table: table, kpi: kpi, plain: plainLow, downloadCsv: downloadCsv,
+    state: state, setTab: setTab, reload: load, openOrder: openOrder, modal: modal, closeModal: closeModal
+  };
 
   /* ---------- Start ---------- */
   var initial = (location.hash || '').slice(1);

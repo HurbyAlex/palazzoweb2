@@ -8,6 +8,7 @@ const orders = require('../../lib/orders');
 const fio = require('../../lib/fio');
 const email = require('../../lib/email');
 const outage = require('../../lib/outage');
+const stays = require('../../lib/stays');
 
 const BY = 'administrace';
 
@@ -30,13 +31,21 @@ module.exports = async function handler(req, res) {
       const v = await orders.getVoucher(String(b.code || ''));
       if (!v) return send(res, 404, { ok: false, error: 'Voucher s tímto kódem neexistuje.' });
       const o = await orders.getOrder(v.order);
-      return send(res, 200, { ok: true, voucher: v, order: o ? { number: o.number, status: o.status, customer: o.customer, recipientName: o.recipientName, dedication: o.dedication } : null });
+      const stay = await stays.forVoucher(v.code).catch(() => null);
+      return send(res, 200, { ok: true, voucher: v, stay: stay ? { id: stay.id, date: stay.date, status: stay.status, guest: stay.guest.name } : null, order: o ? { number: o.number, status: o.status, customer: o.customer, recipientName: o.recipientName, dedication: o.dedication } : null });
     }
 
     if (action === 'voucherStatus') {
       const status = String(b.status || '');
       if (!['used', 'active'].includes(status)) return send(res, 400, { ok: false, error: 'Neplatný stav' });
-      const v = await orders.setVoucherStatus(String(b.code || ''), status, BY, String(b.note || '').slice(0, 200));
+      const note = String(b.note || '').slice(0, 200);
+      // Voucher s rezervovaným termínem: změna stavu platí i pro rezervaci (lib/stays.js)
+      const stay = await stays.forVoucher(String(b.code || '')).catch(() => null);
+      if (stay && (status === 'used' ? stay.status !== 'done' : stay.status === 'done')) {
+        await stays.setStatus(stay.id, status === 'used' ? 'done' : 'confirmed', { by: BY, note });
+        return send(res, 200, { ok: true, voucher: await orders.getVoucher(stay.code) });
+      }
+      const v = await orders.setVoucherStatus(String(b.code || ''), status, BY, note);
       if (!v) return send(res, 404, { ok: false, error: 'Voucher nenalezen' });
       return send(res, 200, { ok: true, voucher: v });
     }
@@ -171,7 +180,7 @@ module.exports = async function handler(req, res) {
       if (!sent) return send(res, 200, { ok: false, error: o.voucherEmailError || 'Odeslání se nezdařilo', order: o });
     } else if (action === 'cancel') {
       if (o.status === 'cancelled') return send(res, 400, { ok: false, error: 'Objednávka už je stornovaná' });
-      await orders.cancelOrder(o, { by: BY, reason: String(b.reason || '').slice(0, 200) });
+      Object.assign(o, await orders.cancelOrder(o, { by: BY, reason: String(b.reason || '').slice(0, 200) }));
     } else if (action === 'issueResolved') {
       // přeplatek apod. vyřešen (vráceno / domluveno) – zmizí z Chyb v platbách
       o.issueResolvedAt = new Date().toISOString();

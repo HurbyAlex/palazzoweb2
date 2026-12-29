@@ -1,0 +1,70 @@
+/* Uplatnění voucheru (uplatneni-voucheru.html) – doplněk ke style.css */
+.stay-head { max-width: 720px; margin: 0 auto 30px; text-align: center; }
+.stay-head h1 { margin-bottom: 10px; font-size: clamp(2.2rem, 5vw, 3.2rem); }
+.stay-head__lead { margin: 0; font-size: 1.15rem; color: var(--muted); }
+
+.stay-preview { margin: 0 0 30px; padding: 18px 22px; border: 1px dashed var(--gold); border-radius: var(--r); background: #fffaf0; }
+.stay-preview p { margin: 4px 0 12px; font-size: 1rem; color: var(--muted); }
+.stay-preview__codes { display: flex; flex-wrap: wrap; gap: 8px; }
+.stay-preview[hidden], .stay-voucher[hidden], .panel[hidden], .summary__card[hidden] { display: none; }
+
+.stay-closed h2 { font-size: 1.7rem; }
+.stay-closed__contact { display: flex; flex-direction: column; gap: 4px; margin: 20px 0 0; }
+.stay-closed__contact a { color: var(--green-text); }
+.stay-closed__contact a:first-child { font-family: var(--display); font-size: 1.7rem; text-decoration: none; }
+
+.page-stay .panel__title { float: none; }
+.stay-code { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 14px; margin-bottom: 8px; }
+.stay-code input { font-size: 1.2rem; letter-spacing: .08em; text-transform: uppercase; }
+.stay-code input::placeholder { color: #a79f8d; }
+
+.stay-voucher { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 18px 22px; border-radius: var(--r); background: linear-gradient(160deg, var(--green-700), var(--green-900)); color: var(--on-dark); }
+.stay-voucher p { margin: 0; }
+.stay-voucher__name { font-family: var(--display); font-size: 1.35rem; color: var(--gold-light); }
+.stay-voucher__short { font-size: 1rem; color: var(--on-dark-muted); }
+.stay-voucher__code { margin-top: 6px !important; font-size: .95rem; letter-spacing: .12em; }
+.stay-voucher .btn-link { flex: none; width: auto; margin: 0; padding: 6px 0; color: var(--gold-light); }
+
+/* Kalendář */
+.cal { max-width: 520px; margin: 0 auto; }
+.cal__bar { display: grid; grid-template-columns: 46px minmax(0, 1fr) 46px; gap: 10px; margin-bottom: 14px; }
+.cal__bar select { min-width: 0; padding: .55rem 1rem; border: 1px solid var(--border); border-radius: var(--r-pill); font: inherit; font-family: var(--display); font-size: 1.15rem; text-align: center; text-align-last: center; color: var(--ink); background: var(--ivory); }
+.cal__nav { height: 46px; border: 1px solid var(--gold); border-radius: 50%; background: var(--paper); font-size: 1.5rem; line-height: 1; color: var(--ink); cursor: pointer; }
+.cal__nav:hover:not(:disabled) { background: var(--gold-pale); }
+.cal__nav:disabled { opacity: .35; cursor: default; }
+.cal__week, .cal__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.cal__week { margin-bottom: 6px; font-size: .85rem; letter-spacing: .08em; text-align: center; color: var(--muted); }
+.cal__day { aspect-ratio: 1; min-height: 40px; padding: 0; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--paper); font: inherit; font-size: 1.1rem; color: var(--ink); cursor: pointer; transition: background .15s, border-color .15s; }
+.cal__day:hover { border-color: var(--gold); background: #fff6e2; }
+.cal__day:focus-visible, .cal__nav:focus-visible { outline: 3px solid rgba(201, 164, 92, .6); outline-offset: 2px; }
+.cal__day.is-off { border-color: transparent; background: #ece5d6; color: #7d7768; text-decoration: line-through; cursor: not-allowed; }
+.cal__day:disabled { background: none; opacity: .55; }
+.cal__day.is-picked { border-color: var(--green-700); background: var(--green-700); color: var(--gold-light); font-weight: 600; }
+.cal-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px; margin: 16px 0 0; padding: 0; list-style: none; font-size: .95rem; color: var(--muted); }
+.cal-legend li { display: flex; align-items: center; gap: 8px; }
+.cal-legend i { width: 16px; height: 16px; border: 1px solid var(--border); border-radius: 5px; background: var(--paper); }
+.cal-legend__off { background: #ece5d6 !important; border-color: transparent !important; }
+.cal-legend__pick { background: var(--green-700) !important; border-color: var(--green-700) !important; }
+.stay-picked { margin: 16px 0 0; padding: 12px 18px; border-radius: var(--r-sm); background: #eef4ef; text-align: center; }
+.stay-picked.is-warn { background: #fff2d6; }
+
+.stay-consent { margin: 18px 0 20px; }
+.stay-sum dd { text-align: right; }
+.stay-sum__title { margin: 16px 0 6px; font-size: .82rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-text); }
+.stay-sum__list { margin: 0; padding-left: 1.1em; font-size: 1rem; line-height: 1.45; color: var(--muted); }
+.stay-sum__list li { margin-bottom: 3px; }
+.page-stay .done-card .btn { margin: 4px; }
+
+@media (max-width: 960px) {
+  .page-stay .summary { order: 1; }
+}
+@media (max-width: 560px) {
+  .stay-code { grid-template-columns: 1fr; }
+  .stay-voucher { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .cal__week, .cal__grid { gap: 4px; }
+  .page-stay .panel { padding: 22px 16px; }
+}
+@media (max-width: 480px) {
+  .page-stay .progress { flex-wrap: nowrap; gap: 6px 12px; font-size: .8rem; letter-spacing: .06em; }
+  .page-stay .back-link { white-space: nowrap; font-size: .95rem; }
+}

@@ -37,6 +37,7 @@
         <button type="button" data-tab="zakaznici">Zákazníci</button>
         <button type="button" data-tab="platby">Platby <span class="pill pill--warn" data-count-unmatched hidden></span></button>
         <button type="button" data-tab="vouchery">Vouchery</button>
+        <button type="button" data-tab="pobyty">Pobyty <span class="pill" data-count-stays hidden></span></button>
         <button type="button" data-tab="marketing">Návštěvnost a sítě</button>
         <button type="button" data-tab="dotazy">Dotazy AI</button>
       </nav>
@@ -243,6 +244,137 @@
         </div>
       </section>
 
+      <!-- Pobyty na vouchery -->
+      <section data-panel="pobyty" hidden>
+        <div class="kpis" data-st-kpis></div>
+        <div data-st-notice></div>
+        <div class="st-tabs">
+          <div class="seg seg--4" role="group" aria-label="Pobyty">
+            <button type="button" data-st-sub="kalendar" class="is-active">Pokoje</button>
+            <button type="button" data-st-sub="rezervace">Rezervace</button>
+            <button type="button" data-st-sub="vouchery">Kdo má jaký voucher</button>
+            <button type="button" data-st-sub="nastaveni">Nastavení</button>
+          </div>
+          <button type="button" class="a-btn a-btn--gold" data-st-add>Zapsat termín</button>
+        </div>
+
+        <!-- Kalendář pokojů -->
+        <div data-st-view="kalendar">
+          <div class="card">
+            <div class="period__bar">
+              <div class="period__day">
+                <button type="button" class="a-btn a-btn--icon" data-st-prev aria-label="Dřívější dny">‹</button>
+                <input type="date" data-st-date aria-label="Zobrazit od">
+                <button type="button" class="a-btn a-btn--icon" data-st-next aria-label="Další dny">›</button>
+              </div>
+              <strong class="st-range" data-st-range></strong>
+              <div class="seg seg--3" role="group" aria-label="Počet dní">
+                <button type="button" data-st-days="7">Týden</button>
+                <button type="button" data-st-days="14">14 dní</button>
+                <button type="button" data-st-days="31">Měsíc</button>
+              </div>
+              <button type="button" class="a-btn a-btn--green" data-st-auto>Rozdělit na pokoje automaticky</button>
+            </div>
+            <p class="muted st-help">Hosta přetáhněte myší do pokoje, nebo na něj klikněte a pokoj vyberte. Kliknutím do volného políčka zapíšete nový termín.</p>
+            <div class="occ-wrap"><table data-st-cal></table></div>
+            <p class="legend st-legend" data-st-legend></p>
+          </div>
+        </div>
+
+        <!-- Seznam -->
+        <div data-st-view="rezervace" hidden>
+          <div class="toolbar">
+            <input type="search" placeholder="Hledat hosta, kód, pokoj…" data-st-search>
+            <select data-st-fstatus aria-label="Stav rezervace">
+              <option value="live">Čekající a potvrzené</option>
+              <option value="new">Čeká na potvrzení</option>
+              <option value="confirmed">Potvrzené</option>
+              <option value="noroom">Bez pokoje</option>
+              <option value="done">Pobyt proběhl</option>
+              <option value="cancelled">Zrušené</option>
+              <option value="">Všechny</option>
+            </select>
+            <select data-st-ftype aria-label="Typ voucheru">
+              <option value="">Všechny vouchery</option>
+              <option value="romantika">Romantika</option>
+              <option value="wellness-pobyt">Wellness pobyt</option>
+              <option value="zamecky-pobyt">Zámecký pobyt</option>
+              <option value="hodnotovy">Hodnotový</option>
+            </select>
+            <button type="button" class="a-btn" id="st-csv">Export CSV</button>
+          </div>
+          <p class="orders-sum" data-st-sum></p>
+          <div class="card card--flush"><div class="table-wrap"><table class="table table--click" data-st-list></table></div></div>
+        </div>
+
+        <!-- Kdo má jaký voucher -->
+        <div data-st-view="vouchery" hidden>
+          <div class="card card--flush"><div class="table-wrap"><table class="table table--click" data-sv-sum></table></div></div>
+          <div class="toolbar">
+            <input type="search" placeholder="Hledat jméno, kód, e-mail, telefon…" data-sv-search>
+            <select data-sv-type aria-label="Typ voucheru">
+              <option value="">Všechny vouchery</option>
+              <option value="romantika">Romantika</option>
+              <option value="wellness-pobyt">Wellness pobyt</option>
+              <option value="zamecky-pobyt">Zámecký pobyt</option>
+              <option value="hodnotovy">Hodnotový</option>
+            </select>
+            <select data-sv-state aria-label="Stav voucheru">
+              <option value="">Všechny stavy</option>
+              <option value="free">Bez termínu</option>
+              <option value="new">Čeká na potvrzení</option>
+              <option value="confirmed">Potvrzený termín</option>
+              <option value="used">Uplatněné</option>
+              <option value="cancelled">Zrušené</option>
+            </select>
+            <button type="button" class="a-btn" id="sv-csv">Export CSV</button>
+          </div>
+          <p class="orders-sum" data-sv-count></p>
+          <div class="card card--flush"><div class="table-wrap"><table class="table" data-sv-list></table></div></div>
+        </div>
+
+        <!-- Nastavení -->
+        <div data-st-view="nastaveni" hidden>
+          <div class="grid2">
+            <div class="card">
+              <h2>Online rezervace na webu</h2>
+              <p data-st-openinfo></p>
+              <button type="button" class="a-btn" data-st-open></button>
+            </div>
+            <div class="card">
+              <h2>Pravidla</h2>
+              <form id="st-settings" class="st-form">
+                <label><span>Rezervace nejpozději (dní předem)</span><input type="number" name="minDays" min="0" max="90" required></label>
+                <label><span>Nejvýš pobytů na voucher za den</span><input type="number" name="perDay" min="0" max="500" placeholder="bez limitu"></label>
+                <button type="submit" class="a-btn a-btn--gold">Uložit</button>
+              </form>
+              <p class="muted">Platí pro web. V administraci můžete zapsat i jiný termín, jen vás systém upozorní.</p>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Zavřené dny a blokace pokojů</h2>
+            <p class="muted">Dny, kdy pobyt na voucher nejde vybrat: zavřený hotel, svatby, nebo pokoje obsazené jinými hosty.</p>
+            <form id="st-block" class="st-form st-form--row">
+              <label><span>Od</span><input type="date" name="from" required></label>
+              <label><span>Do (včetně)</span><input type="date" name="to"></label>
+              <label><span>Platí pro</span><select name="room"></select></label>
+              <label><span>Důvod (jen pro vás)</span><input name="reason" maxlength="120"></label>
+              <button type="submit" class="a-btn a-btn--gold">Přidat</button>
+            </form>
+            <div class="table-wrap"><table class="table" data-st-blocks></table></div>
+          </div>
+          <div class="card">
+            <h2>Pokoje <span class="pill" data-st-roomcount></span></h2>
+            <p class="muted">Změny se ukládají samy. Zaškrtněte, pro které vouchery je pokoj určený; automatické rozdělení i volné termíny na webu se tím řídí.</p>
+            <div class="table-wrap"><table class="table st-rooms" data-st-rooms></table></div>
+            <form id="st-rooms-add" class="st-form">
+              <label class="full"><span>Přidat pokoje (každý na nový řádek, popis za středník)</span><textarea name="text" rows="3" placeholder="101; výhled do parku&#10;102" required></textarea></label>
+              <button type="submit" class="a-btn">Přidat</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
       <!-- Marketing -->
       <section data-panel="marketing" hidden>
         <div class="kpis" data-funnel></div>
@@ -344,6 +476,8 @@
     </div>
   </div>
 
+  <script src="/js/stay-rules.js" defer></script>
   <script src="/js/admin.js" defer></script>
+  <script src="/js/admin-stays.js" defer></script>
 </body>
 </html>

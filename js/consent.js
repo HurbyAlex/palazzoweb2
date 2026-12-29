@@ -4,8 +4,8 @@
 
    Při první návštěvě se zobrazí okno uprostřed obrazovky, které vyžaduje
    volbu (Přijmout vše / Jen nezbytné – obě stejně dostupné, jak požaduje
-   zákon). Na stránkách s právními texty je jen nenápadná lišta, aby šly
-   přečíst. Znovu se otevře odkazem s atributem data-cookie-settings.
+   zákon). Na stránkách s právními texty a při uplatnění voucheru je jen
+   nenápadná lišta, aby nepřekážela. Znovu se otevře odkazem s atributem data-cookie-settings.
    Volba se anonymně započítá do statistik (bez identifikátorů).
    ========================================================================== */
 (function () {
@@ -15,7 +15,7 @@
   var VERSION = 1;
   var MAX_AGE = 365 * 864e5;
   var listeners = [];
-  var SOFT = /(ochrana-osobnich-udaju|obchodni-podminky|reklamace)/.test(location.pathname);
+  var SOFT = /(ochrana-osobnich-udaju|obchodni-podminky|reklamace|uplatneni-voucheru)/.test(location.pathname);
 
   function read() {
     try {
