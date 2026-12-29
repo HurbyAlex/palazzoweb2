@@ -362,6 +362,22 @@
               <p class="muted">Systém zná jen pobyty na vouchery. Kolik pokojů a kolik večeří nebo wellness denně zvládnete vedle ostatních hostů, řekněte limity. Hodnotový voucher vždy potvrzujete ručně. V administraci můžete zapsat i termín nad limit, jen vás systém upozorní.</p>
             </div>
           </div>
+          <div class="card">
+            <h2>E-maily k&nbsp;rezervacím</h2>
+            <p class="muted">Odcházejí samy. Když se některý hostovi nepodaří odeslat, systém ho zkouší znovu.</p>
+            <div class="table-wrap"><table class="table table--cards cards--mails">
+              <thead><tr><th>E-mail</th><th>Kdy odejde</th><th>Náhled</th></tr></thead>
+              <tbody>
+              <tr><td><strong>Potvrzení termínu</strong></td><td>Hned po rezervaci na webu. S&nbsp;událostí do kalendáře v&nbsp;příloze.</td><td><a href="/api/admin/stays?preview=confirmed" target="_blank" rel="noopener">Zobrazit ↗</a></td></tr>
+              <tr><td><strong>Změna termínu</strong></td><td>Když si host změní den sám, nebo ho změníte vy a&nbsp;necháte poslat potvrzení.</td><td><a href="/api/admin/stays?preview=changed" target="_blank" rel="noopener">Zobrazit ↗</a></td></tr>
+              <tr><td><strong>Zrušení termínu</strong></td><td>Když termín zruší host, nebo vy s&nbsp;odesláním e-mailu.</td><td><a href="/api/admin/stays?preview=cancelled" target="_blank" rel="noopener">Zobrazit ↗</a></td></tr>
+              <tr><td><strong>Připomínka</strong></td><td>1–2&nbsp;dny před příjezdem mezi 9. a&nbsp;20. hodinou.</td><td><a href="/api/admin/stays?preview=reminder" target="_blank" rel="noopener">Zobrazit ↗</a></td></tr>
+              <tr><td><strong>Přijatá žádost</strong></td><td>Jen hodnotový voucher, než ho potvrdíte. Totéž při vypnutém automatickém provozu.</td><td><a href="/api/admin/stays?preview=request" target="_blank" rel="noopener">Zobrazit ↗</a></td></tr>
+              <tr><td><strong>Hotelu: nová žádost</strong></td><td>Hned, když žádost čeká na vaše potvrzení.</td><td><a href="/api/admin/stays?preview=hotel" target="_blank" rel="noopener">Zobrazit ↗</a></td></tr>
+              <tr><td><strong>Hotelu: ranní přehled</strong></td><td>Denně po 7. hodině: příjezdy, nové, změněné a&nbsp;zrušené termíny. Bez novinek se neposílá.</td><td><a href="/api/admin/stays?preview=digest" target="_blank" rel="noopener">Zobrazit ↗</a></td></tr>
+              </tbody>
+            </table></div>
+          </div>
           <div class="card" data-st-mailing>
             <h2>E-mail kupujícím: termín si vyberete online</h2>
             <p data-sm-info></p>

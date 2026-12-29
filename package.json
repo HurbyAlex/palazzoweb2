@@ -13,6 +13,7 @@
   },
   "scripts": {
     "start": "node scripts/server.js",
-    "restore": "node scripts/restore-backup.js"
+    "restore": "node scripts/restore-backup.js",
+    "pages": "node scripts/build-pages.js"
   }
 }

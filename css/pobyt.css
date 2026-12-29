@@ -1,0 +1,51 @@
+/* Stránky jednotlivých pobytů (scripts/build-pages.js) – doplněk ke style.css */
+.pobyt-hero { padding: calc(var(--header-h) + 44px) 0 64px; color: var(--on-dark); background: linear-gradient(160deg, var(--green-800), var(--green-950)); }
+.pobyt-hero__inner { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: center; gap: clamp(28px, 5vw, 70px); }
+.pobyt-hero h1 { margin: 0 0 8px; font-size: clamp(2.3rem, 5vw, 3.7rem); color: var(--on-dark); }
+.pobyt-hero h1 em { color: var(--gold-light); }
+.pobyt-hero__sub { margin: 0 0 16px; font-family: var(--display); font-size: 1.3rem; line-height: 1.35; color: var(--gold-light); }
+.pobyt-hero__lead { margin: 0 0 22px; font-size: 1.15rem; color: var(--on-dark-muted); }
+.pobyt-hero__media { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border: 1px solid rgba(201, 164, 92, .55); border-radius: var(--r); background: var(--green-800); }
+.pobyt-hero__cta { display: flex; flex-wrap: wrap; gap: 12px; }
+.crumbs { margin: 0 0 18px; font-size: 1rem; color: var(--on-dark-muted); }
+.crumbs a { color: var(--gold-light); }
+.crumbs span[aria-hidden] { margin: 0 4px; }
+.pobyt-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 0 0 20px; color: var(--on-dark-muted); }
+.pobyt-price strong { font-family: var(--display); font-weight: 400; font-size: 2.5rem; line-height: 1; color: var(--gold-light); white-space: nowrap; }
+.pobyt-trust { display: grid; gap: 6px; margin: 24px 0 0; padding: 0; list-style: none; font-size: 1.02rem; color: var(--on-dark-muted); }
+.pobyt-trust li { display: flex; align-items: center; gap: 10px; }
+.pobyt-trust .icon { flex: none; color: var(--gold-light); }
+
+.pobyt-about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: clamp(30px, 6vw, 80px); }
+.pobyt-about h2 { margin-top: 0; }
+.pobyt-incl { padding: 26px 28px 14px; border: 1px solid var(--border); border-radius: var(--r); background: var(--paper); box-shadow: var(--shadow-card); }
+.pobyt-incl h2 { margin: 0 0 10px; font-size: 1.6rem; }
+.pobyt-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; margin: 26px 0 0; }
+.pobyt-facts dt { font-size: .8rem; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-text); }
+.pobyt-facts dd { margin: 0; font-size: 1.1rem; }
+
+.compare { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--r); background: var(--paper); }
+.compare table { width: 100%; border-collapse: collapse; }
+.compare th, .compare td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: center; line-height: 1.3; }
+.compare tr > :first-child { text-align: left; font-weight: 500; }
+.compare thead th { font-family: var(--display); font-weight: 400; font-size: 1.1rem; vertical-align: bottom; }
+.compare thead a { color: var(--green-text); }
+.compare tbody tr:last-child > * { border-bottom: 0; }
+.compare .is-here { background: #faf1df; }
+.compare .yes { font-weight: 700; color: var(--green-text); }
+.compare .no { color: var(--muted); }
+.compare__price strong { white-space: nowrap; }
+.pobyt-buy { margin-top: 28px; text-align: center; }
+
+@media (max-width: 860px) {
+  .pobyt-hero { padding: calc(var(--header-h) + 22px) 0 44px; }
+  .pobyt-hero__inner, .pobyt-about { grid-template-columns: minmax(0, 1fr); }
+  .pobyt-hero__media { order: -1; }
+  .pobyt-hero__cta .btn { flex: 1 1 100%; }
+}
+@media (max-width: 560px) {
+  .compare th, .compare td { padding: 10px 6px; font-size: .95rem; }
+  .compare thead th { font-size: .92rem; }
+  .compare tr > :first-child { padding-left: 12px; }
+  .pobyt-incl { padding: 20px 18px 8px; }
+}

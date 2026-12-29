@@ -175,6 +175,15 @@ Umístění = prvky s atributem `data-countdown` (`data-countdown-variant="banne
   a „Stáhnout zálohu“ (ZIP). Obnova a přesun webu: kapitola „Přesun webu jinam a obnova ze zálohy“.
   Navíc každá objednávka i platba chodí hotelu e-mailem hned a všechny platby jsou i ve výpisu Fio.
 
+## SEO a stránky pobytů
+
+- `zamecky-pobyt-pro-dva.html`, `wellness-pobyt-pro-dva.html` a `romanticky-pobyt-pro-dva.html` generuje `npm run pages`
+  (`scripts/build-pages.js`) z katalogu, karet v index.html a šablony o-zamku.html. Po změně cen nebo obsahu balíčků ho
+  spusťte znovu, ručně je neupravujte.
+- Při změně textů držte stejné znění i ve strukturovaných datech (`application/ld+json`) a v `llms.txt`, nové stránky přidejte
+  do `sitemap.xml`, `lib/metrics.js` a `lib/indexnow.js`.
+- `lib/indexnow.js` ohlásí změny Seznamu a Bingu, po větší úpravě zvyšte `VERSION`. Výsledek je v databázi pod `indexnow:result`.
+
 ## Uplatnění voucherů a rozdělení na pokoje
 
 Host na stránce `/uplatneni-voucheru` zadá kód, vybere den a nechá kontakt. Systém mu hned
@@ -204,7 +213,9 @@ přidělí volný pokoj a termín potvrdí e-mailem. Hotel nemusí nic dělat (z
   v Pobyty → Nastavení (`queueUndelivered` v lib/orders.js).
 - **Zkouška na ostrém webu:** kódy `PDE-TEST-0001` až `0004` fungují přihlášenému správci, nebo komukoli po dobu platnosti
   klíče `stay:test:open` v databázi. Zkušební rezervace mají příznak `test`.
-- **E-maily:** přijetí žádosti (host), nová žádost (hotel), potvrzení a zrušení termínu (host, s volitelnou zprávou).
+- **E-maily k rezervacím** (`mail` v lib/stays.js, šablony v lib/email.js): potvrzení a změna termínu s událostí do kalendáře
+  (`lib/stay-mail.js`), zrušení, připomínka 1–2 dny předem, přijatá žádost (hodnotový voucher), hotelu nová žádost a ranní
+  přehled. O změnu jde, když se datum liší od posledního oznámeného (`mailedDate`). Náhledy jsou v Pobyty → Nastavení.
 - „Pobyt proběhl“ označí voucher jako uplatněný; storno objednávky zruší i rezervaci jejího voucheru.
 
 Data a zámky proti dvojímu obsazení popisuje začátek `lib/stays.js`. Rezervace i pokoje jsou součástí denní zálohy.

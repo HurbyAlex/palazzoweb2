@@ -5,7 +5,7 @@
    v kartách v index.html (včetně mobilního řádku .card__quick a ceny
    „od …“ v úvodu .hero__price), otázku „Jaké vouchery nabízíte a kolik stojí?“
    v sekci dotazů, strukturovaná data (application/ld+json v hlavičce
-   index.html) a soubor llms.txt.
+   index.html), soubor llms.txt a spusťte „npm run pages“ (stránky pobytů).
    ========================================================================== */
 (function (root) {
   'use strict';

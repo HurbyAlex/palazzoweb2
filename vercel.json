@@ -159,6 +159,21 @@
       "permanent": false
     },
     {
+      "source": "/zamecky-pobyt-pro-dva",
+      "destination": "/zamecky-pobyt-pro-dva.html",
+      "permanent": false
+    },
+    {
+      "source": "/wellness-pobyt-pro-dva",
+      "destination": "/wellness-pobyt-pro-dva.html",
+      "permanent": false
+    },
+    {
+      "source": "/romanticky-pobyt-pro-dva",
+      "destination": "/romanticky-pobyt-pro-dva.html",
+      "permanent": false
+    },
+    {
       "source": "/uplatneni-voucheru",
       "destination": "/uplatneni-voucheru.html",
       "permanent": false

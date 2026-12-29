@@ -88,7 +88,7 @@ module.exports = async function handler(req, res) {
       const b = await stays.guestChange(body.code, body.email, body.date, { test });
       const confirmed = b.status === 'confirmed';
       if (!confirmed) await stays.mail(b, 'hotel');
-      const mail = await stays.mail(b, confirmed ? 'confirmed' : 'request', { by: 'systém', message: 'Termín jsme změnili podle vašeho výběru.' });
+      const mail = await stays.mail(b, confirmed ? 'confirmed' : 'request', { by: 'systém' });
       return send(res, 200, { ok: true, id: b.id, date: b.date, confirmed, emailSent: mail.ok });
     }
     if (body.step === 'cancel') {

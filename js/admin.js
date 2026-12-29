@@ -1086,7 +1086,7 @@
       m.campaigns.map(function (r) {
         return '<tr><td>' + esc(r.campaign) + '</td><td class="num">' + num(r.visit) + '</td><td class="num">' + num(r.order) + '</td><td class="num">' + czk(r.rev) + '</td></tr>';
       }), 'Zatím žádné kampaně – použijte odkaz s označením kampaně.');
-    var PAGE = { '/': 'Úvod / vouchery', '/o-zamku': 'O zámku', '/pokladna': 'Pokladna', '/obchodni-podminky': 'Obchodní podmínky', '/ochrana-osobnich-udaju': 'Ochrana osobních údajů', '/reklamace': 'Reklamace', '/uplatneni-voucheru': 'Uplatnění voucheru', jine: 'Ostatní' };
+    var PAGE = { '/': 'Úvod / vouchery', '/o-zamku': 'O zámku', '/pokladna': 'Pokladna', '/obchodni-podminky': 'Obchodní podmínky', '/ochrana-osobnich-udaju': 'Ochrana osobních údajů', '/reklamace': 'Reklamace', '/uplatneni-voucheru': 'Uplatnění voucheru', '/zamecky-pobyt-pro-dva': 'Zámecký pobyt', '/wellness-pobyt-pro-dva': 'Wellness pobyt', '/romanticky-pobyt-pro-dva': 'Romantika', jine: 'Ostatní' };
     table($('[data-pages]'), [{ t: 'Stránka' }, { t: 'Zobrazení', num: 1 }],
       m.pages.map(function (r) { return '<tr><td>' + esc(PAGE[r.page] || r.page) + '</td><td class="num">' + num(r.pv) + '</td></tr>'; }));
     var mi = d.config.meta || {};
@@ -1311,7 +1311,7 @@
       }), 'Zatím žádné dotazy – ukládají se od 21. 12. 2026.');
     var list = filteredQuestions();
     $('[data-q-sum]').innerHTML = 'Zobrazeno <strong>' + num(list.length) + '</strong> z ' + num(items.length) + ' posledních dotazů (30 dní).';
-    var PAGE = { '/': 'Úvod', '/o-zamku': 'O zámku', '/pokladna': 'Pokladna', '/obchodni-podminky': 'Obch. podmínky', '/ochrana-osobnich-udaju': 'Ochrana údajů', '/reklamace': 'Reklamace', '/uplatneni-voucheru': 'Uplatnění voucheru', jine: 'Jiná' };
+    var PAGE = { '/': 'Úvod', '/o-zamku': 'O zámku', '/pokladna': 'Pokladna', '/obchodni-podminky': 'Obch. podmínky', '/ochrana-osobnich-udaju': 'Ochrana údajů', '/reklamace': 'Reklamace', '/uplatneni-voucheru': 'Uplatnění voucheru', '/zamecky-pobyt-pro-dva': 'Zámecký pobyt', '/wellness-pobyt-pro-dva': 'Wellness pobyt', '/romanticky-pobyt-pro-dva': 'Romantika', jine: 'Jiná' };
     table($('[data-q-list]'), [{ t: 'Kdy' }, { t: 'Téma' }, { t: 'Dotaz' }, { t: 'Odpověď asistenta' }, { t: 'Stránka' }],
       list.map(function (x) {
         var a = String(x.a || '');

@@ -1,4 +1,4 @@
-# Palazzo d'Este – vánoční dárkové vouchery
+# Palazzo d'Este – dárkové vouchery na zámecký pobyt
 # Vyhledávače i AI asistenti (Google, Seznam, Bing, ChatGPT, Claude, Perplexity…) mohou web procházet.
 User-agent: *
 Allow: /

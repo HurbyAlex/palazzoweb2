@@ -9,6 +9,7 @@ const store = require('../../lib/store');
 const stays = require('../../lib/stays');
 const orders = require('../../lib/orders');
 const notice = require('../../lib/stay-notice');
+const stayMail = require('../../lib/stay-mail');
 
 const BY = 'administrace';
 
@@ -51,7 +52,15 @@ module.exports = async function handler(req, res) {
   if (!store.isConfigured()) return send(res, 503, { ok: false, error: 'Databáze není nastavená' });
   let action = 'data';
   try {
-    if (req.method === 'GET' && /[?&]preview=notice/.test(req.url)) { res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Cache-Control', 'no-store'); res.statusCode = 200; return res.end(notice.preview()); }
+    const kind = req.method === 'GET' && (/[?&]preview=([a-z]+)/.exec(req.url) || [])[1];
+    if (kind) {
+      const html = kind === 'notice' ? notice.preview() : stayMail.preview(kind, await stays.getConfig(), (process.env.SITE_URL || 'https://www.palazzo-d-este.cz').replace(/\/$/, ''));
+      if (!html) return send(res, 404, { ok: false, error: 'Neznámý e-mail' });
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-store');
+      res.statusCode = 200;
+      return res.end(html);
+    }
     if (req.method === 'GET') return send(res, 200, Object.assign({ ok: true }, await data(true)));
     if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return send(res, 405, { ok: false }); }
     if (!sameOrigin(req)) return send(res, 403, { ok: false, error: 'Zakázáno' });

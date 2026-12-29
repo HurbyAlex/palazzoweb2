@@ -15,6 +15,7 @@ const migrateStats = require('../../lib/migrate-stats');
 const orders = require('../../lib/orders');
 const stayNotice = require('../../lib/stay-notice');
 const stayRobot = require('../../lib/stay-robot');
+const indexnow = require('../../lib/indexnow');
 
 function authorized(req) {
   const secret = process.env.CRON_SECRET;
@@ -72,6 +73,13 @@ module.exports = async function handler(req, res) {
     if (m) result.stats = m;
   } catch (e) {
     console.error('STATS_MIGRATION_FAILED', e.message);
+  }
+  try {
+    // Seznam a Bing: jednou po změně obsahu webu (lib/indexnow.js)
+    const x = await indexnow.run();
+    if (x) result.indexnow = x;
+  } catch (e) {
+    console.error('INDEXNOW_FAILED', e.message);
   }
   return send(res, 200, result);
 };
