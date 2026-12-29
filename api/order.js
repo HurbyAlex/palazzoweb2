@@ -191,7 +191,7 @@ module.exports = async function handler(req, res) {
   const restore = !saved && store.isConfigured() ? outage.restoreUrl(siteUrl, record) : null;
 
   let emailSent = false;
-  let customerEmailSent = false;
+  let customerEmailSent = false, customerEmailError = '';
   if (email.isConfigured()) {
     let qrAttachment = [];
     if (spayd) {
@@ -223,6 +223,7 @@ module.exports = async function handler(req, res) {
       });
       customerEmailSent = true;
     } catch (e) {
+      customerEmailError = e.message.slice(0, 160);
       console.error('ORDER_EMAIL_CUSTOMER_FAILED', vs, e.message);
     }
   } else {
@@ -231,7 +232,7 @@ module.exports = async function handler(req, res) {
 
   if (saved) {
     record.confirmationEmailSent = customerEmailSent;
-    orders.addHistory(record, customerEmailSent ? 'Potvrzení s QR platbou odesláno zákazníkovi' : 'Potvrzení e-mailem neodesláno (e-mail není aktivní)');
+    orders.addHistory(record, customerEmailSent ? 'Potvrzení s QR platbou odesláno zákazníkovi' : 'Potvrzení e-mailem neodesláno (' + (customerEmailError || 'e-mail není aktivní') + ')');
     try { await orders.saveOrder(record); } catch (e) { console.error('ORDER_UPDATE_FAILED', e.message); }
     try {
       await metrics.track('order', { src: order.source.src, camp: order.source.camp, revenue: order.total });

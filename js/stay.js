@@ -21,7 +21,9 @@
   var OFFLINE = 'Spojení se nepovedlo. Zkuste to prosím znovu, nebo nám zavolejte na +420 777 268 888.';
 
   /* ---------- Start ---------- */
-  api().then(function (r) {
+  window.PDE_STAY_READY = true;                  // pojistka v uplatneni-voucheru.html pozná, že se skript načetl
+  var wait = function (ms) { return new Promise(function (done) { setTimeout(done, ms); }); };
+  api().catch(function () { return wait(900).then(function () { return api(); }); }).catch(function () { return wait(2500).then(function () { return api(); }); }).then(function (r) {
     if (!r.ok) throw new Error('db');
     if (!r.open && !r.preview) {
       if (r.openFrom) $('[data-stay-closed-title]').textContent = 'Online rezervace spustíme ' + R.format(r.openFrom);
@@ -61,6 +63,7 @@
     btn.textContent = 'Ověřuji…';
     api({ step: 'check', code: code }).then(function (r) {
       if (!r.ok) { status(st, problem(r)); return; }
+      $('#s-code').blur();                       // na mobilu schovat klávesnici, ať je vidět kalendář
       voucher = r.voucher;
       cal = r.calendar;
       picked = '';
@@ -100,6 +103,7 @@
     pick('');
     show($('[data-step-date]'), true);
     show($('[data-step-contact]'), true);
+    bar();
     $('[data-step-date]').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
@@ -117,6 +121,7 @@
     show($('[data-stay-done]'), false);
     show($('[data-stay-app]'), true);
     show($('[data-stay-head]'), true);
+    bar();
     progress(1);
   }
   $('[data-code-change]').addEventListener('click', function () { reset(); $('#s-code').focus(); });
@@ -172,7 +177,8 @@
       var off = out || cal.off[d];
       b.type = 'button';
       b.textContent = Number(d.slice(8));
-      b.className = 'cal__day' + (off ? ' is-off' : '') + (cal.off[d] === 'plno' ? ' is-full' : '') + (d === picked ? ' is-picked' : '');
+      var w = R.weekday(d, true);
+      b.className = 'cal__day' + (w === 'so' || w === 'ne' ? ' is-weekend' : '') + (off ? ' is-off' : '') + (cal.off[d] === 'plno' ? ' is-full' : '') + (d === picked ? ' is-picked' : '');
       b.setAttribute('data-day', d);
       b.setAttribute('aria-label', R.long(d) + (off ? ' – nelze vybrat' : ''));
       if (out) b.disabled = true;
@@ -185,6 +191,17 @@
     var list = months(), i = list.indexOf(month) + n;
     if (list[i]) { month = list[i]; drawMonth(); }
   }
+  /* Přejetí prstem doleva/doprava = další/předchozí měsíc */
+  (function () {
+    var box = $('[data-cal]'), x = null, y = 0;
+    box.addEventListener('touchstart', function (e) { x = e.touches.length === 1 ? e.touches[0].clientX : null; y = e.touches[0].clientY; }, { passive: true });
+    box.addEventListener('touchend', function (e) {
+      if (x === null) return;
+      var dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
+      x = null;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > 1.6 * Math.abs(dy)) step(dx < 0 ? 1 : -1);
+    }, { passive: true });
+  })();
   $('[data-cal-prev]').addEventListener('click', function () { step(-1); });
   $('[data-cal-next]').addEventListener('click', function () { step(1); });
   $('[data-cal-month]').addEventListener('change', function () { month = this.value; drawMonth(); });
@@ -211,7 +228,26 @@
     $('[data-sum-in]').textContent = d ? R.weekday(d, true) + ' ' + R.format(d) : '—';
     $('[data-sum-out]').textContent = d ? R.weekday(R.addDays(d, 1), true) + ' ' + R.format(R.addDays(d, 1)) : '—';
     progress(d ? 3 : 2);
+    $('[data-bar-label]').textContent = isValue() ? 'Den návštěvy' : 'Den příjezdu';
+    $('[data-bar-date]').textContent = d ? R.weekday(d, true) + ' ' + R.format(d) : 'Vyberte v kalendáři';
+    $('[data-bar-go]').disabled = !d;
   }
+
+  /* Lišta dole na mobilu: vybraný den a pokračování ke kontaktu; u formuláře se schová */
+  var barEl = $('[data-stay-bar]'), atForm = false;
+  function bar() {
+    var on = Boolean(voucher) && !atForm && !$('[data-stay-app]').hidden;
+    show(barEl, on);
+    document.body.classList.toggle('has-stay-bar', on);
+  }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (list) {
+      var e = list[list.length - 1];
+      atForm = e.isIntersecting || (e.boundingClientRect.top < 0 && e.boundingClientRect.height > 0);
+      bar();
+    }, { rootMargin: '0px 0px -35% 0px' }).observe($('[data-step-contact]'));
+  }
+  $('[data-bar-go]').addEventListener('click', function () { $('[data-step-contact]').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 
   /* ---------- 3. Odeslání ---------- */
   $('#stay-form').addEventListener('submit', function (e) {
@@ -256,6 +292,7 @@
     $('[data-done-mail]').textContent = r.emailSent ? 'Shrnutí jsme poslali na ' + mail + '.' : 'Žádost máme uloženou, jen se nepodařilo odeslat shrnutí na ' + mail + '.';
     show($('[data-stay-app]'), false);
     show($('[data-stay-head]'), false);
+    bar();
     show($('[data-stay-done]'), true);
     window.scrollTo(0, 0);
     $('[data-stay-done]').focus({ preventScroll: true });

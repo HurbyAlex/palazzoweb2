@@ -45,10 +45,12 @@ module.exports = async function handler(req, res) {
     if (!open && !preview) return send(res, 403, { ok: false, state: 'closed', error: 'Online rezervace zatím nejsou spuštěné.' });
     let body;
     try { body = await readBody(req, 16 * 1024); } catch (e) { return send(res, 400, { ok: false, error: 'Neplatná data' }); }
+    // Zkouška na ostrém webu bez přihlášení: zkušební kódy fungují, jen když je v databázi krátkodobý klíč stay:test:open
+    const test = preview || (Object.prototype.hasOwnProperty.call(stays.TEST_CODES, stays.normCode(body.code)) && (await store.cmd('GET', 'stay:test:open')) === '1');
     if (!preview && await overLimit(req)) return send(res, 429, { ok: false, error: 'Příliš mnoho pokusů. Zkuste to prosím za 10 minut nebo nám zavolejte na +420 777 268 888.' });
 
     if (body.step === 'check') {
-      const v = await stays.checkVoucher(body.code, { test: preview });
+      const v = await stays.checkVoucher(body.code, { test });
       const cal = stays.calendar({ config, list: await stays.listAll(), type: v.id });
       return send(res, 200, { ok: true, voucher: { code: v.code, id: v.id, name: v.name, short: v.short, value: v.value, test: v.test }, calendar: cal });
     }
@@ -57,7 +59,7 @@ module.exports = async function handler(req, res) {
       if (body.website) return send(res, 200, { ok: true, id: 'OK' });   // vyplněné skryté pole = robot
       if (body.consent !== true) return send(res, 400, { ok: false, error: 'Potvrďte prosím, že berete na vědomí podmínky.' });
       const guest = { name: body.name, email: body.email, phone: body.phone };
-      const b = await stays.create({ code: body.code, date: body.date, guest, note: body.note }, { source: 'web', by: 'host', test: preview });
+      const b = await stays.create({ code: body.code, date: body.date, guest, note: body.note }, { source: 'web', by: 'host', test });
       const hotel = await stays.mail(b, 'hotel');
       const mail = await stays.mail(b, 'request', { by: 'systém' });
       if (!hotel.ok) console.error('STAY_HOTEL_NOT_NOTIFIED', b.id, hotel.error);

@@ -189,6 +189,14 @@ kterou hotel potvrdí v administraci (záložka **Pobyty**).
   Po spuštění přidejte na stránku odkaz z webu, odstraňte z ní `noindex` a upravte texty (FAQ, e-mail s voucherem, asistent).
 - **Administrace → Pobyty:** kalendář pokojů (přetažení hosta do pokoje, automatické rozdělení), seznam rezervací,
   „Kdo má jaký voucher“ a nastavení (41 pokojů, pro které vouchery jsou, zavřené dny, předstih, denní limit).
+- **Mobil:** host přejíždí mezi měsíci prstem a dole má lištu s vybraným dnem; administrace místo tabulky pokojů
+  ukazuje přehled po dnech (`data-st-agenda`) a seznamy jako karty (`.table--cards` v css/admin.css).
+- **E-mail kupujícím** „termín si vyberete online“ (`lib/stay-notice.js`): spouští se ručně v Pobyty → Nastavení, rozesílá cron
+  8–20 h, každá adresa jednou, s denním limitem kvůli tarifu Resendu. Při vyčerpaném limitu pokračuje další den.
+- **Nedoručené vouchery:** když e-mail s voucherem neodejde, cron ho po půl hodině zkouší znovu. Starší pošle tlačítko
+  v Pobyty → Nastavení (`queueUndelivered` v lib/orders.js).
+- **Zkouška na ostrém webu:** kódy `PDE-TEST-0001` až `0004` fungují přihlášenému správci, nebo komukoli po dobu platnosti
+  klíče `stay:test:open` v databázi. Zkušební rezervace mají příznak `test`.
 - **E-maily:** přijetí žádosti (host), nová žádost (hotel), potvrzení a zrušení termínu (host, s volitelnou zprávou).
 - „Pobyt proběhl“ označí voucher jako uplatněný; storno objednávky zruší i rezervaci jejího voucheru.
 

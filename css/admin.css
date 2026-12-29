@@ -304,3 +304,73 @@ a.code:hover { background: #efe3c8; }
 }
 .st-form--auto { grid-template-columns: minmax(0, 220px) auto; justify-content: start; }
 .st-form[hidden] { display: none; }
+
+/* ---------- Pobyty na mobilu: přehled po dnech a karty místo tabulek ---------- */
+.only-phone { display: none; }
+.agenda { gap: 8px; }
+.ag { padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--paper); }
+.ag header { display: grid; grid-template-columns: auto minmax(0, 1fr) 44px; align-items: center; gap: 10px; }
+.ag h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.15rem; white-space: nowrap; }
+.ag header p { margin: 0; overflow: hidden; font-size: .92rem; text-align: right; color: var(--muted); }
+.ag header em { font-style: normal; color: var(--red); }
+.ag header .a-btn { width: 44px; height: 44px; padding: 0; font-size: 1.3rem; line-height: 1; }
+.ag--empty { padding-block: 4px; background: none; }
+.ag--empty h3 { color: var(--muted); font-size: 1.02rem; }
+.ag--off { background: #f9efec; }
+.ag--today { border-color: var(--gold); }
+.ag__guest { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 10px; width: 100%; min-height: 52px; margin-top: 8px; padding: 8px 12px; border: 1px solid var(--border); border-left: 5px solid; border-radius: 10px; font: inherit; text-align: left; color: var(--ink); background: #fff; cursor: pointer; }
+.ag__guest strong { font-weight: 600; }
+.ag__guest small { grid-column: 1 / -1; font-size: .9rem; color: var(--muted); }
+.ag__guest small b { font-weight: 600; color: #8a4a10; }
+.ag__guest.is-new { border-style: dashed; border-left-style: solid; background: #fffaf0; }
+.ag__guest.is-done { opacity: .6; }
+.ag__guest--z { border-left-color: #2f6b4f; } .ag__guest--w { border-left-color: #2b6485; } .ag__guest--r { border-left-color: #97354f; } .ag__guest--h { border-left-color: #7d5f24; }
+@media (max-width: 820px) {
+  .only-wide { display: none; }
+  .only-phone { display: block; }
+  .agenda.only-phone { display: grid; }
+  .period__bar { gap: 10px; }
+  .period__day input { min-height: 44px; font-size: 16px; }
+  .period__day .a-btn--icon { width: 44px; height: 44px; }
+  .seg button, .st-tabs .a-btn, [data-st-auto] { min-height: 44px; }
+  .st-form input:not([type=checkbox]), .st-form select, .st-form textarea, .st-form__msg textarea, .toolbar input, .toolbar select, .st-rooms input:not([type=checkbox]) { min-height: 44px; font-size: 16px; }
+  .st-check input { width: 22px; height: 22px; }
+
+  .table--cards, .table--cards tbody { display: block; }
+  .table--cards thead { display: none; }
+  .table--cards tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+  .table--cards tr:last-child { border-bottom: 0; }
+  .table--cards td { display: block; min-width: 0; padding: 0; border: 0; overflow-wrap: anywhere; }
+  .table--cards td:empty { display: none; }
+  .table--cards td[colspan] { grid-column: 1 / -1; }
+  /* rezervace: příjezd + stav, host + pokoj, voucher, poznámka */
+  .cards--stays td:nth-child(1) { order: 1; } .cards--stays td:nth-child(5) { order: 2; justify-self: end; }
+  .cards--stays td:nth-child(2) { order: 3; } .cards--stays td:nth-child(4) { order: 4; text-align: right; }
+  .cards--stays td:nth-child(3) { order: 5; grid-column: 1 / -1; } .cards--stays td:nth-child(3) br { display: none; }
+  .cards--stays td:nth-child(6) { order: 6; grid-column: 1 / -1; font-size: .95rem; }
+  /* vouchery: typ + stav, pro koho, koupil, kód + termín, tlačítko */
+  .cards--vouchers td:nth-child(1) { order: 1; } .cards--vouchers td:nth-child(5) { order: 2; justify-self: end; }
+  .cards--vouchers td:nth-child(2), .cards--vouchers td:nth-child(3), .cards--vouchers td:nth-child(7) { grid-column: 1 / -1; }
+  .cards--vouchers td:nth-child(2) { order: 3; } .cards--vouchers td:nth-child(3) { order: 4; }
+  .cards--vouchers td:nth-child(2)::before { content: 'Pro: '; color: var(--muted); } .cards--vouchers td:nth-child(3)::before { content: 'Koupil: '; color: var(--muted); }
+  .cards--vouchers td:nth-child(4) { order: 5; } .cards--vouchers td:nth-child(6) { order: 6; text-align: right; } .cards--vouchers td:nth-child(6) br { display: none; }
+  .cards--vouchers td:nth-child(7) { order: 7; } .cards--vouchers td:nth-child(7) .a-btn { width: 100%; min-height: 44px; margin-top: 4px; }
+  /* pokoje */
+  .cards--rooms tr { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cards--rooms td:nth-child(1), .cards--rooms td:nth-child(2) { grid-column: span 2; }
+  .cards--rooms td input:not([type=checkbox]) { min-width: 0; }
+  .cards--rooms td:nth-child(n+3):nth-child(-n+6) { display: grid; justify-items: center; gap: 4px; padding-top: 6px; font-size: .82rem; color: var(--muted); }
+  .cards--rooms td:nth-child(3)::after { content: 'Romantika'; } .cards--rooms td:nth-child(4)::after { content: 'Wellness'; }
+  .cards--rooms td:nth-child(5)::after { content: 'Zámecký'; } .cards--rooms td:nth-child(6)::after { content: 'V provozu'; }
+  .cards--rooms td:nth-child(7) { grid-column: 1 / -1; text-align: right; }
+  .cards--rooms input[type=checkbox] { width: 24px; height: 24px; }
+}
+@media (max-width: 820px) {
+  .cards--stays td:nth-child(3) .muted { margin-left: 8px; }
+  .cards--vouchers td:nth-child(6) .muted { margin-left: 8px; }
+  .cards--rooms td:nth-child(7) .link-btn, .cards--vouchers .link-btn { padding: 8px 0; }
+  [data-panel=pobyty] .kpi { padding: 10px 14px; border-radius: 14px; }
+  [data-panel=pobyty] .kpi span { font-size: .72rem; letter-spacing: .08em; }
+  [data-panel=pobyty] .kpi small { display: none; }
+  [data-panel=pobyty] .kpis { gap: 8px; margin-bottom: 12px; }
+}

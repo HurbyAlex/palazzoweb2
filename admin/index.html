@@ -275,8 +275,10 @@
               </div>
               <button type="button" class="a-btn a-btn--green" data-st-auto>Rozdělit na pokoje automaticky</button>
             </div>
-            <p class="muted st-help">Hosta přetáhněte myší do pokoje, nebo na něj klikněte a pokoj vyberte. Kliknutím do volného políčka zapíšete nový termín.</p>
-            <div class="occ-wrap"><table data-st-cal></table></div>
+            <p class="muted st-help only-wide">Hosta přetáhněte myší do pokoje, nebo na něj klikněte a pokoj vyberte. Kliknutím do volného políčka zapíšete nový termín.</p>
+            <p class="muted st-help only-phone">Klepněte na hosta a vyberte mu pokoj. Tlačítkem + zapíšete nový termín na daný den.</p>
+            <div class="agenda only-phone" data-st-agenda></div>
+            <div class="occ-wrap only-wide"><table data-st-cal></table></div>
             <p class="legend st-legend" data-st-legend></p>
           </div>
         </div>
@@ -304,7 +306,7 @@
             <button type="button" class="a-btn" id="st-csv">Export CSV</button>
           </div>
           <p class="orders-sum" data-st-sum></p>
-          <div class="card card--flush"><div class="table-wrap"><table class="table table--click" data-st-list></table></div></div>
+          <div class="card card--flush"><div class="table-wrap"><table class="table table--click table--cards cards--stays" data-st-list></table></div></div>
         </div>
 
         <!-- Kdo má jaký voucher -->
@@ -330,7 +332,7 @@
             <button type="button" class="a-btn" id="sv-csv">Export CSV</button>
           </div>
           <p class="orders-sum" data-sv-count></p>
-          <div class="card card--flush"><div class="table-wrap"><table class="table" data-sv-list></table></div></div>
+          <div class="card card--flush"><div class="table-wrap"><table class="table table--cards cards--vouchers" data-sv-list></table></div></div>
         </div>
 
         <!-- Nastavení -->
@@ -355,6 +357,18 @@
               <p class="muted">Platí pro web. V administraci můžete zapsat i jiný termín, jen vás systém upozorní.</p>
             </div>
           </div>
+          <div class="card" data-st-mailing>
+            <h2>E-mail kupujícím: termín si vyberete online</h2>
+            <p data-sm-info></p>
+            <div class="warn" data-sm-missing hidden></div>
+            <form id="sm-form" class="st-form">
+              <label><span>Nejvýš e-mailů za den</span><input type="number" name="perDay" min="1" max="5000" placeholder="bez omezení" value="40"></label>
+              <button type="submit" class="a-btn a-btn--gold" data-sm-start>Rozeslat kupujícím</button>
+              <button type="button" class="a-btn" data-sm-stop hidden>Pozastavit</button>
+            </form>
+            <p class="muted">Resend má v tarifu zdarma limit 100 e-mailů denně a potřebují ho i objednávky. S placeným tarifem pole vymažte, odejde vše během dne.</p>
+            <p><a href="/api/admin/stays?preview=notice" target="_blank" rel="noopener">Zobrazit náhled e-mailu ↗</a> · <button type="button" class="link-btn" data-sm-test>Poslat ukázku na můj e-mail</button></p>
+          </div>
           <div class="card">
             <h2>Zavřené dny a blokace pokojů</h2>
             <p class="muted">Dny, kdy pobyt na voucher nejde vybrat: zavřený hotel, svatby, nebo pokoje obsazené jinými hosty.</p>
@@ -370,7 +384,7 @@
           <div class="card">
             <h2>Pokoje <span class="pill" data-st-roomcount></span></h2>
             <p class="muted">Změny se ukládají samy. Zaškrtněte, pro které vouchery je pokoj určený; automatické rozdělení i volné termíny na webu se tím řídí.</p>
-            <div class="table-wrap"><table class="table st-rooms" data-st-rooms></table></div>
+            <div class="table-wrap"><table class="table st-rooms table--cards cards--rooms" data-st-rooms></table></div>
             <form id="st-rooms-add" class="st-form">
               <label class="full"><span>Přidat pokoje (každý na nový řádek, popis za středník)</span><textarea name="text" rows="3" placeholder="101; výhled do parku&#10;102" required></textarea></label>
               <button type="submit" class="a-btn">Přidat</button>

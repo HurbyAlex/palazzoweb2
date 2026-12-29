@@ -99,6 +99,7 @@
                 <li><i class="cal-legend__off"></i> nelze uplatnit</li>
                 <li><i class="cal-legend__pick"></i> váš výběr</li>
               </ul>
+              <p class="cal-tip">Mezi měsíci můžete přejíždět prstem.</p>
               <p class="stay-picked" data-date-info aria-live="polite">Vyberte v&nbsp;kalendáři den.</p>
             </section>
 
@@ -160,6 +161,12 @@
         </div>
       </div>
 
+      <!-- Lišta s vybraným termínem (jen mobil) -->
+      <div class="stay-bar" data-stay-bar hidden>
+        <p><small data-bar-label>Den příjezdu</small><strong data-bar-date>Vyberte v&nbsp;kalendáři</strong></p>
+        <button type="button" class="btn btn--gold btn--sm" data-bar-go>Pokračovat</button>
+      </div>
+
       <!-- Odesláno -->
       <div class="checkout-done" data-stay-done hidden tabindex="-1">
         <div class="done-card">
@@ -201,6 +208,17 @@
   <script src="js/catalog.js" defer></script>
   <script src="js/stay-rules.js" defer></script>
   <script src="js/stay.js" defer></script>
+  <script>
+    /* Pojistka: když se skripty nenačtou, stránku jednou obnovit; podruhé aspoň ukázat telefon a e-mail */
+    window.addEventListener('load', function () {
+      if (window.PDE_STAY_READY) { try { sessionStorage.removeItem('pde-stay-reload'); } catch (e) { /* nic */ } return; }
+      var again = true;
+      try { again = Boolean(sessionStorage.getItem('pde-stay-reload')); sessionStorage.setItem('pde-stay-reload', '1'); } catch (e) { /* nic */ }
+      if (!again) { location.reload(); return; }
+      document.querySelector('[data-stay-closed-title]').textContent = 'Termín teď domluvíme po telefonu';
+      document.querySelector('[data-stay-closed]').hidden = false;
+    });
+  </script>
   <script src="js/assistant.js" defer></script>
 </body>
 </html>

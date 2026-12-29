@@ -41,7 +41,7 @@
   /* ---------- Server ---------- */
   var queue = Promise.resolve();                   // úpravy jdou po jedné, ať se nepřepisují
   function put(r) {
-    S = { config: r.config, open: r.open, stays: r.stays, vouchers: r.vouchers || (S && S.vouchers) || [] };
+    S = { notice: r.notice || (S && S.notice), config: r.config, open: r.open, stays: r.stays, vouchers: r.vouchers || (S && S.vouchers) || [] };
     render();
   }
   function load() {
@@ -169,12 +169,35 @@
     var el = $('[data-st-cal]');
     el.className = 'occ occ--' + view.days;
     el.innerHTML = '<thead>' + head + '</thead><tbody>' + top + free + body + '</tbody>';
+    renderAgenda(days, at, loose, active);
     $('[data-st-range]').textContent = R.format(days[0]) + ' – ' + R.format(days[days.length - 1]);
     $('[data-st-date]').value = days[0];
     $$('[data-st-days]').forEach(function (b) { b.classList.toggle('is-active', Number(b.getAttribute('data-st-days')) === view.days); });
     $('[data-st-legend]').innerHTML = ORDER.map(function (t) { return '<span><i class="st-dot st-dot--' + TYPE[t].cls + '"></i> ' + TYPE[t].letter + ' = ' + esc(TYPE[t].short) + '</span>'; }).join('') +
       '<span><i class="st-dot st-dot--dash"></i> čárkovaně = čeká na potvrzení</span>';
   }
+
+  /* Přehled po dnech – na mobilu místo tabulky pokojů */
+  function renderAgenda(days, at, loose, active) {
+    $('[data-st-agenda]').innerHTML = days.map(function (d) {
+      var here = (loose[d] || []).concat(active.map(function (r) { return at[r.id + d]; }).filter(Boolean));
+      var closed = blockAt(d), holiday = R.holiday(d);
+      var free = closed ? 0 : active.filter(function (r) { return r.active && !at[r.id + d] && !blockAt(d, r.id); }).length - (loose[d] || []).filter(needsRoom).length;
+      var tag = holiday ? holiday : closed ? 'Zavřeno' + (closed.reason ? ': ' + closed.reason : '') : '';
+      return '<section class="ag' + (here.length ? '' : ' ag--empty') + (tag ? ' ag--off' : '') + (d === today() ? ' ag--today' : '') + '"><header><h3>' + R.weekday(d, true) + ' ' + Number(d.slice(8)) + '. ' + Number(d.slice(5, 7)) + '.</h3>' +
+        '<p>' + (tag ? '<em>' + esc(tag) + '</em>' : '<span' + (free < 0 ? ' class="st-miss"' : '') + '>' + (free < 0 ? 'chybí pokoje: ' + num(-free) : 'volné pokoje: ' + num(free)) + '</span>') + '</p>' +
+        '<button type="button" class="a-btn a-btn--icon" data-ag-new="' + d + '" aria-label="Zapsat termín na ' + R.format(d) + '">+</button></header>' +
+        here.map(function (b) {
+          var t = TYPE[b.type] || TYPE.hodnotovy;
+          return '<button type="button" class="ag__guest ag__guest--' + t.cls + ' is-' + b.status + '" data-stay="' + esc(b.id) + '"><strong>' + esc(b.guest.name) + '</strong><span class="ag__room' + (b.room || !needsRoom(b) ? '' : ' st-miss') + '">' + esc(b.room ? roomName(b.room) : needsRoom(b) ? 'bez pokoje' : '') + '</span><small>' + esc(t.short) + (b.date !== d ? ' · další noc' : '') + (b.status === 'new' ? ' · <b>čeká na potvrzení</b>' : b.status === 'done' ? ' · pobyt proběhl' : '') + (b.test ? ' · zkouška' : '') + '</small></button>';
+        }).join('') + '</section>';
+    }).join('');
+  }
+  $('[data-st-agenda]').addEventListener('click', function (e) {
+    var g = e.target.closest('[data-stay]'), n = e.target.closest('[data-ag-new]');
+    if (g) openStay(g.getAttribute('data-stay'));
+    else if (n) openNew({ date: n.getAttribute('data-ag-new') });
+  });
 
   /* Přetažení hosta do pokoje */
   var drag = null;
@@ -453,6 +476,7 @@
     $('[data-st-openinfo]').innerHTML = S.open
       ? '<strong>Spuštěno.</strong> Hosté si termín vyberou na stránce <a href="/uplatneni-voucheru" target="_blank" rel="noopener">palazzo-d-este.cz/uplatneni-voucheru</a>. Každou žádost potvrzujete vy.'
       : '<strong>' + (c.openFrom ? 'Zatím vypnuto, spustí se samo ' + R.format(c.openFrom) + '.' : 'Vypnuto.') + '</strong> Zákazníci na stránce <a href="/uplatneni-voucheru" target="_blank" rel="noopener">palazzo-d-este.cz/uplatneni-voucheru</a> vidí jen telefon a e-mail. Vy ji po přihlášení vidíte celou a můžete ji projít se zkušebním kódem.';
+    renderMailing();
     var auto = $('#st-auto');
     auto.hidden = S.open;
     if (!auto.contains(document.activeElement)) auto.elements.openFrom.value = c.openFrom;
@@ -475,6 +499,40 @@
       return '<tr><td>' + R.format(x.from) + '</td><td>' + R.format(x.to) + '</td><td>' + esc(x.room ? roomName(x.room) : 'Celý hotel') + '</td><td>' + esc(x.reason || '') + '</td><td><button type="button" class="link-btn" data-block-del="' + esc(x.id) + '">zrušit</button></td></tr>';
     }), 'Žádné další zavřené dny. Státní svátky a Vánoce (24.–26. 12.) jsou zavřené automaticky.');
   }
+  /* E-mail kupujícím */
+  function renderMailing() {
+    var n = S.notice;
+    if (!n) return;
+    var wait = n.waitUntil && n.waitUntil > today() ? ' Dnešní limit e-mailů je vyčerpaný, pokračuje ' + R.format(n.waitUntil) + '.' : '';
+    $('[data-sm-info]').innerHTML = {
+      off: 'Zatím neodesláno. Dostane ho <strong>' + num(n.remaining) + '</strong> kupujících s ' + num(n.vouchers) + ' vouchery bez termínu, každý jednou.',
+      running: '<strong>Rozesílá se.</strong> Odesláno ' + num(n.sent) + ', zbývá ' + num(n.remaining) + (n.perDay ? ' (nejvýš ' + num(n.perDay) + ' denně)' : '') + '. Chodí 8–20 h.' + wait,
+      paused: '<strong>Pozastaveno.</strong> Odesláno ' + num(n.sent) + ', zbývá ' + num(n.remaining) + '.',
+      done: '<strong>Hotovo.</strong> Odesláno ' + num(n.sent) + (n.finishedAt ? ', dokončeno ' + A.dt(n.finishedAt) : '') + '.'
+    }[n.status] + (n.failed ? ' Nepodařilo se doručit: ' + num(n.failed) + '.' : '') + (n.error && n.status !== 'done' ? '<br><span class="st-miss">' + esc(n.error) + '</span>' : '');
+    var m = $('[data-sm-missing]');
+    m.hidden = !n.undelivered;
+    m.innerHTML = 'Zaplacené objednávky, kterým voucher e-mailem neodešel: <strong>' + num(n.undelivered) + '</strong>. <button type="button" class="a-btn" data-sm-missing-go>Poslat vouchery teď</button>';
+    $('[data-sm-start]').hidden = n.status === 'running' || !n.remaining;
+    $('[data-sm-start]').textContent = n.status === 'paused' ? 'Pokračovat v rozesílání' : 'Rozeslat kupujícím';
+    $('[data-sm-stop]').hidden = n.status !== 'running';
+  }
+  $('#sm-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var per = this.elements.perDay.value;
+    if (!confirm('Rozeslat e-mail ' + num(S.notice.remaining) + ' kupujícím' + (per ? ', nejvýš ' + per + ' denně' : '') + '? Odeslané e-maily už nejde vzít zpět.')) return;
+    act({ action: 'noticeStart', perDay: per ? Number(per) : null }).then(function (r) { if (r) A.flash('Rozesílání je spuštěné, první e-maily odejdou do 5 minut.'); });
+  });
+  $('[data-sm-stop]').addEventListener('click', function () { act({ action: 'noticeStop' }).then(function (r) { if (r) A.flash('Rozesílání je pozastavené.'); }); });
+  $('[data-sm-test]').addEventListener('click', function () {
+    var to = prompt('Kam ukázku poslat?', 'info@palazzo-d-este.cz');
+    if (to) act({ action: 'noticeTest', to: to }).then(function (r) { if (r) A.flash('Ukázka odeslána na ' + r.result.to + '.'); });
+  });
+  $('[data-sm-missing]').addEventListener('click', function (e) {
+    if (!e.target.closest('[data-sm-missing-go]')) return;
+    act({ action: 'resendMissing' }).then(function (r) { if (r) A.flash(r.result.now && r.result.now.failed ? 'Resend teď e-mail odmítl, zkusí se to znovu samo.' : 'Vouchery odcházejí, zbytek do několika minut.', Boolean(r.result.now && r.result.now.failed)); });
+  });
+
   $('[data-st-open]').addEventListener('click', function () {
     var on = !S.open;
     if (!confirm(on ? 'Spustit online rezervace? Každý s platným voucherem si pak bude moct na webu vybrat termín.' : 'Vypnout online rezervace? Zákazníci uvidí jen telefon a e-mail. Existující rezervace zůstanou.')) return;

@@ -12,6 +12,8 @@ const store = require('../../lib/store');
 const reminders = require('../../lib/reminders');
 const backup = require('../../lib/backup');
 const migrateStats = require('../../lib/migrate-stats');
+const orders = require('../../lib/orders');
+const stayNotice = require('../../lib/stay-notice');
 
 function authorized(req) {
   const secret = process.env.CRON_SECRET;
@@ -39,6 +41,15 @@ module.exports = async function handler(req, res) {
   } catch (e) {
     console.error('REMINDERS_FAILED', e.message);
     result.reminders = { ok: false, error: e.message.slice(0, 160) };
+  }
+  try {
+    // Vouchery, které napoprvé neodešly, a jednorázový e-mail o online rezervacích
+    const v = await orders.retryVoucherEmails();
+    if (v) result.voucherRetry = v;
+    const n = await stayNotice.run();
+    if (n) result.stayNotice = n;
+  } catch (e) {
+    console.error('MAIL_QUEUE_FAILED', e.message);
   }
   try {
     const b = await backup.maybeDaily();
