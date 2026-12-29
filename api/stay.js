@@ -1,10 +1,10 @@
 /* ==========================================================================
    /api/stay – uplatnění voucheru na webu (stránka uplatneni-voucheru.html)
-   GET  → { open, preview, from, to }        – jsou online rezervace spuštěné?
+   GET  → { open, openFrom, preview, from, to } – jsou online rezervace spuštěné?
    POST { step: 'check', code }              → druh voucheru a volné termíny
    POST { step: 'book', code, date, … }      → žádost o termín (potvrzuje ji hotel)
-   Dokud hotel rezervace v administraci nespustí (Pobyty → Nastavení), stránka
-   zákazníkům ukáže jen telefon a e-mail. Přihlášená administrace ji vidí jako
+   Rezervace se spustí samy 1. 7. 2027, nebo dřív v administraci (Pobyty →
+   Nastavení). Do té doby stránka zákazníkům ukáže jen telefon a e-mail. Přihlášená administrace ji vidí jako
    náhled a může použít zkušební kódy (lib/stays.js, TEST_CODES).
    ========================================================================== */
 'use strict';
@@ -36,11 +36,12 @@ module.exports = async function handler(req, res) {
   try {
     const preview = auth.isAuthed(req);
     const config = await stays.getConfig();
+    const open = stays.isOpen(config);
     if (req.method === 'GET') {
-      return send(res, 200, { ok: true, open: config.open, preview, from: R.FROM, to: R.TO, testCodes: preview ? stays.TEST_CODES : undefined });
+      return send(res, 200, { ok: true, open, openFrom: open ? undefined : config.openFrom || undefined, preview, from: R.FROM, to: R.TO, testCodes: preview ? stays.TEST_CODES : undefined });
     }
     if (!sameOrigin(req)) return send(res, 403, { ok: false, error: 'Zakázáno' });
-    if (!config.open && !preview) return send(res, 403, { ok: false, state: 'closed', error: 'Online rezervace zatím nejsou spuštěné.' });
+    if (!open && !preview) return send(res, 403, { ok: false, state: 'closed', error: 'Online rezervace zatím nejsou spuštěné.' });
     let body;
     try { body = await readBody(req, 16 * 1024); } catch (e) { return send(res, 400, { ok: false, error: 'Neplatná data' }); }
     if (!preview && await overLimit(req)) return send(res, 429, { ok: false, error: 'Příliš mnoho pokusů. Zkuste to prosím za 10 minut nebo nám zavolejte na +420 777 268 888.' });

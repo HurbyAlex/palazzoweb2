@@ -23,7 +23,11 @@
   /* ---------- Start ---------- */
   api().then(function (r) {
     if (!r.ok) throw new Error('db');
-    if (!r.open && !r.preview) { show($('[data-stay-closed]'), true); return; }
+    if (!r.open && !r.preview) {
+      if (r.openFrom) $('[data-stay-closed-title]').textContent = 'Online rezervace spustíme ' + R.format(r.openFrom);
+      show($('[data-stay-closed]'), true);
+      return;
+    }
     if (r.preview) preview(r);
     show($('[data-stay-app]'), true);
     var m = /kod=([^&]+)/.exec(location.hash);
@@ -34,7 +38,7 @@
   });
 
   function preview(r) {
-    $('[data-stay-preview-title]').textContent = r.open ? 'Jste v administraci. Rezervace jsou pro zákazníky spuštěné.' : 'Náhled pro administraci. Zákazníci zatím vidí jen telefon a e-mail.';
+    $('[data-stay-preview-title]').textContent = r.open ? 'Jste v administraci. Rezervace jsou pro zákazníky spuštěné.' : 'Náhled pro administraci. ' + (r.openFrom ? 'Do ' + R.format(r.openFrom) + ' zákazníci' : 'Zákazníci zatím') + ' vidí jen telefon a e-mail.';
     var box = $('[data-stay-test]');
     Object.keys(r.testCodes || {}).forEach(function (code) {
       var b = document.createElement('button');

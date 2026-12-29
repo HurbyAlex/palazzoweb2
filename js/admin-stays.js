@@ -41,7 +41,7 @@
   /* ---------- Server ---------- */
   var queue = Promise.resolve();                   // úpravy jdou po jedné, ať se nepřepisují
   function put(r) {
-    S = { config: r.config, stays: r.stays, vouchers: r.vouchers || (S && S.vouchers) || [] };
+    S = { config: r.config, open: r.open, stays: r.stays, vouchers: r.vouchers || (S && S.vouchers) || [] };
     render();
   }
   function load() {
@@ -111,7 +111,7 @@
       A.kpi('Vouchery bez termínu', num(free), 'z ' + num(S.vouchers.length) + ' prodaných');
     var past = S.stays.filter(function (b) { return b.status === 'confirmed' && leaves(b) <= today(); }).length;
     var box = $('[data-st-notice]');
-    box.innerHTML = (S.config.open ? '' : '<div class="warn st-notice">Stránka pro hosty je zatím <strong>vypnutá</strong>. Zákazníci na ní vidí jen telefon a e-mail, vy si ji můžete vyzkoušet. <a href="/uplatneni-voucheru" target="_blank" rel="noopener">Otevřít náhled ↗</a></div>') +
+    box.innerHTML = (S.open ? '' : '<div class="warn st-notice">Stránka pro hosty je zatím <strong>vypnutá</strong>' + (S.config.openFrom ? ', spustí se sama ' + R.format(S.config.openFrom) : '') + '. Zákazníci na ní zatím vidí jen telefon a e-mail, vy si ji můžete vyzkoušet. <a href="/uplatneni-voucheru" target="_blank" rel="noopener">Otevřít náhled ↗</a></div>') +
       (past ? '<div class="warn st-notice">Potvrzené pobyty, které už skončily: <strong>' + num(past) + '</strong>. <button type="button" class="a-btn" data-st-finish>Označit jejich vouchery jako uplatněné</button></div>' : '');
     $$('[data-st-sub]').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-st-sub') === view.sub); });
     $$('[data-st-view]').forEach(function (p) { p.hidden = p.getAttribute('data-st-view') !== view.sub; });
@@ -448,11 +448,14 @@
   /* ---------- Pokoje a nastavení ---------- */
   function renderSettings() {
     var c = S.config, form = $('#st-settings');
-    $('[data-st-open]').textContent = c.open ? 'Vypnout pro zákazníky' : 'Spustit pro zákazníky';
-    $('[data-st-open]').className = 'a-btn ' + (c.open ? 'a-btn--danger' : 'a-btn--green');
-    $('[data-st-openinfo]').innerHTML = c.open
+    $('[data-st-open]').textContent = S.open ? 'Vypnout pro zákazníky' : c.openFrom ? 'Spustit už teď' : 'Spustit pro zákazníky';
+    $('[data-st-open]').className = 'a-btn ' + (S.open ? 'a-btn--danger' : 'a-btn--green');
+    $('[data-st-openinfo]').innerHTML = S.open
       ? '<strong>Spuštěno.</strong> Hosté si termín vyberou na stránce <a href="/uplatneni-voucheru" target="_blank" rel="noopener">palazzo-d-este.cz/uplatneni-voucheru</a>. Každou žádost potvrzujete vy.'
-      : '<strong>Vypnuto.</strong> Zákazníci na stránce <a href="/uplatneni-voucheru" target="_blank" rel="noopener">palazzo-d-este.cz/uplatneni-voucheru</a> vidí jen telefon a e-mail. Vy ji po přihlášení vidíte celou a můžete ji projít se zkušebním kódem.';
+      : '<strong>' + (c.openFrom ? 'Zatím vypnuto, spustí se samo ' + R.format(c.openFrom) + '.' : 'Vypnuto.') + '</strong> Zákazníci na stránce <a href="/uplatneni-voucheru" target="_blank" rel="noopener">palazzo-d-este.cz/uplatneni-voucheru</a> vidí jen telefon a e-mail. Vy ji po přihlášení vidíte celou a můžete ji projít se zkušebním kódem.';
+    var auto = $('#st-auto');
+    auto.hidden = S.open;
+    if (!auto.contains(document.activeElement)) auto.elements.openFrom.value = c.openFrom;
     if (!form.contains(document.activeElement)) { form.elements.minDays.value = c.minDays; form.elements.perDay.value = c.perDay === null ? '' : c.perDay; }
     var tbl = $('[data-st-rooms]');
     $('[data-st-roomcount]').textContent = num(c.rooms.filter(function (r) { return r.active; }).length);
@@ -473,9 +476,16 @@
     }), 'Žádné další zavřené dny. Státní svátky a Vánoce (24.–26. 12.) jsou zavřené automaticky.');
   }
   $('[data-st-open]').addEventListener('click', function () {
-    var on = !S.config.open;
+    var on = !S.open;
     if (!confirm(on ? 'Spustit online rezervace? Každý s platným voucherem si pak bude moct na webu vybrat termín.' : 'Vypnout online rezervace? Zákazníci uvidí jen telefon a e-mail. Existující rezervace zůstanou.')) return;
     act({ action: 'settings', open: on }).then(function (r) { if (r) A.flash(on ? 'Online rezervace jsou spuštěné.' : 'Online rezervace jsou vypnuté.'); });
+  });
+  $('#st-auto').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var day = this.elements.openFrom.value;
+    if (day && day <= today() && !confirm('Datum už nastalo, rezervace se pro zákazníky spustí hned. Pokračovat?')) return;
+    if (document.activeElement) document.activeElement.blur();
+    act({ action: 'settings', openFrom: day }).then(function (r) { if (r) A.flash(!day ? 'Samy se rezervace nespustí, zapnete je ručně.' : S.open ? 'Online rezervace jsou spuštěné.' : 'Online rezervace se spustí samy ' + R.format(day) + '.'); });
   });
   $('#st-settings').addEventListener('submit', function (e) {
     e.preventDefault();

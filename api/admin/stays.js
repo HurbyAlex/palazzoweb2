@@ -12,7 +12,7 @@ const BY = 'administrace';
 
 async function data(withVouchers) {
   const [config, list, vouchers] = await Promise.all([stays.getConfig(), stays.listAll(), withVouchers ? stays.voucherOverview() : null]);
-  return { config, stays: list, vouchers: vouchers || undefined, labels: stays.STATUS_LABELS, testCodes: stays.TEST_CODES };
+  return { config, open: stays.isOpen(config), stays: list, vouchers: vouchers || undefined, labels: stays.STATUS_LABELS, testCodes: stays.TEST_CODES };
 }
 
 const ACTIONS = {

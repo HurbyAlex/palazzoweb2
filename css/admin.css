@@ -302,3 +302,5 @@ a.code:hover { background: #efe3c8; }
   .st-tabs > .a-btn, [data-st-auto] { width: 100%; }
   .occ .occ__room { min-width: 88px; padding: 4px 8px; }
 }
+.st-form--auto { grid-template-columns: minmax(0, 220px) auto; justify-content: start; }
+.st-form[hidden] { display: none; }

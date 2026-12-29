@@ -183,7 +183,8 @@ kterou hotel potvrdí v administraci (záložka **Pobyty**).
 - **Které vouchery:** jen kódy vystavené tímto e-shopem k zaplacené objednávce. Jeden voucher = jedna rezervace.
 - **Které dny:** 1. 7. 2027 – 31. 12. 2028 kromě státních svátků a 24.–26. 12. (`js/stay-rules.js`), kromě dnů
   a pokojů blokovaných v administraci a jen dokud je volný pokoj určený pro daný typ voucheru.
-- **Zapnutí:** dokud se v Pobyty → Nastavení nestiskne „Spustit pro zákazníky“, vidí zákazníci jen telefon a e-mail.
+- **Zapnutí:** rezervace se spustí samy 1. 7. 2027 a zůstanou otevřené (datum i ruční zapnutí a vypnutí: Pobyty → Nastavení).
+  Do té doby vidí zákazníci jen telefon a e-mail.
   Přihlášená administrace vidí celou stránku a může ji projít se zkušebními kódy `PDE-TEST-0001` až `0004`.
   Po spuštění přidejte na stránku odkaz z webu, odstraňte z ní `noindex` a upravte texty (FAQ, e-mail s voucherem, asistent).
 - **Administrace → Pobyty:** kalendář pokojů (přetažení hosta do pokoje, automatické rozdělení), seznam rezervací,
