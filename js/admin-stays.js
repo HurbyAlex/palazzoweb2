@@ -474,13 +474,13 @@
     $('[data-st-open]').textContent = S.open ? 'Vypnout pro zákazníky' : c.openFrom ? 'Spustit už teď' : 'Spustit pro zákazníky';
     $('[data-st-open]').className = 'a-btn ' + (S.open ? 'a-btn--danger' : 'a-btn--green');
     $('[data-st-openinfo]').innerHTML = S.open
-      ? '<strong>Spuštěno.</strong> Hosté si termín vyberou na stránce <a href="/uplatneni-voucheru" target="_blank" rel="noopener">palazzo-d-este.cz/uplatneni-voucheru</a>. Každou žádost potvrzujete vy.'
+      ? '<strong>Spuštěno.</strong> Hosté si termín vyberou na stránce <a href="/uplatneni-voucheru" target="_blank" rel="noopener">palazzo-d-este.cz/uplatneni-voucheru</a>. ' + (c.auto ? 'Pokoj i potvrzení vyřídí systém sám a každé ráno po 7. hodině vám pošle přehled.' : 'Každou žádost potvrzujete vy.')
       : '<strong>' + (c.openFrom ? 'Zatím vypnuto, spustí se samo ' + R.format(c.openFrom) + '.' : 'Vypnuto.') + '</strong> Zákazníci na stránce <a href="/uplatneni-voucheru" target="_blank" rel="noopener">palazzo-d-este.cz/uplatneni-voucheru</a> vidí jen telefon a e-mail. Vy ji po přihlášení vidíte celou a můžete ji projít se zkušebním kódem.';
     renderMailing();
     var auto = $('#st-auto');
     auto.hidden = S.open;
     if (!auto.contains(document.activeElement)) auto.elements.openFrom.value = c.openFrom;
-    if (!form.contains(document.activeElement)) { form.elements.minDays.value = c.minDays; form.elements.perDay.value = c.perDay === null ? '' : c.perDay; }
+    if (!form.contains(document.activeElement)) { form.elements.minDays.value = c.minDays; form.elements.perDay.value = c.perDay === null ? '' : c.perDay; form.elements.auto.checked = c.auto; form.elements.changeDays.value = c.changeDays === null ? '' : c.changeDays; ROOM_TYPES.forEach(function (t) { form.elements[t].value = c.perType[t] === null ? '' : c.perType[t]; }); }
     var tbl = $('[data-st-rooms]');
     $('[data-st-roomcount]').textContent = num(c.rooms.filter(function (r) { return r.active; }).length);
     if (!tbl.contains(document.activeElement) || document.activeElement.tagName === 'BUTTON') {
@@ -548,7 +548,8 @@
   $('#st-settings').addEventListener('submit', function (e) {
     e.preventDefault();
     if (document.activeElement) document.activeElement.blur();
-    act({ action: 'settings', minDays: this.elements.minDays.value, perDay: this.elements.perDay.value }).then(function (r) { if (r) A.flash('Uloženo.'); });
+    var el = this.elements;
+    act({ action: 'settings', minDays: el.minDays.value, perDay: el.perDay.value, auto: el.auto.checked, changeDays: el.changeDays.value, perType: ROOM_TYPES.reduce(function (o, t) { o[t] = el[t].value; return o; }, {}) }).then(function (r) { if (r) A.flash('Uloženo.'); });
   });
   $('[data-st-rooms]').addEventListener('change', function (e) {
     var tr = e.target.closest('[data-room-row]');

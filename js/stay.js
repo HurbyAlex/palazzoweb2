@@ -11,6 +11,8 @@
   var $ = function (s) { return document.querySelector(s); };
   var show = function (el, on) { el.hidden = !on; };
   var voucher = null, cal = null, month = '', picked = '';
+  var RULES = { auto: true, changeDays: 7 };     // ze serveru: potvrzuje se hned? do kdy jde termín změnit?
+  var mine = null;                               // stávající termín voucheru, když ho host mění
 
   function api(body) {
     return fetch('/api/stay', body ? { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { credentials: 'same-origin' })
@@ -25,6 +27,8 @@
   var wait = function (ms) { return new Promise(function (done) { setTimeout(done, ms); }); };
   api().catch(function () { return wait(900).then(function () { return api(); }); }).catch(function () { return wait(2500).then(function () { return api(); }); }).then(function (r) {
     if (!r.ok) throw new Error('db');
+    RULES.auto = r.auto !== false;
+    RULES.changeDays = r.changeDays;
     if (!r.open && !r.preview) {
       if (r.openFrom) $('[data-stay-closed-title]').textContent = 'Online rezervace spustíme ' + R.format(r.openFrom);
       show($('[data-stay-closed]'), true);
@@ -62,6 +66,7 @@
     btn.disabled = true;
     btn.textContent = 'Ověřuji…';
     api({ step: 'check', code: code }).then(function (r) {
+      if (!r.ok && r.state === 'booked' && r.manage) { $('#s-code').blur(); openMine(r); return; }
       if (!r.ok) { status(st, problem(r)); return; }
       $('#s-code').blur();                       // na mobilu schovat klávesnici, ať je vidět kalendář
       voucher = r.voucher;
@@ -79,15 +84,69 @@
   }
 
   var isValue = function () { return voucher.id === 'hodnotovy'; };
+  var instant = function () { return RULES.auto && !isValue(); };
+  var daysText = function (n) { return n === 0 ? 'v den příjezdu' : n + (n === 1 ? ' den' : n > 1 && n < 5 ? ' dny' : ' dní') + ' před příjezdem'; };
 
-  function openVoucher() {
-    var name = voucher.name.replace(/\s+–\s+1 noc$/, '');
-    $('[data-voucher-name]').textContent = name;
+  /* ---------- Voucher už termín má: host ho změní nebo zruší sám ---------- */
+  function openMine(r) {
+    mine = r;
+    voucher = r.voucher;
+    cal = r.calendar;
+    voucherCard();
+    $('[data-mine-state]').textContent = r.status === 'confirmed' ? 'Potvrzený termín' : 'Čeká na potvrzení hotelem';
+    $('[data-mine-date]').textContent = capital(R.long(r.date));
+    $('[data-mine-text]').textContent = 'Termín můžete sami změnit nebo zrušit nejpozději ' + daysText(r.changeDays) + '. Budete k tomu potřebovat e-mail zadaný při rezervaci.';
+    show($('[data-mine-form]'), false);
+    show($('[data-mine-actions]'), true);
+    show($('[data-stay-mine]'), true);
+    $('[data-stay-mine]').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  $('[data-mine-change]').addEventListener('click', function () { show($('[data-mine-form]'), false); openVoucher(); });
+  $('[data-mine-cancel]').addEventListener('click', function () {
+    show($('[data-step-date]'), false);
+    show($('[data-step-contact]'), false);
+    picked = '';
+    bar();
+    show($('[data-mine-form]'), true);
+    $('#s-cancel-email').focus();
+  });
+  $('#stay-cancel').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = this, st = $('[data-mine-status]'), btn = $('[data-mine-submit]');
+    f.classList.add('was-validated');
+    if (!f.checkValidity()) { status(st, 'Vyplňte prosím e-mail z rezervace.'); return; }
+    status(st, '');
+    btn.disabled = true;
+    api({ step: 'cancel', code: voucher.code, email: f.elements.email.value }).then(function (r) {
+      if (r.ok) { r.date = mine.date; done(r, f.elements.email.value); return; }
+      status(st, problem(r));
+    }).catch(function () { status(st, OFFLINE); }).then(function () { btn.disabled = false; });
+  });
+
+  function voucherCard() {
+    $('[data-voucher-name]').textContent = voucher.name.replace(/\s+–\s+1 noc$/, '');
     $('[data-voucher-short]').textContent = voucher.short || '';
     $('[data-voucher-code]').textContent = voucher.code;
     show($('[data-code-entry]'), false);
     show($('[data-code-done]'), true);
-    $('[data-date-title]').textContent = isValue() ? 'Den návštěvy' : 'Den příjezdu';
+  }
+  /* Při změně termínu stačí e-mail z rezervace, ostatní pole se vypnou */
+  function formMode() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-only-book]'), function (el) {
+      show(el, !mine);
+      Array.prototype.forEach.call(el.querySelectorAll('input, textarea'), function (i) { i.disabled = Boolean(mine); });
+    });
+    $('[data-contact-title]').textContent = mine ? 'Potvrzení změny' : 'Kontaktní údaje';
+    $('[data-email-hint]').textContent = mine ? 'Zadejte e-mail, který jste uvedli při rezervaci.' : 'Sem vám pošleme potvrzení termínu.';
+    $('[data-submit]').textContent = submitText();
+  }
+  function submitText() { return mine ? 'Změnit termín' : instant() ? 'Rezervovat termín' : 'Odeslat žádost o termín'; }
+
+  function openVoucher() {
+    var name = voucher.name.replace(/\s+–\s+1 noc$/, '');
+    voucherCard();
+    formMode();
+    $('[data-date-title]').textContent = mine ? 'Nový den příjezdu' : isValue() ? 'Den návštěvy' : 'Den příjezdu';
     $('[data-sum-in-label]').textContent = isValue() ? 'Den návštěvy' : 'Příjezd';
     show($('[data-sum-out-row]'), !isValue());
     $('[data-sum-voucher]').textContent = name;
@@ -98,7 +157,7 @@
     $('[data-note-label]').textContent = isValue() ? 'Na co chcete voucher využít?' : 'Poznámka';
     show($('[data-note-optional]'), !isValue());
     $('#s-note').required = isValue();
-    $('#s-note').placeholder = isValue() ? 'Např. večeře, wellness nebo ubytování' : 'Např. náhradní termín nebo čas příjezdu';
+    $('#s-note').placeholder = isValue() ? 'Např. večeře, wellness nebo ubytování' : 'Např. čas příjezdu nebo přání k pobytu';
     buildMonths();
     pick('');
     show($('[data-step-date]'), true);
@@ -108,7 +167,10 @@
   }
 
   function reset() {
-    voucher = null; cal = null; picked = '';
+    voucher = null; cal = null; picked = ''; mine = null;
+    show($('[data-stay-mine]'), false);
+    status($('[data-mine-status]'), '');
+    $('#stay-cancel').classList.remove('was-validated');
     $('#s-code').value = '';
     status($('[data-code-status]'), '');
     status($('[data-form-status]'), '');
@@ -210,6 +272,7 @@
     if (!b) return;
     var d = b.getAttribute('data-day');
     if (cal.off[d]) { info(why(d), true); return; }
+    if (mine && d === mine.date) { info('To je váš současný termín. Vyberte prosím jiný den.', true); return; }
     pick(d);
     var again = $('[data-day="' + d + '"]');
     if (again) again.focus({ preventScroll: true });
@@ -264,20 +327,20 @@
     }
     btn.disabled = true;
     btn.textContent = 'Odesílám…';
-    api({
+    api(mine ? { step: 'change', code: voucher.code, email: f.elements.email.value, date: picked } : {
       step: 'book', code: voucher.code, date: picked, name: f.elements.name.value, email: f.elements.email.value, phone: f.elements.phone.value,
       note: f.elements.note.value, website: f.elements.website.value, consent: f.elements.consent.checked
     }).then(function (r) {
-      if (r.ok) { done(r); return; }
+      if (r.ok) { done(r, f.elements.email.value); return; }
       status(st, problem(r));
       if (r.state === 'date') refresh();
-    }).catch(function () { status(st, OFFLINE); }).then(function () { btn.disabled = false; btn.textContent = 'Odeslat žádost o termín'; });
+    }).catch(function () { status(st, OFFLINE); }).then(function () { btn.disabled = false; btn.textContent = voucher ? submitText() : btn.textContent; });
   });
 
   /* Den se mezitím obsadil – načíst čerstvý kalendář a vybrat znovu */
   function refresh() {
     api({ step: 'check', code: voucher.code }).then(function (r) {
-      if (!r.ok) return;
+      if (!r.calendar) return;
       cal = r.calendar;
       if (months().indexOf(month) < 0) month = months()[0];
       pick('');
@@ -285,11 +348,26 @@
     }).catch(function () { /* zůstane původní kalendář */ });
   }
 
-  function done(r) {
-    var mail = $('#s-email').value;
-    $('[data-done-date]').textContent = capital(R.long(picked));
-    $('[data-done-voucher]').textContent = voucher.name.replace(/\s+–\s+1 noc$/, '') + ' · ' + voucher.code;
-    $('[data-done-mail]').textContent = r.emailSent ? 'Shrnutí jsme poslali na ' + mail + '.' : 'Žádost máme uloženou, jen se nepodařilo odeslat shrnutí na ' + mail + '.';
+  function done(r, mail) {
+    var day = r.date || picked, sent = r.emailSent;
+    var later = 'E-mail na ' + mail + ' se teď nepodařilo odeslat, zkusíme to znovu. Rezervaci máme uloženou.';
+    var T = r.cancelled ? {
+      eyebrow: 'Termín zrušen', title: 'Rezervaci jsme zrušili', mail: sent ? 'Potvrzení o zrušení jsme poslali na ' + mail + '.' : '',
+      steps: ['Voucher zůstává platný do ' + R.format(R.TO) + '.', 'Nový termín si můžete vybrat tady na stránce, stačí znovu zadat kód.']
+    } : r.confirmed ? {
+      eyebrow: 'Termín potvrzen', title: 'Těšíme se na vás', mail: sent ? 'Potvrzení jsme poslali na ' + mail + '.' : later,
+      steps: ['Příjezd je od ' + R.CHECK_IN + ', odjezd druhý den do ' + R.CHECK_OUT + '. Najdete nás na adrese Chlum u Třeboně 1.', 'Kód voucheru si uschovejte, budete ho potřebovat při příjezdu.']
+        .concat(RULES.changeDays === null || RULES.changeDays === undefined ? [] : ['Potřebujete jiný termín? Zadejte tady znovu kód voucheru. Změnit nebo zrušit ho jde nejpozději ' + daysText(RULES.changeDays) + '.'])
+    } : {
+      eyebrow: 'Žádost odeslána', title: 'Děkujeme, ozveme se vám', mail: sent ? 'Shrnutí jsme poslali na ' + mail + '.' : later,
+      steps: ['Ověříme, že vám na vybraný den můžeme vyhovět.', 'Potvrzení termínu vám pošleme e-mailem. Do té doby termín ještě neplatí.', 'Kód voucheru si uschovejte, budete ho potřebovat při příjezdu.']
+    };
+    $('[data-done-eyebrow]').textContent = T.eyebrow;
+    $('[data-done-title]').textContent = T.title;
+    $('[data-done-date]').textContent = capital(R.long(day));
+    $('[data-done-voucher]').textContent = voucher.name.replace(/\s+–\s+1 noc$/, '') + ' · ' + voucher.code.replace(/-/g, '\u2011');
+    $('[data-done-mail]').textContent = T.mail;
+    $('[data-done-steps]').replaceChildren.apply($('[data-done-steps]'), T.steps.map(function (t) { var li = document.createElement('li'); li.textContent = t; return li; }));
     show($('[data-stay-app]'), false);
     show($('[data-stay-head]'), false);
     bar();

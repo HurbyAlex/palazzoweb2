@@ -348,13 +348,18 @@
               <button type="button" class="a-btn" data-st-open></button>
             </div>
             <div class="card">
-              <h2>Pravidla</h2>
+              <h2>Automatický provoz a pravidla</h2>
               <form id="st-settings" class="st-form">
+                <label class="st-check full"><input type="checkbox" name="auto"> Přidělovat pokoje a potvrzovat termíny automaticky</label>
                 <label><span>Rezervace nejpozději (dní předem)</span><input type="number" name="minDays" min="0" max="90" required></label>
-                <label><span>Nejvýš pobytů na voucher za den</span><input type="number" name="perDay" min="0" max="500" placeholder="bez limitu"></label>
+                <label><span>Host změní termín sám (dní předem)</span><input type="number" name="changeDays" min="0" max="180" placeholder="nejde"></label>
+                <label><span>Pokojů na vouchery za den</span><input type="number" name="perDay" min="0" max="500" placeholder="bez limitu"></label>
+                <label><span>Z toho Romantika</span><input type="number" name="romantika" min="0" max="500" placeholder="bez limitu"></label>
+                <label><span>Z toho Wellness pobyt</span><input type="number" name="wellness-pobyt" min="0" max="500" placeholder="bez limitu"></label>
+                <label><span>Z toho Zámecký pobyt</span><input type="number" name="zamecky-pobyt" min="0" max="500" placeholder="bez limitu"></label>
                 <button type="submit" class="a-btn a-btn--gold">Uložit</button>
               </form>
-              <p class="muted">Platí pro web. V administraci můžete zapsat i jiný termín, jen vás systém upozorní.</p>
+              <p class="muted">Systém zná jen pobyty na vouchery. Kolik pokojů a kolik večeří nebo wellness denně zvládnete vedle ostatních hostů, řekněte limity. Hodnotový voucher vždy potvrzujete ručně. V administraci můžete zapsat i termín nad limit, jen vás systém upozorní.</p>
             </div>
           </div>
           <div class="card" data-st-mailing>

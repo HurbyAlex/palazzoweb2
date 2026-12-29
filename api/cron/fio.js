@@ -14,6 +14,7 @@ const backup = require('../../lib/backup');
 const migrateStats = require('../../lib/migrate-stats');
 const orders = require('../../lib/orders');
 const stayNotice = require('../../lib/stay-notice');
+const stayRobot = require('../../lib/stay-robot');
 
 function authorized(req) {
   const secret = process.env.CRON_SECRET;
@@ -41,6 +42,13 @@ module.exports = async function handler(req, res) {
   } catch (e) {
     console.error('REMINDERS_FAILED', e.message);
     result.reminders = { ok: false, error: e.message.slice(0, 160) };
+  }
+  try {
+    // Pobyty bez obsluhy: pokoje, uplatnění po odjezdu, připomínky hostům, ranní přehled hotelu
+    const s = await stayRobot.run();
+    if (s) result.stays = s;
+  } catch (e) {
+    console.error('STAY_ROBOT_FAILED', e.message);
   }
   try {
     // Vouchery, které napoprvé neodešly, a jednorázový e-mail o online rezervacích

@@ -82,6 +82,25 @@
               </div>
             </form>
 
+            <!-- Voucher už termín má: změna nebo zrušení -->
+            <section class="panel stay-mine" data-stay-mine hidden aria-labelledby="stay-mine-title" tabindex="-1">
+              <p class="stay-mine__state" data-mine-state></p>
+              <h2 class="stay-mine__date" id="stay-mine-title" data-mine-date></h2>
+              <p data-mine-text></p>
+              <div class="stay-mine__actions" data-mine-actions>
+                <button type="button" class="btn btn--gold" data-mine-change>Změnit termín</button>
+                <button type="button" class="btn btn--outline" data-mine-cancel>Zrušit termín</button>
+              </div>
+              <form class="stay-mine__cancel" id="stay-cancel" data-mine-form hidden novalidate>
+                <div class="field">
+                  <label for="s-cancel-email">E-mail, který jste zadali při rezervaci</label>
+                  <input id="s-cancel-email" name="email" type="email" autocomplete="email" required maxlength="200">
+                </div>
+                <button type="submit" class="btn btn--outline" data-mine-submit>Opravdu zrušit termín</button>
+                <p class="form__status" data-mine-status role="alert"></p>
+              </form>
+            </section>
+
             <!-- 2. Termín -->
             <section class="panel" data-step-date hidden aria-labelledby="stay-date-title">
               <h2 class="panel__title" id="stay-date-title"><span class="panel__num">2</span> <span data-date-title>Den příjezdu</span></h2>
@@ -105,23 +124,23 @@
 
             <!-- 3. Kontakt -->
             <form class="panel" id="stay-form" data-step-contact hidden novalidate>
-              <h2 class="panel__title"><span class="panel__num">3</span> Kontaktní údaje</h2>
+              <h2 class="panel__title"><span class="panel__num">3</span> <span data-contact-title>Kontaktní údaje</span></h2>
               <div class="form__grid">
-                <div class="field field--full">
+                <div class="field field--full" data-only-book>
                   <label for="s-name">Jméno a příjmení hosta</label>
                   <input id="s-name" name="name" type="text" autocomplete="name" required minlength="3" maxlength="120">
                 </div>
                 <div class="field">
                   <label for="s-email">E-mail</label>
                   <input id="s-email" name="email" type="email" autocomplete="email" required maxlength="200">
-                  <small class="hint">Sem vám pošleme potvrzení termínu.</small>
+                  <small class="hint" data-email-hint>Sem vám pošleme potvrzení termínu.</small>
                 </div>
-                <div class="field">
+                <div class="field" data-only-book>
                   <label for="s-phone">Telefon <span class="optional">(nepovinné)</span></label>
                   <input id="s-phone" name="phone" type="tel" autocomplete="tel" maxlength="30" pattern="\+?[0-9 \(\)\/\-]{9,20}">
                   <small class="hint">Kdybychom potřebovali termín doladit.</small>
                 </div>
-                <div class="field field--full">
+                <div class="field field--full" data-only-book>
                   <label for="s-note"><span data-note-label>Poznámka</span> <span class="optional" data-note-optional>(nepovinné)</span></label>
                   <textarea id="s-note" name="note" rows="2" maxlength="1000" placeholder="Např. náhradní termín nebo čas příjezdu"></textarea>
                 </div>
@@ -130,11 +149,11 @@
                 <label for="s-website">Nevyplňujte</label>
                 <input id="s-website" name="website" type="text" tabindex="-1" autocomplete="off">
               </div>
-              <label class="check stay-consent">
+              <label class="check stay-consent" data-only-book>
                 <input type="checkbox" name="consent" required>
-                <span>Beru na vědomí, že termín platí až po potvrzení hotelem, a&nbsp;souhlasím s&nbsp;<a href="obchodni-podminky.html" target="_blank">obchodními podmínkami</a>. Údaje zpracujeme podle <a href="ochrana-osobnich-udaju.html" target="_blank">zásad ochrany osobních údajů</a>.</span>
+                <span>Souhlasím s&nbsp;<a href="obchodni-podminky.html" target="_blank">obchodními podmínkami</a>. Termín platí po potvrzení, které vám pošleme e-mailem. Údaje zpracujeme podle <a href="ochrana-osobnich-udaju.html" target="_blank">zásad ochrany osobních údajů</a>.</span>
               </label>
-              <button type="submit" class="btn btn--gold btn--block btn--lg" data-submit>Odeslat žádost o termín</button>
+              <button type="submit" class="btn btn--gold btn--block btn--lg" data-submit>Rezervovat termín</button>
               <p class="form__status" data-form-status role="alert"></p>
             </form>
           </div>
@@ -171,16 +190,12 @@
       <div class="checkout-done" data-stay-done hidden tabindex="-1">
         <div class="done-card">
           <div class="done-card__icon" aria-hidden="true">✓</div>
-          <p class="eyebrow">Žádost odeslána</p>
-          <h1>Děkujeme, ozveme se vám</h1>
+          <p class="eyebrow" data-done-eyebrow>Termín potvrzen</p>
+          <h1 data-done-title>Těšíme se na vás</h1>
           <p class="done-card__lead"><strong data-done-date></strong></p>
           <p data-done-voucher></p>
           <p class="done-card__email" data-done-mail></p>
-          <ol class="done-steps">
-            <li>Ověříme volnou kapacitu hotelu na vybraný den.</li>
-            <li>Potvrzení termínu vám pošleme e-mailem. Do té doby termín ještě neplatí.</li>
-            <li>Kód voucheru si uschovejte, budete ho potřebovat při příjezdu.</li>
-          </ol>
+          <ol class="done-steps" data-done-steps></ol>
           <button type="button" class="btn btn--gold" data-stay-again>Uplatnit další voucher</button>
           <a href="index.html" class="btn btn--outline">Zpět na web</a>
         </div>
@@ -209,12 +224,12 @@
   <script src="js/stay-rules.js" defer></script>
   <script src="js/stay.js" defer></script>
   <script>
-    /* Pojistka: když se skripty nenačtou, stránku jednou obnovit; podruhé aspoň ukázat telefon a e-mail */
+    /* Pojistka: když se skripty nenačtou, stránku až dvakrát obnovit; potom aspoň ukázat telefon a e-mail */
     window.addEventListener('load', function () {
       if (window.PDE_STAY_READY) { try { sessionStorage.removeItem('pde-stay-reload'); } catch (e) { /* nic */ } return; }
-      var again = true;
-      try { again = Boolean(sessionStorage.getItem('pde-stay-reload')); sessionStorage.setItem('pde-stay-reload', '1'); } catch (e) { /* nic */ }
-      if (!again) { location.reload(); return; }
+      var n = 9;
+      try { n = Number(sessionStorage.getItem('pde-stay-reload')) || 0; sessionStorage.setItem('pde-stay-reload', String(n + 1)); } catch (e) { /* nic */ }
+      if (n < 2) { setTimeout(function () { location.reload(); }, 400 * (n + 1)); return; }
       document.querySelector('[data-stay-closed-title]').textContent = 'Termín teď domluvíme po telefonu';
       document.querySelector('[data-stay-closed]').hidden = false;
     });

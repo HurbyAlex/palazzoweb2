@@ -177,8 +177,8 @@ Umístění = prvky s atributem `data-countdown` (`data-countdown-variant="banne
 
 ## Uplatnění voucherů a rozdělení na pokoje
 
-Host na stránce `/uplatneni-voucheru` zadá kód, vybere den a nechá kontakt. Vznikne **žádost o termín**,
-kterou hotel potvrdí v administraci (záložka **Pobyty**).
+Host na stránce `/uplatneni-voucheru` zadá kód, vybere den a nechá kontakt. Systém mu hned
+přidělí volný pokoj a termín potvrdí e-mailem. Hotel nemusí nic dělat (záložka **Pobyty** v administraci).
 
 - **Které vouchery:** jen kódy vystavené tímto e-shopem k zaplacené objednávce. Jeden voucher = jedna rezervace.
 - **Které dny:** 1. 7. 2027 – 31. 12. 2028 kromě státních svátků a 24.–26. 12. (`js/stay-rules.js`), kromě dnů
@@ -186,7 +186,14 @@ kterou hotel potvrdí v administraci (záložka **Pobyty**).
 - **Zapnutí:** rezervace jsou spuštěné od 29. 12. 2026, vybrat jde pobyt od 1. 7. 2027. Vypnout je jde v Pobyty → Nastavení;
   zákazníci pak vidí jen telefon a e-mail a k 1. 7. 2027 se rezervace zase zapnou samy (datum jde změnit nebo smazat).
   Přihlášená administrace vidí celou stránku a může ji projít se zkušebními kódy `PDE-TEST-0001` až `0004`.
-  Po spuštění přidejte na stránku odkaz z webu, odstraňte z ní `noindex` a upravte texty (FAQ, e-mail s voucherem, asistent).
+- **Automatický provoz** (`config.auto`, výchozí zapnuto; Pobyty → Nastavení): pokoj + potvrzení při rezervaci (`lib/stays.js`),
+  zámek dne `stay:d:{den}` hlídá volné pokoje i limity při souběhu. Limity: pokojů na vouchery za den a zvlášť podle druhu
+  voucheru (večeře, wellness). Systém nezná hosty z jiných zdrojů, proto limity nebo blokace pokojů. Hodnotový voucher se
+  potvrzuje ručně. Vypnutím se vrátí žádosti, které potvrzuje hotel.
+- **Host sám:** po zadání kódu voucheru s termínem ho může změnit nebo zrušit (ověření e-mailem z rezervace), výchozí
+  nejpozději 7 dní předem (při změně upravte i FAQ v index.html a lib/assistant-prompt.js).
+- **Robot** (`lib/stay-robot.js`, cron každých 5 min): pokoje hostům bez pokoje, po poledni v den odjezdu voucher uplatněný,
+  opakování neodeslaných e-mailů, připomínka hostovi 2 dny předem, ranní přehled hotelu po 7. hodině (jen když je co hlásit).
 - **Administrace → Pobyty:** kalendář pokojů (přetažení hosta do pokoje, automatické rozdělení), seznam rezervací,
   „Kdo má jaký voucher“ a nastavení (41 pokojů, pro které vouchery jsou, zavřené dny, předstih, denní limit).
 - **Mobil:** host přejíždí mezi měsíci prstem a dole má lištu s vybraným dnem; administrace místo tabulky pokojů
