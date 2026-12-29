@@ -3,9 +3,10 @@
    GET  → { open, openFrom, preview, from, to } – jsou online rezervace spuštěné?
    POST { step: 'check', code }              → druh voucheru a volné termíny
    POST { step: 'book', code, date, … }      → žádost o termín (potvrzuje ji hotel)
-   Rezervace se spustí samy 1. 7. 2027, nebo dřív v administraci (Pobyty →
-   Nastavení). Do té doby stránka zákazníkům ukáže jen telefon a e-mail. Přihlášená administrace ji vidí jako
-   náhled a může použít zkušební kódy (lib/stays.js, TEST_CODES).
+   Rezervace jsou spuštěné od 29. 12. 2026 na pobyty od 1. 7. 2027. Vypnout je jde
+   v administraci (Pobyty → Nastavení); stránka pak zákazníkům ukáže jen telefon
+   a e-mail. Přihlášená administrace ji vidí jako náhled a může použít zkušební
+   kódy (lib/stays.js, TEST_CODES).
    ========================================================================== */
 'use strict';
 
