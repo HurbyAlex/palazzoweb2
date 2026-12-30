@@ -169,6 +169,8 @@
     if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) trackOnce('cform');
   });
 
+  var mailHint = window.PDE_EMAIL ? window.PDE_EMAIL.attach(form.elements.email) : null;   // překlep v adrese
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     form.classList.add('was-validated');
@@ -180,6 +182,7 @@
       return;
     }
     if (!Cart.count()) { render(); return; }
+    if (mailHint && !mailHint.ok()) return;
 
     var data = payload();
     submitBtn.disabled = true;

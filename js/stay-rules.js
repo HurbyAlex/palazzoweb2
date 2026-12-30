@@ -1,10 +1,9 @@
 /* ==========================================================================
    Pravidla pro termíny pobytů na vouchery – jediné místo s obdobím platnosti
-   a dny, kdy voucher uplatnit nejde (obchodní podmínky, bod 7):
-     – platnost 1. 7. 2027 – 31. 12. 2028
-     – ne během státních svátků a Vánoc (24.–26. 12.)
-   Používá web, administrace i server (lib/stays.js). Další dny (uzavření hotelu,
-   delší vánoční období…) si hotel přidá v administraci → Pobyty → Nastavení.
+   (obchodní podmínky, bod 7): 1. 7. 2027 – 31. 12. 2028, každý den včetně
+   státních svátků a Vánoc. Názvy svátků slouží jen jako popisek v administraci.
+   Používá web, administrace i server (lib/stays.js). Zavřené dny si hotel
+   přidá v administraci → Pobyty → Nastavení.
    Datum je všude text RRRR-MM-DD, den = noc příjezdu.
    ========================================================================== */
 (function (root) {
@@ -35,7 +34,7 @@
     return iso(new Date(Date.UTC(y, month - 1, day)));
   }
 
-  /* Název svátku, nebo '' */
+  /* Název svátku, nebo '' (jen popisek, termín neblokuje) */
   function holiday(day) {
     var easter = easterSunday(Number(day.slice(0, 4)));
     if (day === addDays(easter, -2)) return 'Velký pátek';

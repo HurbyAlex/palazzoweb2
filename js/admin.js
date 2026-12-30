@@ -861,9 +861,18 @@
     var f = o.company;
     var html = '<div class="detail-head"><h2 id="modal-title">Objednávka ' + esc(o.number) + '</h2>' + badge(o.status) + '</div>';
     if (o.status === 'paid' && !o.voucherEmailSentAt) html += '<div class="warn">Vouchery zatím nebyly zákazníkovi odeslány' + (o.voucherEmailError ? ' – ' + esc(o.voucherEmailError) : '') + '.</div>';
+    var tip = window.PDE_EMAIL ? window.PDE_EMAIL.suggest(c.email) : '';
+    if (tip) html += '<div class="warn">E-mail zákazníka vypadá jako překlep. Nemá to být <strong>' + esc(tip) + '</strong>?</div>';
+    html += '<form class="mail-edit" data-mail-form hidden>' +
+      '<label for="mail-new">Správný e-mail zákazníka</label>' +
+      '<input id="mail-new" type="email" required maxlength="200" autocomplete="off" value="' + esc(tip || c.email) + '">' +
+      '<div class="actions">' +
+      (o.status === 'paid' ? '<button type="submit" class="a-btn a-btn--green" data-send>Uložit a poslat vouchery</button>' : '') +
+      '<button type="submit" class="a-btn">' + (o.status === 'paid' ? 'Jen uložit' : 'Uložit') + '</button>' +
+      '<button type="button" class="a-btn" data-mail-cancel>Zrušit</button></div></form>';
     html += '<dl class="dl">' +
       '<dt>Vytvořeno</dt><dd>' + esc(dt(o.createdAt)) + '</dd>' +
-      '<dt>Zákazník</dt><dd>' + esc(c.name) + '<br><a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>' + (c.phone ? '<br><a href="tel:' + esc(c.phone.replace(/\s/g, '')) + '">' + esc(c.phone) + '</a>' : '') + '</dd>' +
+      '<dt>Zákazník</dt><dd>' + esc(c.name) + '<br><a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a> <button type="button" class="link-btn" data-mail-edit>opravit e-mail</button>' + (c.phone ? '<br><a href="tel:' + esc(c.phone.replace(/\s/g, '')) + '">' + esc(c.phone) + '</a>' : '') + '</dd>' +
       (f ? '<dt>Firma</dt><dd>' + esc(f.name) + '<br>IČO ' + esc(f.ico) + (f.dic ? ', DIČ ' + esc(f.dic) : '') + '<br>' + esc([f.street, [f.zip, f.city].filter(Boolean).join(' ')].filter(Boolean).join(', ')) + '</dd>' : '') +
       '<dt>Novinky e-mailem</dt><dd>' + (o.marketing && o.marketing.consent ? 'souhlas ' + esc(dt(o.marketing.at)) + ((state.data.marketingOptOut || []).indexOf(String(c.email || '').toLowerCase()) !== -1 ? ' · <strong>později odvolán</strong>' : '') : '<span class="muted">bez souhlasu</span>') + '</dd>' +
       '<dt>Vouchery</dt><dd>' + o.items.map(function (i) { return i.qty + '× ' + esc(i.name) + ' – ' + czk(i.total); }).join('<br>') + '</dd>' +
@@ -894,6 +903,23 @@
     }).join('') + '</ul>';
     $('[data-modal-body]').innerHTML = html;
     modal.hidden = false;
+
+    var mf = $('[data-mail-form]', modal);
+    $('[data-mail-edit]', modal).addEventListener('click', function () { mf.hidden = false; mf.scrollIntoView({ block: 'nearest' }); $('#mail-new').focus(); });
+    $('[data-mail-cancel]', mf).addEventListener('click', function () { mf.hidden = true; });
+    mf.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var sending = Boolean(e.submitter && e.submitter.hasAttribute('data-send'));
+      var btns = $$('button', mf);
+      btns.forEach(function (x) { x.disabled = true; });
+      action({ action: 'customerEmail', vs: o.number, email: $('#mail-new').value, send: sending }).then(function (r) {
+        if (!r.ok) flash(r.error || 'Uložení se nezdařilo.', true);
+        if (!r.ok && !r.saved) { btns.forEach(function (x) { x.disabled = false; }); return; }
+        if (r.ok) flash(sending ? 'E-mail je opravený a vouchery odešly na ' + r.order.customer.email + '.' : 'E-mail je opravený. Zákazníkovi se zatím nic neposlalo.');
+        closeModal();
+        load().then(function () { openOrder(o.number); });
+      }).catch(function () { btns.forEach(function (x) { x.disabled = false; }); });
+    });
 
     $$('[data-vdet]', modal).forEach(function (b) {
       b.addEventListener('click', function () {

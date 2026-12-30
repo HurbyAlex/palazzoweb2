@@ -173,6 +173,16 @@ module.exports = async function handler(req, res) {
       const siteUrl = process.env.SITE_URL || (host ? 'https://' + host : '');
       const r = await orders.sendPaymentReminder(o, { by: BY, siteUrl });
       if (!r.ok) return send(res, 200, { ok: false, error: r.error, order: o });
+    } else if (action === 'customerEmail') {
+      // Oprava překlepu v adrese; send = rovnou poslat vouchery na novou adresu
+      const addr = String(b.email || '').trim().toLowerCase();
+      if (addr.length > 200 || !/^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]{2,}$/.test(addr)) return send(res, 400, { ok: false, error: 'Vyplňte platný e-mail.' });
+      const changed = await orders.setCustomerEmail(o, addr, BY);
+      if (b.send === true && o.status === 'paid') {
+        const sent = await orders.sendVoucherEmail(o, BY);
+        await orders.saveOrder(o);
+        if (!sent) return send(res, 200, { ok: false, saved: true, error: 'E-mail je uložený, ale vouchery se nepodařilo odeslat. Systém to brzy zkusí znovu sám. (' + (o.voucherEmailError || 'neznámá chyba') + ')', order: o });
+      } else if (!changed) return send(res, 400, { ok: false, error: 'Tahle adresa už v objednávce je.' });
     } else if (action === 'resendVouchers') {
       if (o.status !== 'paid') return send(res, 400, { ok: false, error: 'Vouchery lze poslat jen u zaplacené objednávky' });
       const sent = await orders.sendVoucherEmail(o, BY);

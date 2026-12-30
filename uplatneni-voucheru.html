@@ -133,7 +133,7 @@
      "name": "Kdy můžu voucher uplatnit?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Pobyty na voucher jsou od 1. 7. 2027 do 31. 12. 2028 mimo státní svátky a Vánoce. Termín si můžete rezervovat už teď, nejpozději pár dní před příjezdem."
+      "text": "Pobyty na voucher jsou od 1. 7. 2027 do 31. 12. 2028, každý den včetně svátků a Vánoc, dokud je volno. Termín si můžete rezervovat už teď, nejpozději pár dní před příjezdem. Na dříve zaslaných voucherech může být uvedeno omezení na svátky a Vánoce, to už neplatí."
      }
     },
     {
@@ -216,14 +216,14 @@
     <div class="container">
       <div class="stay-preview" data-stay-preview hidden>
         <strong data-stay-preview-title></strong>
-        <p>Vyzkoušejte si celý průchod se zkušebním kódem. Skutečné vouchery tím neuplatníte, rezervace se v administraci označí jako zkušební.</p>
+        <p>Ukazuje se, protože jste přihlášeni do administrace. Vyzkoušejte si celý průchod se zkušebním kódem. Skutečné vouchery tím neuplatníte, rezervace se v administraci označí jako zkušební.</p>
         <div class="stay-preview__codes" data-stay-test></div>
       </div>
 
       <div class="stay-head" data-stay-head>
         <p class="eyebrow">Dárkové vouchery</p>
         <h1>Uplatnění voucheru</h1>
-        <p class="stay-head__lead">Zadejte kód z voucheru a vyberte si termín. Vouchery platí od 1.&nbsp;7.&nbsp;2027 do 31.&nbsp;12.&nbsp;2028, mimo státní svátky a&nbsp;Vánoce.</p>
+        <p class="stay-head__lead">Zadejte kód z voucheru a vyberte si termín. Vouchery platí od 1.&nbsp;7.&nbsp;2027 do 31.&nbsp;12.&nbsp;2028.</p>
       </div>
 
       <noscript><div class="checkout-empty"><h2>Termín si domluvte s námi</h2><p>Zavolejte na +420 777 268 888 nebo napište na rezervace@palazzo-d-este.cz.</p></div></noscript>
@@ -402,7 +402,7 @@
       <section id="dotazy" aria-labelledby="stay-faq">
         <h2 id="stay-faq">Časté dotazy k&nbsp;uplatnění</h2>
         <div class="faq">
-          <details><summary>Kdy můžu voucher uplatnit?</summary><p>Pobyty na voucher jsou od 1.&nbsp;7.&nbsp;2027 do 31.&nbsp;12.&nbsp;2028 mimo státní svátky a&nbsp;Vánoce. Termín si můžete rezervovat už teď, nejpozději pár dní před příjezdem.</p></details>
+          <details><summary>Kdy můžu voucher uplatnit?</summary><p>Pobyty na voucher jsou od 1.&nbsp;7.&nbsp;2027 do 31.&nbsp;12.&nbsp;2028, každý den včetně svátků a&nbsp;Vánoc, dokud je volno. Termín si můžete rezervovat už teď, nejpozději pár dní před příjezdem. Na dříve zaslaných voucherech může být uvedeno omezení na svátky a&nbsp;Vánoce, to už neplatí.</p></details>
           <details><summary>Kde najdu kód voucheru?</summary><p>Kód ve tvaru PDE-XXXX-XXXX je vytištěný na voucheru a&nbsp;najdete ho i&nbsp;v e-mailu, který přišel po zaplacení objednávky. Když e-mail nemůžete najít, podívejte se do spamu nebo nám zavolejte na +420&nbsp;777&nbsp;268&nbsp;888.</p></details>
           <details><summary>Dostali jsme voucher jako dárek. Můžeme si termín vybrat sami?</summary><p>Ano. Voucher je přenosný, k&nbsp;rezervaci stačí jeho kód. Vyplňte jméno a&nbsp;e-mail člověka, který na pobyt přijede.</p></details>
           <details><summary>Jak poznám, že je termín potvrzený?</summary><p>Po odeslání se ukáže potvrzení na stránce a&nbsp;stejné vám přijde e-mailem. U&nbsp;hodnotového voucheru jde nejdřív o&nbsp;žádost, kterou hotel potvrdí po domluvě na službách.</p></details>
@@ -437,6 +437,7 @@
   <script src="js/consent.js" defer></script>
   <script src="js/catalog.js" defer></script>
   <script src="js/stay-rules.js" defer></script>
+  <script src="js/email-check.js" defer></script>
   <script src="js/stay.js" defer></script>
   <script>
     /* Pojistka: když se skripty nenačtou, stránku až dvakrát obnovit; potom aspoň ukázat telefon a e-mail */

@@ -107,7 +107,7 @@ const buy = (id, cls) => `<button type="button" class="btn ${cls} btn--add" data
 function commonFaq(v) {
   return [
     ['Kolik pobyt stojí?', `Voucher stojí ${kc(v.price)} za dvě osoby a jednu noc (běžná cena ${kc(v.regular)}). Platí se bankovním převodem nebo QR kódem.`],
-    ['Kdy se dá pobyt využít a jak si vyberu termín?', 'Pobyty jsou od 1. 7. 2027 do 31. 12. 2028 mimo státní svátky a Vánoce. Termín si vyberete online na stránce Uplatnění voucheru: zadáte kód, zvolíte volný den a potvrzení vám přijde e-mailem. Termín si můžete sami změnit nejpozději 7 dní před příjezdem.'],
+    ['Kdy se dá pobyt využít a jak si vyberu termín?', 'Pobyty jsou od 1. 7. 2027 do 31. 12. 2028, každý den včetně svátků a Vánoc, dokud je volno. Termín si vyberete online na stránce Uplatnění voucheru: zadáte kód, zvolíte volný den a potvrzení vám přijde e-mailem. Termín si můžete sami změnit nejpozději 7 dní před příjezdem.'],
     ['Můžu voucher někomu darovat?', 'Ano, voucher je přenosný. Přijde vám e-mailem jako PDF připravené k tisku a termín si může rezervovat rovnou obdarovaný.'],
     ['Dá se voucher vrátit?', 'Ano. Platbu za nevyužitý voucher lze stornovat do 31. 12. 2027.']
   ];

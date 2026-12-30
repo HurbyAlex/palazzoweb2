@@ -44,7 +44,7 @@
   });
 
   function preview(r) {
-    $('[data-stay-preview-title]').textContent = r.open ? 'Jste v administraci. Rezervace jsou pro zákazníky spuštěné.' : 'Náhled pro administraci. ' + (r.openFrom ? 'Do ' + R.format(r.openFrom) + ' zákazníci' : 'Zákazníci zatím') + ' vidí jen telefon a e-mail.';
+    $('[data-stay-preview-title]').textContent = r.open ? 'Tento rámeček vidíte jen vy, zákazníci ne.' : 'Tohle vidíte jen vy. ' + (r.openFrom ? 'Do ' + R.format(r.openFrom) + ' zákazníci' : 'Zákazníci zatím') + ' vidí jen telefon a e-mail.';
     var box = $('[data-stay-test]');
     Object.keys(r.testCodes || {}).forEach(function (code) {
       var b = document.createElement('button');
@@ -196,13 +196,11 @@
 
   /* ---------- 2. Termín ---------- */
   var REASON = {
-    vanoce: 'O Vánocích voucher uplatnit nelze.',
     zavreno: 'V tento den je hotel pro pobyty na voucher uzavřený.',
     plno: 'V tento den už máme plno.'
   };
   function why(day) {
-    var p = cal.off[day];
-    return p === 'svatek' ? capital(R.holiday(day)) + ' – během státních svátků voucher uplatnit nelze.' : REASON[p] || '';
+    return REASON[cal.off[day]] || '';
   }
   function months() {
     var out = [], y = Number(cal.from.slice(0, 4)), m = Number(cal.from.slice(5, 7)), end = cal.to.slice(0, 7);
@@ -313,6 +311,8 @@
   $('[data-bar-go]').addEventListener('click', function () { $('[data-step-contact]').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 
   /* ---------- 3. Odeslání ---------- */
+  // U změny termínu se zadává e-mail z rezervace, tam se na překlep neptáme
+  var mailHint = window.PDE_EMAIL ? window.PDE_EMAIL.attach($('#s-email'), function () { return !mine; }) : null;
   $('#stay-form').addEventListener('submit', function (e) {
     e.preventDefault();
     var f = this, st = $('[data-form-status]'), btn = $('[data-submit]');
@@ -325,6 +325,7 @@
       if (bad) bad.focus();
       return;
     }
+    if (mailHint && !mailHint.ok()) return;
     btn.disabled = true;
     btn.textContent = 'Odesílám…';
     api(mine ? { step: 'change', code: voucher.code, email: f.elements.email.value, date: picked } : {

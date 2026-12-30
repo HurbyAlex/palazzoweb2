@@ -175,6 +175,12 @@ Umístění = prvky s atributem `data-countdown` (`data-countdown-variant="banne
   a „Stáhnout zálohu“ (ZIP). Obnova a přesun webu: kapitola „Přesun webu jinam a obnova ze zálohy“.
   Navíc každá objednávka i platba chodí hotelu e-mailem hned a všechny platby jsou i ve výpisu Fio.
 
+## Překlepy v e-mailu
+
+- `js/email-check.js` se v pokladně a u výběru termínu zeptá „Nemysleli jste seznam.cz?“. Druhé odeslání stejné adresy
+  projde a bez načteného skriptu funguje objednávka jako dřív.
+- V administraci v detailu objednávky je „opravit e-mail“; vouchery jdou rovnou poslat na novou adresu.
+
 ## SEO a stránky pobytů
 
 - `zamecky-pobyt-pro-dva.html`, `wellness-pobyt-pro-dva.html` a `romanticky-pobyt-pro-dva.html` generuje `npm run pages`
@@ -190,7 +196,7 @@ Host na stránce `/uplatneni-voucheru` zadá kód, vybere den a nechá kontakt. 
 přidělí volný pokoj a termín potvrdí e-mailem. Hotel nemusí nic dělat (záložka **Pobyty** v administraci).
 
 - **Které vouchery:** jen kódy vystavené tímto e-shopem k zaplacené objednávce. Jeden voucher = jedna rezervace.
-- **Které dny:** 1. 7. 2027 – 31. 12. 2028 kromě státních svátků a 24.–26. 12. (`js/stay-rules.js`), kromě dnů
+- **Které dny:** 1. 7. 2027 – 31. 12. 2028 včetně svátků a Vánoc (`js/stay-rules.js`), kromě dnů
   a pokojů blokovaných v administraci a jen dokud je volný pokoj určený pro daný typ voucheru.
 - **Zapnutí:** rezervace jsou spuštěné od 29. 12. 2026, vybrat jde pobyt od 1. 7. 2027. Vypnout je jde v Pobyty → Nastavení;
   zákazníci pak vidí jen telefon a e-mail a k 1. 7. 2027 se rezervace zase zapnou samy (datum jde změnit nebo smazat).

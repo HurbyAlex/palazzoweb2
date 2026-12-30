@@ -145,11 +145,11 @@
     var active = rooms().filter(function (r) { return r.active || days.some(function (d) { return at[r.id + d]; }); });
     var cls = function (d) {
       var w = R.weekday(d, true);
-      return (w === 'so' || w === 'ne' ? ' is-weekend' : '') + (R.holiday(d) || blockAt(d) ? ' is-holiday' : '') + (!R.inPeriod(d) ? ' is-out' : '') + (d === today() ? ' is-today' : '');
+      return (w === 'so' || w === 'ne' ? ' is-weekend' : '') + (blockAt(d) ? ' is-holiday' : '') + (!R.inPeriod(d) ? ' is-out' : '') + (d === today() ? ' is-today' : '');
     };
     var head = '<tr><th class="occ__room">Pokoj</th>' + days.map(function (d) {
-      var h = R.holiday(d) || (blockAt(d) ? 'Zavřeno' + (blockAt(d).reason ? ': ' + blockAt(d).reason : '') : '');
-      return '<th class="' + cls(d) + '"' + (h ? ' title="' + esc(h) + '"' : '') + '><span>' + R.weekday(d, true) + '</span> ' + Number(d.slice(8)) + '. ' + Number(d.slice(5, 7)) + '.' + (h ? '<small>' + (R.holiday(d) ? 'svátek' : 'zavřeno') + '</small>' : '') + '</th>';
+      var h = blockAt(d) ? 'Zavřeno' + (blockAt(d).reason ? ': ' + blockAt(d).reason : '') : R.holiday(d);
+      return '<th class="' + cls(d) + '"' + (h ? ' title="' + esc(h) + '"' : '') + '><span>' + R.weekday(d, true) + '</span> ' + Number(d.slice(8)) + '. ' + Number(d.slice(5, 7)) + '.' + (h ? '<small>' + (blockAt(d) ? 'zavřeno' : 'svátek') + '</small>' : '') + '</th>';
     }).join('') + '</tr>';
     var top = '<tr class="occ__loose"><th class="occ__room">Bez pokoje</th>' + days.map(function (d) {
       return '<td class="' + cls(d) + '" data-room="" data-day="' + d + '">' + (loose[d] || []).map(function (b) { return chip(b); }).join('') + '</td>';
@@ -183,9 +183,9 @@
       var here = (loose[d] || []).concat(active.map(function (r) { return at[r.id + d]; }).filter(Boolean));
       var closed = blockAt(d), holiday = R.holiday(d);
       var free = closed ? 0 : active.filter(function (r) { return r.active && !at[r.id + d] && !blockAt(d, r.id); }).length - (loose[d] || []).filter(needsRoom).length;
-      var tag = holiday ? holiday : closed ? 'Zavřeno' + (closed.reason ? ': ' + closed.reason : '') : '';
+      var tag = closed ? 'Zavřeno' + (closed.reason ? ': ' + closed.reason : '') : '';
       return '<section class="ag' + (here.length ? '' : ' ag--empty') + (tag ? ' ag--off' : '') + (d === today() ? ' ag--today' : '') + '"><header><h3>' + R.weekday(d, true) + ' ' + Number(d.slice(8)) + '. ' + Number(d.slice(5, 7)) + '.</h3>' +
-        '<p>' + (tag ? '<em>' + esc(tag) + '</em>' : '<span' + (free < 0 ? ' class="st-miss"' : '') + '>' + (free < 0 ? 'chybí pokoje: ' + num(-free) : 'volné pokoje: ' + num(free)) + '</span>') + '</p>' +
+        '<p>' + (tag ? '<em>' + esc(tag) + '</em>' : '<span' + (free < 0 ? ' class="st-miss"' : '') + '>' + (free < 0 ? 'chybí pokoje: ' + num(-free) : 'volné pokoje: ' + num(free)) + '</span>' + (holiday ? ' · ' + esc(holiday) : '')) + '</p>' +
         '<button type="button" class="a-btn a-btn--icon" data-ag-new="' + d + '" aria-label="Zapsat termín na ' + R.format(d) + '">+</button></header>' +
         here.map(function (b) {
           var t = TYPE[b.type] || TYPE.hodnotovy;
@@ -352,8 +352,7 @@
   function openModal(html) { $('[data-modal-body]').innerHTML = html; A.modal.hidden = false; return $('[data-modal-body]'); }
   function hint(date) {
     if (!R.isDay(date)) return '';
-    var h = R.holiday(date);
-    return !R.inPeriod(date) ? 'Mimo platnost voucherů (1. 7. 2027 – 31. 12. 2028).' : h ? h + ' – podle podmínek voucher uplatnit nejde.' : blockAt(date) ? 'V nastavení máte tento den zavřeno.' : '';
+    return !R.inPeriod(date) ? 'Mimo platnost voucherů (1. 7. 2027 – 31. 12. 2028).' : blockAt(date) ? 'V nastavení máte tento den zavřeno.' : '';
   }
   function wireDate(f, id, typeOf) {
     var up = function () {
@@ -497,7 +496,7 @@
     sel.value = keep;
     A.table($('[data-st-blocks]'), [{ t: 'Od' }, { t: 'Do' }, { t: 'Co' }, { t: 'Důvod' }, { t: '' }], c.blocks.map(function (x) {
       return '<tr><td>' + R.format(x.from) + '</td><td>' + R.format(x.to) + '</td><td>' + esc(x.room ? roomName(x.room) : 'Celý hotel') + '</td><td>' + esc(x.reason || '') + '</td><td><button type="button" class="link-btn" data-block-del="' + esc(x.id) + '">zrušit</button></td></tr>';
-    }), 'Žádné další zavřené dny. Státní svátky a Vánoce (24.–26. 12.) jsou zavřené automaticky.');
+    }), 'Žádné zavřené dny. Vouchery jde uplatnit každý den včetně svátků, Vánoc a Silvestra.');
   }
   /* E-mail kupujícím */
   function renderMailing() {

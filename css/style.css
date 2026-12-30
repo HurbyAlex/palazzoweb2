@@ -1124,6 +1124,12 @@ p { margin: 0 0 1em; }
 .field textarea:focus { outline: none; background: var(--paper); border-color: var(--gold); box-shadow: 0 0 0 4px rgba(201, 164, 92, .22); }
 .was-validated :invalid { border-color: #b65050; }
 .hint { font-size: .9rem; color: var(--muted); padding-left: 4px; }
+.mail-hint { display: flex; flex-wrap: wrap; gap: 8px 10px; padding: 12px 14px; background: #fbf3e1; border: 1px solid var(--gold); border-radius: var(--r-sm); }
+.mail-hint[hidden] { display: none; }
+.mail-hint p { flex: 1 0 100%; margin: 0; font-size: 1rem; line-height: 1.4; overflow-wrap: anywhere; }
+.mail-hint__btn { min-height: 44px; padding: .45rem 1.1rem; font: inherit; font-size: .98rem; color: var(--ink); background: var(--paper); border: 1px solid var(--border); border-radius: 999px; cursor: pointer; }
+.mail-hint__btn--yes { color: #fff; background: var(--green-700); border-color: var(--green-700); }
+.mail-hint__btn:focus-visible { outline: 3px solid rgba(201, 164, 92, .6); outline-offset: 2px; }
 .check { display: flex; align-items: flex-start; gap: 12px; font-size: 1rem; line-height: 1.45; cursor: pointer; }
 .check input { flex: none; width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--green-700); }
 .was-validated .check input:invalid { outline: 2px solid #b65050; outline-offset: 2px; border-radius: 4px; }
